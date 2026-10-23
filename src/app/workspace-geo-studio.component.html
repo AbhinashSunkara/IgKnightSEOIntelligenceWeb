@@ -1,0 +1,255 @@
+<section *ngIf="vm.view() === 'geo-studio'" class="page studio">
+
+      <div class="section-heading row">
+        <div>
+          <p class="eyebrow">GENERATIVE ENGINE OPTIMIZATION</p>
+          <h2>SEO + GEO content studio</h2>
+          <p>
+            Select an opportunity to fetch its public page and check its search relevance, snippet, and technical signals.
+            Suggested metadata stays a draft and is never published automatically.
+          </p>
+        </div>
+
+        <button class="button primary" (click)="vm.generate()" [disabled]="vm.fetchingStudioPage()">
+          {{ vm.fetchingStudioPage() ? 'Fetching page…' : 'Fetch page & run review' }}
+        </button>
+      </div>
+
+      <article class="panel phase4-notice" *ngIf="vm.studioOpportunity() as opportunity">
+        <b>Selected opportunity:</b> {{ opportunity.query }} · {{ opportunity.impressions | number }} impressions ·
+        {{ opportunity.clicks | number }} clicks · {{ opportunity.ctr | number:'1.0-2' }}% CTR ·
+        position {{ opportunity.position | number:'1.1-2' }}.
+        These are observed Search Console metrics, not a forecast.
+      </article>
+
+      <article class="panel page-review-panel" *ngIf="vm.studioPageReview() as review">
+        <div class="panel-head">
+          <div>
+            <h3>Automated page review</h3>
+            <p>Rule-based checks on this query, fetched HTML metadata, and extracted page text.</p>
+          </div>
+          <span>{{ review.findings.length }} checks</span>
+        </div>
+
+        <div class="query-coverage" *ngIf="vm.studioTargetQuery.trim()">
+          <b>Query-term coverage</b>
+          <span *ngIf="review.queryCoverage.presentTerms.length">
+            Found: {{ review.queryCoverage.presentTerms.join(', ') }}
+          </span>
+          <span *ngIf="review.queryCoverage.missingTerms.length">
+            Not found: {{ review.queryCoverage.missingTerms.join(', ') }}
+          </span>
+          <span *ngIf="!review.queryCoverage.presentTerms.length && !review.queryCoverage.missingTerms.length">
+            No meaningful terms were available to check in this query.
+          </span>
+        </div>
+
+        <div class="review-technical-signals" *ngIf="vm.studioFetchedPage() as fetchedPage">
+          <b>Fetched technical signals</b>
+          <span>HTTP {{ fetchedPage.statusCode }} · Language: {{ fetchedPage.language || 'not declared' }}</span>
+          <span>Canonical: {{ fetchedPage.canonicalUrl || 'no canonical link observed' }}</span>
+          <span>Robots meta/header: {{ fetchedPage.robotsDirectives || 'no directive observed' }}</span>
+          <span>JSON-LD script: {{ fetchedPage.hasStructuredData ? 'observed (not validated)' : 'not observed' }}</span>
+          <b>AI/search crawler robots.txt observations</b>
+          <span *ngFor="let crawler of fetchedPage.aiCrawlerRobots ?? []">
+            {{ crawler.name }} ({{ crawler.userAgent }}, {{ crawler.purpose }}):
+            {{ crawler.status }} — {{ crawler.evidence }}
+          </span>
+          <span>These robots.txt observations do not measure whether an AI system crawled, cited, or used this page.</span>
+        </div>
+
+        <div class="page-review-findings">
+          <article class="page-review-finding" *ngFor="let finding of review.findings">
+            <div class="review-finding-heading">
+              <span class="priority-badge"
+                [class.priority-high]="finding.priority === 'High'"
+                [class.priority-medium]="finding.priority === 'Medium'"
+                [class.priority-low]="finding.priority === 'Low'">
+                {{ finding.priority }} · {{ finding.category }}
+              </span>
+              <span class="confidence-badge">{{ finding.confidence }} confidence</span>
+            </div>
+            <h4>{{ finding.title }}</h4>
+            <p><b>Observed:</b> {{ finding.evidence }}</p>
+            <p><b>Suggested review:</b> {{ finding.recommendation }}</p>
+          </article>
+        </div>
+
+        <div class="page-review-proposals"
+          *ngIf="vm.studioProposedTitle() || vm.studioProposedMetaDescription()">
+          <div class="proposal-heading">
+            <div>
+              <span class="proposal-kicker"><i-lucide name="file-search" [size]="14"></i-lucide> REVIEWABLE SEARCH SNIPPET</span>
+              <h4>Shape how this page is presented in search</h4>
+              <p>Drafts are based on this page’s fetched metadata and the selected query. Edit them for accuracy before using.</p>
+            </div>
+            <span class="proposal-review-only"><i-lucide name="shield-check" [size]="13"></i-lucide> Draft only</span>
+          </div>
+
+          <div class="proposal-evidence" *ngIf="vm.studioFetchedPage() as fetchedPage">
+            <span class="proposal-evidence-icon"><i-lucide name="database" [size]="14"></i-lucide></span>
+            <div>
+              <b>Built from observed page data</b>
+              <span>Fetched {{ fetchedPage.fetchedAt | date:'medium' }} · HTTP {{ fetchedPage.statusCode }}</span>
+              <span *ngIf="vm.studioTargetQuery.trim()">Query context: <strong>{{ vm.studioTargetQuery }}</strong></span>
+            </div>
+          </div>
+
+          <div class="snippet-preview" *ngIf="vm.studioFetchedPage() as fetchedPage">
+            <span class="snippet-preview-label">SEARCH PREVIEW · ILLUSTRATIVE</span>
+            <div class="snippet-preview-site">{{ fetchedPage.finalUrl }}</div>
+            <div class="snippet-preview-title">{{ vm.studioProposedTitle() || fetchedPage.title || 'Add a descriptive page title' }}</div>
+            <div class="snippet-preview-description">{{ vm.studioProposedMetaDescription() || fetchedPage.metaDescription || 'Add a concise description that accurately summarizes this page.' }}</div>
+            <small>This is a visual draft, not a live Google result. Google may generate a different title or snippet.</small>
+          </div>
+
+          <div class="proposal-edit-grid">
+            <article class="proposal-field-card" *ngIf="vm.studioProposedTitle()">
+              <div class="proposal-field-heading">
+                <div><span class="proposal-field-index">01</span><b>Page title</b></div>
+                <span class="proposal-length"
+                  [class.proposal-length-warn]="vm.studioProposedTitle().length > 60">
+                  {{ vm.studioProposedTitle().length }} chars · {{ vm.studioProposedTitle().length > 60 ? 'review length' : 'concise draft' }}
+                </span>
+              </div>
+              <div class="proposal-observed">
+                <span>OBSERVED TITLE</span>
+                <p>{{ vm.studioFetchedPage()?.title || 'No title observed in fetched page' }}</p>
+              </div>
+              <label>
+                <span class="proposal-input-label">EDIT YOUR DRAFT</span>
+                <textarea
+                  [ngModel]="vm.studioProposedTitle()"
+                  (ngModelChange)="vm.studioProposedTitle.set($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  rows="3"
+                  maxlength="200"
+                  aria-label="Editable proposed page title">
+                </textarea>
+              </label>
+              <div class="proposal-field-footer">
+                <span>Search engines may rewrite or truncate titles.</span>
+                <button class="button ghost" (click)="vm.copyStudioSuggestion(vm.studioProposedTitle(), 'Title')">
+                  <i-lucide name="copy" [size]="13"></i-lucide> Copy title
+                </button>
+              </div>
+            </article>
+
+            <article class="proposal-field-card" *ngIf="vm.studioProposedMetaDescription()">
+              <div class="proposal-field-heading">
+                <div><span class="proposal-field-index">02</span><b>Meta description</b></div>
+                <span class="proposal-length"
+                  [class.proposal-length-warn]="vm.studioProposedMetaDescription().length > 160">
+                  {{ vm.studioProposedMetaDescription().length }} chars · {{ vm.studioProposedMetaDescription().length > 160 ? 'review length' : 'concise draft' }}
+                </span>
+              </div>
+              <div class="proposal-observed">
+                <span>OBSERVED DESCRIPTION</span>
+                <p>{{ vm.studioFetchedPage()?.metaDescription || 'No meta description observed in fetched page' }}</p>
+              </div>
+              <label>
+                <span class="proposal-input-label">EDIT YOUR DRAFT</span>
+                <textarea
+                  [ngModel]="vm.studioProposedMetaDescription()"
+                  (ngModelChange)="vm.studioProposedMetaDescription.set($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  rows="4"
+                  maxlength="300"
+                  aria-label="Editable proposed meta description">
+                </textarea>
+              </label>
+              <div class="proposal-field-footer">
+                <span>Google may choose a different snippet for each search.</span>
+                <button class="button ghost" (click)="vm.copyStudioSuggestion(vm.studioProposedMetaDescription(), 'Meta description')">
+                  <i-lucide name="copy" [size]="13"></i-lucide> Copy description
+                </button>
+              </div>
+            </article>
+          </div>
+          <p class="info proposal-copy-message" *ngIf="vm.studioCopyMessage()">
+            <i-lucide name="check" [size]="14"></i-lucide>{{ vm.studioCopyMessage() }}
+          </p>
+          <p class="proposal-boundary">
+            Copying only places text on your clipboard. It does not update your website, submit content to Google, or verify a ranking change.
+          </p>
+        </div>
+
+        <p class="review-boundary">{{ review.geoBoundary }}</p>
+      </article>
+
+      <div class="studio-grid">
+
+        <article class="panel source">
+
+          <h3>Target context</h3>
+
+          <p class="info" *ngIf="vm.studioPageFetchMessage()">{{ vm.studioPageFetchMessage() }}</p>
+          <p class="error" *ngIf="vm.studioPageFetchError()">{{ vm.studioPageFetchError() }}</p>
+
+          <label>
+            Target URL
+            <input
+              [(ngModel)]="vm.studioTargetUrl"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Enter a page URL from your website"
+              name="targetUrl">
+          </label>
+
+          <label>
+            Target query
+            <input
+              [(ngModel)]="vm.studioTargetQuery"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Enter a search query"
+              name="targetQuery">
+          </label>
+
+          <details class="fetched-source">
+            <summary>View fetched page text ({{ vm.studioFetchedPage()?.extractedCharacters ?? 0 | number }} characters)</summary>
+            <textarea
+              [(ngModel)]="vm.studioSourceText"
+              [ngModelOptions]="{ standalone: true }"
+              name="sourceText"
+              readonly>
+            </textarea>
+          </details>
+
+          <div class="warning">
+            Page text is fetched from the configured public website, limited to 20,000 characters, and checked against robots.txt.
+            Automated findings use transparent rules, not an AI model. No changes are published automatically.
+          </div>
+
+        </article>
+
+        <article class="panel editor">
+
+          <div class="draft-heading">
+            <h3>Source evidence brief</h3>
+            <p>Rule-based observations and suggestions for human review. Not an AI-generated rewrite.</p>
+          </div>
+
+          <div class="draft">
+
+            <span>REVIEW BRIEF · NOT GENERATED PAGE COPY</span>
+
+            <pre class="review-brief" *ngIf="vm.draft()">
+              {{ vm.draft() }}
+            </pre>
+
+            <div *ngIf="!vm.draft()" class="placeholder">
+
+              <i-lucide name="file-pen-line" [size]="28"></i-lucide>
+
+              <p>
+                Select an opportunity or enter a page URL and query, then fetch the page to run evidence-based checks.
+              </p>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      </div>
+
+    </section>

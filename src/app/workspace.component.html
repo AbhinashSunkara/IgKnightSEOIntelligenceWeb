@@ -1,0 +1,281 @@
+<div class="shell" [class.dark-surface]="dark()">
+
+  <!-- =====================================================
+       SIDEBAR
+  ====================================================== -->
+
+  <aside class="sidebar">
+
+    <a class="brand" routerLink="/dashboard" aria-label="IgKnight Search Intelligence dashboard">
+      <span class="mark">I</span>
+      <span>
+        IgKnight
+        <b>SEARCH INTELLIGENCE</b>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="site-card"
+      routerLink="/setup"
+      [class.configured]="!!settings.websiteUrl"
+      [attr.aria-label]="'Manage active website: ' + activeWebsiteName()"
+      title="Open website setup">
+      <span class="live-dot" aria-hidden="true"></span>
+      <div>
+        <small>ACTIVE WEBSITE</small>
+        <strong>{{ activeWebsiteName() }}</strong>
+        <span class="site-card-url" *ngIf="activeWebsiteHost()">{{ activeWebsiteHost() }}</span>
+      </div>
+      <i-lucide name="arrow-up-right" [size]="16"></i-lucide>
+    </button>
+
+    <nav>
+      <a
+        *ngFor="let item of nav"
+        [routerLink]="'/' + item[0]"
+        routerLinkActive="active">
+
+        <i-lucide [name]="item[1]" [size]="18"></i-lucide>
+        {{ item[2] }}
+        <span *ngIf="!billingAccess() || !hasBillingEntitlement(item[3])" class="nav-lock">
+          {{ billingAccess() ? 'Upgrade' : 'Locked' }}
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a class="account-settings-link" routerLink="/account-settings" routerLinkActive="active">
+        <i-lucide name="settings-2" [size]="18"></i-lucide>
+        Account settings
+        <i-lucide class="account-settings-chevron" name="arrow-right" [size]="15"></i-lucide>
+      </a>
+
+      <div class="data-chip">
+        <span></span>
+        <div>
+          <small>DATA SOURCE</small>
+          <strong>{{ searchDataSource() }}</strong>
+        </div>
+      </div>
+
+      <button class="theme-button" (click)="switchTheme()">
+        <i-lucide
+          [name]="dark() ? 'sun' : 'moon'"
+          [size]="17">
+        </i-lucide>
+
+        {{ dark() ? 'Light' : 'Dark' }} theme
+      </button>
+
+    </div>
+  </aside>
+
+  <!-- =====================================================
+       MAIN WORKSPACE
+  ====================================================== -->
+
+  <main>
+
+    <header>
+      <div>
+        <p class="eyebrow">IGKNIGHT SEO + GEO AUTOMATION</p>
+        <h1>
+          {{ view() === 'dashboard'
+            ? 'Organic growth workspace'
+            : (view() === 'account-settings' ? 'Account settings' : (view() | titlecase).replace('-', ' ')) }}
+        </h1>
+      </div>
+
+      <div class="header-actions">
+        <span class="fresh" *ngIf="(billingAccess() === true || view() === 'billing') && view() !== 'account-settings'">
+          <i-lucide name="database" [size]="15"></i-lucide>
+          {{ view() === 'dashboard' && !backendDashboard()?.hasData ? 'No verified report' : searchDataSource() }}
+        </span>
+
+        <button *ngIf="billingAccess() === true && view() !== 'account-settings' && view() !== 'billing'" class="button ghost" (click)="refreshSearchData()">
+          <i-lucide name="refresh-cw" [size]="16"></i-lucide>
+          Refresh data
+        </button>
+
+        <a *ngIf="view() !== 'account-settings'" class="button ghost" routerLink="/account-settings">
+          <i-lucide name="settings-2" [size]="16"></i-lucide>
+          Account settings
+        </a>
+      </div>
+    </header>
+
+    @defer (when view() === 'account-settings') {
+  <app-workspace-account-settings [vm]="this"></app-workspace-account-settings>
+}
+
+    <section *ngIf="view() !== 'billing' && view() !== 'account-settings' && billingAccess() === null"
+      class="page billing-lock-page" aria-live="polite">
+      <div class="panel">
+        <p class="eyebrow">LOADING YOUR WORKSPACE</p>
+        <h2>Checking account access</h2>
+        <p>Your workspace will appear as soon as we confirm your subscription.</p>
+      </div>
+    </section>
+
+    <section *ngIf="view() !== 'billing' && view() !== 'account-settings' && billingAccess() === false" class="page billing-lock-page">
+      <article class="billing-lock-card">
+        <div class="billing-lock-story">
+          <div class="billing-lock-brand">
+            <span class="billing-lock-icon"><i-lucide name="lock-keyhole" [size]="21"></i-lucide></span>
+            <span>IGKNIGHT <b>SEARCH INTELLIGENCE</b></span>
+          </div>
+          <p class="eyebrow">{{ billingLoading() ? 'VERIFYING YOUR ACCOUNT' : (billingError() ? 'SUBSCRIPTION STATUS UNAVAILABLE' : 'YOUR WORKSPACE IS READY') }}</p>
+          <h2 *ngIf="billingLoading()">Checking your subscription</h2>
+          <h2 *ngIf="!billingLoading() && billingError()">Let’s verify your access</h2>
+          <h2 *ngIf="!billingLoading() && !billingError()">Turn search signals into your next growth move.</h2>
+          <p *ngIf="billingLoading()" class="billing-lock-intro">We’re checking your subscription with the billing service. Your workspace stays protected until we can confirm its status.</p>
+          <p *ngIf="!billingLoading() && billingError()" class="billing-lock-intro">
+            We couldn’t confirm your subscription just now. Your workspace is still protected; retry the check or review billing details.
+          </p>
+          <p *ngIf="!billingLoading() && !billingError()" class="billing-lock-intro">
+            Your account is ready. Activate one complete plan to bring Search Console insights, technical SEO, keyword research, and GEO workflows together.
+          </p>
+
+          <div class="billing-lock-included">
+            <p class="billing-lock-section-label">BUILT INTO YOUR WORKSPACE</p>
+            <ul class="billing-lock-features">
+              <li><span><i-lucide name="chart-no-axes-combined" [size]="16"></i-lucide></span><div><strong>Search intelligence</strong><small>Search Console insights and keyword research</small></div></li>
+              <li><span><i-lucide name="scan-search" [size]="16"></i-lucide></span><div><strong>Technical SEO</strong><small>Site crawls, audits, and index coverage</small></div></li>
+              <li><span><i-lucide name="panels-top-left" [size]="16"></i-lucide></span><div><strong>Competitor &amp; GEO research</strong><small>Page comparisons and GEO readiness</small></div></li>
+              <li><span><i-lucide name="list-checks" [size]="16"></i-lucide></span><div><strong>Action workflows</strong><small>Optimization reviews and outreach</small></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="billing-lock-offer" aria-label="IgKnight monthly subscription">
+          <span class="billing-lock-offer-tag"><i-lucide name="sparkles" [size]="14"></i-lucide> ONE COMPLETE PLAN</span>
+          <h3>Full platform access</h3>
+          <p>All current workspace features. No confusing tiers.</p>
+          <div class="billing-lock-price-list">
+            <div><span>One global monthly price</span><strong>₹2,000 <small>INR / month</small></strong></div>
+          </div>
+          <p class="billing-lock-renewal">Monthly renewal · Cancel any time</p>
+          <a class="button primary billing-lock-cta" routerLink="/billing">
+            Review plan &amp; continue <i-lucide name="arrow-right" [size]="16"></i-lucide>
+          </a>
+          <button *ngIf="billingError()" class="billing-lock-retry" (click)="loadBillingStatus()" [disabled]="billingLoading()">
+            <i-lucide name="refresh-cw" [size]="14"></i-lucide>
+            Try subscription check again
+          </button>
+          <p class="billing-lock-disclosure">Applicable taxes are additional. Workspace access begins only after Razorpay confirms activation.</p>
+          <div class="billing-lock-secure"><i-lucide name="shield-check" [size]="14"></i-lucide> Secure payment handled by Razorpay</div>
+        </aside>
+      </article>
+    </section>
+
+    <section *ngIf="view() !== 'billing' && billingAccess() === true && !currentViewEntitlementAvailable()"
+      class="page billing-lock-page">
+      <article class="billing-lock-card">
+        <span class="billing-lock-icon"><i-lucide name="shield-alert" [size]="25"></i-lucide></span>
+        <p class="eyebrow">PLAN FEATURE</p>
+        <h2>This feature isn’t included in your current plan.</h2>
+        <p>
+          Your {{ billingStatus()?.currentPlanName || 'current plan' }} remains active, but it does not grant access to this feature. Review available plans in Billing or contact the account operator.
+        </p>
+        <div class="billing-lock-actions">
+          <a class="button primary" routerLink="/billing">
+            Review plan <i-lucide name="arrow-right" [size]="16"></i-lucide>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <ng-container *ngIf="view() === 'billing' || (billingAccess() === true && currentViewEntitlementAvailable())">
+    @defer (when view() === 'billing') {
+  <app-workspace-billing [vm]="this"></app-workspace-billing>
+}
+
+    <!-- ===================================================
+         GROWTH WORKSPACE
+    ==================================================== -->
+
+    @defer (when view() === 'dashboard') {
+  <app-workspace-dashboard [vm]="this"></app-workspace-dashboard>
+}
+
+    <!-- ===================================================
+         SETUP & DATA
+    ==================================================== -->
+
+    @defer (when view() === 'setup') {
+  <app-workspace-setup [vm]="this"></app-workspace-setup>
+}
+
+    @defer (when view() === 'search-measurements') {
+  <app-workspace-search-measurements [vm]="this"></app-workspace-search-measurements>
+}
+
+    <!-- ===================================================
+         OPPORTUNITIES
+    ==================================================== -->
+
+    @defer (when view() === 'opportunities') {
+  <app-workspace-opportunities [vm]="this"></app-workspace-opportunities>
+}
+
+    <!-- ===================================================
+         TECHNICAL SEO
+    ==================================================== -->
+
+    @defer (when view() === 'technical-audit') {
+  <app-workspace-technical-audit [vm]="this"></app-workspace-technical-audit>
+}
+
+    <!-- ===================================================
+         CANNIBALIZATION
+    ==================================================== -->
+
+    @defer (when view() === 'cannibalization') {
+  <app-workspace-cannibalization [vm]="this"></app-workspace-cannibalization>
+}
+
+    <!-- ===================================================
+         KEYWORD RESEARCH
+    ==================================================== -->
+
+    @defer (when view() === 'keyword-research') {
+  <app-workspace-keyword-research [vm]="this"></app-workspace-keyword-research>
+}
+
+    <!-- ===================================================
+         BACKLINK DATA
+    ==================================================== -->
+
+    @defer (when view() === 'backlinks') {
+  <app-workspace-backlinks [vm]="this"></app-workspace-backlinks>
+}
+
+    <!-- ===================================================
+         GEO STUDIO
+    ==================================================== -->
+
+    @defer (when view() === 'geo-studio') {
+  <app-workspace-geo-studio [vm]="this"></app-workspace-geo-studio>
+}
+
+    <!-- ===================================================
+         OPTIMIZATION QUEUE
+    ==================================================== -->
+
+    @defer (when view() === 'optimization-queue') {
+  <app-workspace-optimization-queue [vm]="this"></app-workspace-optimization-queue>
+}
+
+    <!-- ===================================================
+         OUTREACH
+    ==================================================== -->
+
+    @defer (when view() === 'outreach') {
+  <app-workspace-outreach [vm]="this"></app-workspace-outreach>
+}
+
+    </ng-container>
+  </main>
+
+</div>

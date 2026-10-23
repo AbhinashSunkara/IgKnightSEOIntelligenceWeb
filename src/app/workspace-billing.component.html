@@ -1,0 +1,164 @@
+<section *ngIf="vm.view() === 'billing'" class="page billing-page">
+      <div class="billing-heading">
+        <div>
+          <p class="eyebrow">SUBSCRIPTION MANAGEMENT</p>
+          <h2>One plan. Your complete search workflow.</h2>
+          <p>Review what’s included, check your subscription status, and manage your monthly plan in one place.</p>
+        </div>
+        <span class="billing-secure-label">
+          <i-lucide name="shield-check" [size]="15"></i-lucide>
+          Secure checkout by Razorpay
+        </span>
+      </div>
+
+      <article *ngIf="vm.billingStatus() as status" class="billing-current-state"
+        [class.active]="status.hasActiveSubscription"
+        [class.needs-plan]="!status.hasActiveSubscription">
+        <span class="billing-current-icon">
+          <i-lucide [name]="status.hasActiveSubscription ? 'badge-check' : 'lock-keyhole'" [size]="20"></i-lucide>
+        </span>
+        <div class="billing-current-copy">
+          <p class="eyebrow">ACCOUNT ACCESS</p>
+          <h3>{{ status.hasActiveSubscription ? 'Your subscription is active' : 'Choose a plan to unlock your workspace' }}</h3>
+          <p *ngIf="status.hasActiveSubscription">
+            {{ status.currentPlanName || 'IgKnight Full Access' }} · {{ vm.currentBillingFeatures().length }} feature areas included
+          </p>
+          <p *ngIf="!status.hasActiveSubscription">
+            Your account and billing history are available. Workspace data and setup APIs remain unavailable until Razorpay confirms an active subscription.
+          </p>
+        </div>
+        <span class="billing-current-pill">
+          <i></i>
+          {{ status.hasActiveSubscription ? 'ACTIVE' : 'PLAN REQUIRED' }}
+        </span>
+      </article>
+
+      <div *ngIf="vm.billingError()" class="notice billing-notice error" role="alert">
+        <i-lucide name="circle-alert" [size]="17"></i-lucide>
+        <span>{{ vm.billingError() }}</span>
+      </div>
+      <div *ngIf="vm.billingMessage()" class="notice billing-success" role="status">
+        <i-lucide name="circle-check" [size]="17"></i-lucide>
+        <span>{{ vm.billingMessage() }}</span>
+      </div>
+
+      <div class="billing-layout">
+        <article class="panel billing-plan-card" aria-labelledby="billing-plan-title">
+          <div class="billing-plan-top">
+            <span class="billing-plan-icon"><i-lucide name="sparkles" [size]="20"></i-lucide></span>
+            <span class="billing-plan-tag">ONE PLAN · FULL PLATFORM ACCESS</span>
+          </div>
+          <h3 id="billing-plan-title">IgKnight Full Access</h3>
+          <p class="billing-plan-description">Everything you need to research, audit, and improve your organic search presence—backed by your own data.</p>
+
+          <div class="billing-price-panel">
+            <div class="billing-price">
+              <strong>₹2,000</strong>
+              <span>/ month</span>
+            </div>
+            <span class="billing-global-price">Global price · INR</span>
+          </div>
+          <p class="billing-price-caption">One monthly plan. No feature tiers.</p>
+
+          <div class="billing-includes-heading">
+            <strong>Everything included</strong>
+            <span>{{ vm.billingPlanFeatures().length }} feature areas</span>
+          </div>
+          <ul class="billing-feature-list">
+            <li *ngFor="let entitlement of vm.billingPlanFeatures()">
+              <i-lucide name="check" [size]="15"></i-lucide>
+              {{ vm.billingEntitlementLabel(entitlement) }}
+            </li>
+          </ul>
+
+          <div class="billing-terms">
+            <i-lucide name="calendar-check" [size]="17"></i-lucide>
+            <p><strong>Monthly billing</strong><br>Renews monthly until cancelled. Cancel any time; access continues through the end of the paid period.</p>
+          </div>
+          <p class="billing-tax-note">Applicable taxes are additional. The current Razorpay configuration supports up to 120 monthly billing cycles.</p>
+          <button class="button primary billing-checkout-button"
+            (click)="vm.startBillingCheckout()"
+            [disabled]="vm.billingBusy() || vm.billingLoading() || vm.billingStatus()?.hasActiveSubscription || !vm.selectedBillingPlanConfigured()">
+            <i-lucide [name]="vm.billingStatus()?.hasActiveSubscription ? 'badge-check' : 'lock-keyhole'" [size]="16"></i-lucide>
+            {{ vm.billingStatus()?.hasActiveSubscription ? 'Your subscription is active' : (vm.billingBusy() ? 'Connecting to checkout…' : 'Continue to secure checkout') }}
+          </button>
+          <p *ngIf="vm.billingStatus() && !vm.selectedBillingPlanConfigured()" class="billing-config-note">
+            Secure checkout is not ready yet. The backend needs a Razorpay API key ID, API key secret, webhook signing secret, and the matching ₹2,000 INR monthly plan ID.
+          </p>
+          <p class="billing-provider-note">
+            <i-lucide name="lock-keyhole" [size]="13"></i-lucide>
+            Payment details are entered in Razorpay Checkout. IgKnight does not receive or store card details.
+          </p>
+        </article>
+
+        <article class="panel billing-status-card" aria-labelledby="billing-status-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">YOUR ACCOUNT</p>
+              <h2 id="billing-status-title">Subscription &amp; billing</h2>
+              <p>Status and renewal details confirmed by the payment provider.</p>
+            </div>
+            <button class="button ghost" (click)="vm.loadBillingStatus()" [disabled]="vm.billingLoading()">
+              <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+              {{ vm.billingLoading() ? 'Refreshing…' : 'Refresh' }}
+            </button>
+          </div>
+
+          <div *ngIf="vm.billingLoading() && !vm.billingStatus()" class="billing-empty">Loading your billing details…</div>
+          <div *ngIf="!vm.billingLoading() && vm.billingStatus()?.subscriptionHistory?.length === 0" class="billing-empty">
+            <i-lucide name="receipt-text" [size]="22"></i-lucide>
+            <strong>No subscription yet</strong>
+            <span>Your billing history and provider-confirmed status will appear here after checkout.</span>
+            <ol class="billing-empty-steps">
+              <li><span>1</span><div><strong>Review the global plan</strong><small>₹2,000 INR per month for every customer.</small></div></li>
+              <li><span>2</span><div><strong>Complete secure checkout</strong><small>Razorpay handles your payment details.</small></div></li>
+              <li><span>3</span><div><strong>Wait for confirmation</strong><small>Workspace access opens after provider confirmation.</small></div></li>
+            </ol>
+          </div>
+          <div *ngIf="vm.billingStatus()?.subscriptionHistory?.length" class="billing-subscriptions">
+            <article *ngFor="let subscription of vm.billingStatus()?.subscriptionHistory" class="billing-subscription">
+              <div class="billing-subscription-heading">
+                <div>
+                  <strong>{{ subscription.planName }} <span>· {{ vm.billingSubscriptionPrice(subscription) }}/month</span></strong>
+                  <small>Started {{ subscription.createdAt | date:'mediumDate' }}</small>
+                </div>
+                <span class="billing-status-pill" [class.active]="subscription.status === 'Active' || subscription.status === 'CancelScheduled'">
+                  {{ subscription.status === 'PendingActivation' ? 'Awaiting confirmation' : subscription.status }}
+                </span>
+              </div>
+              <p *ngIf="subscription.providerSubscriptionId" class="billing-reference">
+                Provider subscription reference: <code>{{ subscription.providerSubscriptionId }}</code>
+              </p>
+              <p *ngIf="subscription.currentPeriodEnd">
+                {{ subscription.cancelAtCycleEnd ? 'Access through' : 'Current period ends' }}
+                {{ subscription.currentPeriodEnd | date:'mediumDate' }}
+              </p>
+              <p *ngIf="subscription.cancelAtCycleEnd" class="billing-cancel-note">
+                Renewal is turned off; this subscription remains active until the period ends.
+              </p>
+              <button *ngIf="subscription.status === 'Active' && !subscription.cancelAtCycleEnd"
+                class="button ghost billing-cancel-button"
+                (click)="vm.cancelBillingAtPeriodEnd()"
+                [disabled]="vm.billingBusy()">
+                Cancel at period end
+              </button>
+            </article>
+          </div>
+          <p *ngIf="vm.billingStatus() && !vm.billingStatus()?.razorpayCredentialsConfigured" class="billing-config-note status-config-note">
+            Razorpay API credentials or webhook signing secret are missing. New subscriptions cannot be started until backend configuration and webhook delivery are ready.
+          </p>
+          <div *ngIf="vm.billingStatus()?.hasActiveSubscription" class="billing-entitlements">
+            <strong>Included with your current plan</strong>
+            <div>
+              <span *ngFor="let entitlement of vm.currentBillingFeatures()">
+                {{ vm.billingEntitlementLabel(entitlement) }}
+              </span>
+            </div>
+          </div>
+          <p class="billing-confirmation-note">
+            <i-lucide name="info" [size]="14"></i-lucide>
+            Checkout verification does not itself activate access. The backend updates your subscription after confirming a Razorpay webhook. If activation is pending, refresh this page after provider confirmation.
+          </p>
+        </article>
+      </div>
+    </section>

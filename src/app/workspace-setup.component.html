@@ -1,0 +1,358 @@
+<section *ngIf="vm.view() === 'setup'" class="page narrow">
+
+      <div class="section-heading">
+        <p class="eyebrow">CONFIGURATION</p>
+        <h2>Website and data connections</h2>
+        <p>
+          Configure your website and import its search performance data.
+          Google Search Console is optional; connect it only if you want to
+          import data directly from a property you can access.
+        </p>
+      </div>
+
+      <article class="panel form-panel">
+
+        <h3>Website profile</h3>
+
+        <div class="form-grid">
+
+          <label>
+            Brand name
+            <input [(ngModel)]="vm.settings.brandName" name="brandName"
+              placeholder="Your brand or organization" required maxlength="120">
+          </label>
+
+          <label>
+            Website URL
+            <input
+              type="url"
+              [(ngModel)]="vm.settings.websiteUrl"
+              name="websiteUrl"
+              placeholder="https://www.example.com/"
+              required>
+          </label>
+
+          <label class="full">
+            Sitemap URL
+            <input
+              type="url"
+              [(ngModel)]="vm.settings.sitemapUrl"
+              name="sitemapUrl"
+              placeholder="https://www.example.com/sitemap.xml"
+              required>
+          </label>
+
+        </div>
+
+        <button
+          class="button primary"
+          style="margin-top:16px;min-width:130px"
+          (click)="vm.saveSettings()"
+          [disabled]="vm.saving()">
+
+          {{ vm.saving() ? 'Saving…' : 'Save settings' }}
+
+        </button>
+
+        <p class="success" *ngIf="vm.saveMessage()">
+          {{ vm.saveMessage() }}
+        </p>
+
+      </article>
+
+      <article class="panel import-panel">
+
+        <i-lucide name="files" [size]="26"></i-lucide>
+
+        <h3>Search Console exports</h3>
+
+        <p>
+          Import report types separately. Query and page data
+          should not be combined into one performance total.
+          CSV import is optional; connected Search Console data can
+          be fetched directly below.
+        </p>
+
+        <div class="import-slots">
+
+          <div class="import-slot" *ngFor="let slot of vm.importSlots">
+
+            <div>
+              <b>{{ slot.label }}</b>
+              <small>{{ slot.description }}</small>
+
+              <div class="measurement-csv-fields" *ngIf="slot.type === 'query-page'">
+                <label>
+                  Search Console property for measurement
+                  <input
+                    [(ngModel)]="vm.measurementCsvSiteUrl"
+                    [ngModelOptions]="{ standalone: true }"
+                    placeholder="https://www.example.com/ or sc-domain:example.com">
+                </label>
+                <div>
+                  <label>
+                    Report start date
+                    <input
+                      type="date"
+                      [(ngModel)]="vm.measurementCsvStartDate"
+                      [ngModelOptions]="{ standalone: true }">
+                  </label>
+                  <label>
+                    Report end date
+                    <input
+                      type="date"
+                      [(ngModel)]="vm.measurementCsvEndDate"
+                      [ngModelOptions]="{ standalone: true }">
+                  </label>
+                </div>
+                <small>Required to compare this CSV. If its rows contain a Date column, you may leave both dates empty and the period will be inferred.</small>
+              </div>
+
+              <em *ngIf="vm.seo.datasets()[slot.type]">
+                {{ vm.seo.datasets()[slot.type]?.fileName }}
+                · {{ vm.seo.datasets()[slot.type]?.rowCount }} rows
+              </em>
+
+              <span *ngIf="!vm.seo.datasets()[slot.type]">
+                Not imported
+              </span>
+            </div>
+
+            <label class="upload">
+              <input
+                type="file"
+                accept=".csv,.CSV,text/csv,text/plain,application/vnd.ms-excel"
+                (change)="vm.fileSelected($event, slot.type)">
+
+              {{ vm.seo.datasets()[slot.type] ? 'Replace file' : 'Import CSV' }}
+            </label>
+
+          </div>
+
+        </div>
+
+        <p *ngIf="vm.selectedFile()">
+          <b>Selected file:</b> {{ vm.selectedFile() }}
+        </p>
+
+        <p class="success" *ngIf="vm.uploadSuccess()">
+          {{ vm.uploadSuccess() }}
+        </p>
+
+        <p class="error" *ngIf="vm.uploadError()">
+          {{ vm.uploadError() }}
+        </p>
+
+        <button
+          class="text-button"
+          (click)="vm.seo.reset(); vm.selectedFile.set(''); vm.uploadSuccess.set(''); vm.uploadError.set('')">
+
+          Clear locally stored imports
+        </button>
+
+      </article>
+
+      <article class="panel integration">
+
+        <div>
+          <span class="provider-icon">G</span>
+
+          <div>
+            <h3>Google Search Console</h3>
+            <p>{{ vm.google().message }}</p>
+
+            <small>
+              Client credentials remain in backend user secrets, not
+              in this browser. Add this exact URI to the Google OAuth
+              client's authorized redirect URIs:
+              {{ vm.google().redirectUri ||
+                'http://localhost:5088/api/integrations/google/callback' }}
+            </small>
+          </div>
+        </div>
+
+        <div>
+          <button class="button ghost" (click)="vm.refreshGoogleStatus()">
+            Refresh status
+          </button>
+
+          <button
+            class="button primary"
+            (click)="vm.beginGoogleConnection()"
+            [disabled]="!vm.google().configured || vm.google().connected">
+
+            {{ vm.google().connected ? 'Google connected' : 'Connect Google' }}
+          </button>
+
+          <button
+            class="button ghost"
+            *ngIf="vm.google().connected"
+            (click)="vm.disconnectGoogle()">
+            Disconnect
+          </button>
+        </div>
+
+      </article>
+
+      <article class="panel google-sync" *ngIf="vm.google().connected">
+        <div class="section-heading">
+          <p class="eyebrow">FIRST-PARTY SEARCH PERFORMANCE</p>
+          <h3>Sync live Google Search Console data</h3>
+          <p>Fetch Web-search daily totals for the dashboard plus separate query and query-to-page reports. Match the same property and dates when comparing with Search Console; data can be delayed by several days.</p>
+        </div>
+
+        <div class="form-grid">
+          <label class="full">
+            Search Console property
+            <select
+              [ngModel]="vm.selectedGoogleProperty()"
+              (ngModelChange)="vm.selectedGoogleProperty.set($event)"
+              name="googleProperty">
+              <option value="">Choose an authorized property</option>
+              <option *ngFor="let property of vm.googleProperties()" [value]="property.siteUrl">
+                {{ property.siteUrl }} · {{ property.permissionLevel }}
+              </option>
+            </select>
+          </label>
+
+          <label>
+            Start date
+            <input type="date" [(ngModel)]="vm.googleStartDate" name="googleStartDate">
+          </label>
+
+          <label>
+            End date
+            <input type="date" [(ngModel)]="vm.googleEndDate" name="googleEndDate">
+          </label>
+        </div>
+
+        <div class="header-actions google-sync-actions">
+          <button class="button ghost" (click)="vm.loadGoogleProperties()">
+            Refresh properties
+          </button>
+          <button
+            class="button primary"
+            (click)="vm.syncGoogleData()"
+            [disabled]="vm.syncingGoogle() || !vm.selectedGoogleProperty()">
+            {{ vm.syncingGoogle() ? 'Syncing…' : 'Sync Search Console data' }}
+          </button>
+        </div>
+        <p class="info" *ngIf="vm.googleSyncMessage()">{{ vm.googleSyncMessage() }}</p>
+      </article>
+
+      <article class="panel google-automation">
+        <div class="section-heading">
+          <p class="eyebrow">AUTOMATED DATA COLLECTION</p>
+          <h3>Daily Search Console sync</h3>
+          <p>
+            Automatically refresh daily property totals, query reports, and query-to-page reports for the selected property.
+            Each run covers the latest 30 complete days, ending three days ago.
+          </p>
+        </div>
+
+        <div class="automation-summary" *ngIf="vm.googleAutomation() as automation">
+          <div>
+            <small>STATUS</small>
+            <strong [class.status-error]="automation.freshness === 'stale'">
+              {{ automation.enabled ? automation.freshness : 'disabled' }}
+            </strong>
+          </div>
+          <div>
+            <small>LAST LIVE DATA</small>
+            <strong>{{ automation.latestDataAt ? (automation.latestDataAt | date:'medium') : 'No live sync yet' }}</strong>
+          </div>
+          <div>
+            <small>NEXT AUTOMATIC RUN</small>
+            <strong>{{ automation.nextRunAt ? (automation.nextRunAt | date:'medium') : 'Not scheduled' }}</strong>
+          </div>
+          <div>
+            <small>PROPERTY</small>
+            <strong>{{ automation.siteUrl || 'Choose a property below' }}</strong>
+          </div>
+        </div>
+
+        <p class="automation-alert" *ngIf="vm.googleAutomation()?.alert">
+          {{ vm.googleAutomation()?.alert }}
+        </p>
+
+        <p class="info" *ngIf="!vm.google().connected">
+          Connect Google Search Console to configure or resume scheduled sync.
+        </p>
+
+        <label class="automation-toggle">
+          <input
+            type="checkbox"
+            [ngModel]="vm.googleAutomationEnabled()"
+            (ngModelChange)="vm.googleAutomationEnabled.set($event)"
+            name="googleAutomationEnabled"
+            [disabled]="!vm.google().connected">
+          Enable daily automatic sync
+        </label>
+
+        <div class="header-actions google-sync-actions">
+          <button class="button ghost" (click)="vm.refreshGoogleAutomation(); vm.refreshGoogleSyncHistory()">
+            Refresh status and history
+          </button>
+          <button
+            class="button primary"
+            (click)="vm.saveGoogleAutomation()"
+            [disabled]="vm.savingGoogleAutomation() || (vm.googleAutomationEnabled() && (!vm.google().connected || !vm.selectedGoogleProperty()))">
+            {{ vm.savingGoogleAutomation() ? 'Saving…' : 'Save schedule' }}
+          </button>
+        </div>
+        <p class="info" *ngIf="vm.googleAutomationMessage()">{{ vm.googleAutomationMessage() }}</p>
+
+        <h3 class="history-title">Recent sync runs</h3>
+        <div class="table-panel automation-history" *ngIf="vm.googleSyncHistory().length; else noGoogleSyncHistory">
+          <table>
+            <thead>
+              <tr>
+                <th>Started</th>
+                <th>Trigger / property</th>
+                <th>Data period</th>
+                <th>Result</th>
+                <th>Rows</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let run of vm.googleSyncHistory()">
+                <td>{{ run.startedAt | date:'short' }}</td>
+                <td>
+                  <b>{{ run.trigger }}</b>
+                  <small>{{ run.siteUrl }}</small>
+                </td>
+                <td>{{ run.startDate }} – {{ run.endDate }}</td>
+                <td>
+                  <b [class.status-error]="run.status === 'Failed'">{{ run.status }}</b>
+                  <small>{{ run.attempts }} attempt{{ run.attempts === 1 ? '' : 's' }}</small>
+                  <small class="error" *ngIf="run.error">{{ run.error }}</small>
+                </td>
+                <td>{{ run.queryRows | number }} query<br>{{ run.queryPageRows | number }} query/page</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noGoogleSyncHistory>
+          <p class="history-empty">No Search Console sync attempts have been recorded yet.</p>
+        </ng-template>
+      </article>
+
+      <article class="panel integration">
+
+        <div>
+          <span class="provider-icon ai">AI</span>
+
+          <div>
+            <h3>AI provider</h3>
+            <p>
+              AI-generated SEO and GEO recommendations require
+              a configured backend provider.
+            </p>
+          </div>
+        </div>
+
+        <span>Not connected</span>
+
+      </article>
+
+    </section>

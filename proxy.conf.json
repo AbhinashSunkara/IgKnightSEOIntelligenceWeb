@@ -1,0 +1,10 @@
+{
+  "/login-api": {
+    "target": "http://localhost:7048",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/login-api": "/api"
+    }
+  }
+}

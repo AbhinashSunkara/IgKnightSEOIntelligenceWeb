@@ -1,0 +1,28 @@
+.shell .sidebar .site-card small, .shell .sidebar .data-chip small{font-size:11px}
+.shell .sidebar .site-card strong, .shell .sidebar .data-chip strong{font-size:12px}
+
+.shell .page p:not(.eyebrow), .shell .page li{font-size:13px;line-height:1.65}
+.shell .page label{font-size:13px}
+.shell .page input, .shell .page textarea, .shell .page select{font-size:13px}
+.shell .page small{font-size:12px}
+.shell .page td{font-size:13px}
+.shell .page th{font-size:10px}
+.shell .page .button{font-size:13px}
+.shell .page a:not(.brand):not(.dashboard-text-link){font-size:12px}
+
+.shell .dashboard-hero-copy>p:not(.eyebrow){font-size:14px}
+.shell .dashboard-text-link{font-size:12px}
+.shell .goal-kicker, .shell .period-label, .shell .kpi-top span, .shell .dashboard-panel-heading .eyebrow{font-size:10px}
+.shell .goal-unit, .shell .goal-period, .shell .goal-progress-copy, .shell .dashboard-goal-card>small, .shell .period-days, .shell .context-source, .shell .context-property, .shell .dashboard-context>a, .shell .dashboard-readiness-link, .shell .workflow-step-title, .shell .dashboard-workflow-link, .shell .trend-summary span, .shell .daily-bar-column small, .shell .chart-axis-note, .shell .chart-empty, .shell .benchmark-tag, .shell .target-daily-value span, .shell .target-scale, .shell .target-caveat, .shell .target-unavailable{font-size:11px}
+.shell .dashboard-kpi>small, .shell .dashboard-data-note strong, .shell .dashboard-data-note p, .shell .dashboard-data-note small, .shell .dashboard-data-note a, .shell .dashboard-panel-heading p:not(.eyebrow), .shell .dashboard-panel-link, .shell .dashboard-target-detail>a{font-size:11px}
+
+.shell .source-status strong{font-size:13px}
+.shell .source-status small, .shell .source-details span, .shell .metric-foot, .shell .research-method p, .shell .research-empty>p, .shell .cluster-count, .shell .cluster-query-count, .shell .detail-label, .shell .topic-pill, .shell .research-detail h4, .shell .query-text, .shell .query-stats, .shell .page-state, .shell .mapped-pages a, .shell .competitor-final-url, .shell .detail-empty, .shell .cluster-limit, .shell .competitor-heading p:last-child, .shell .competitor-url-row label, .shell .competitor-url-row input, .shell .competitor-error, .shell .result-heading h4, .shell .result-heading>span, .shell .observed-field small, .shell .observed-field p, .shell .fetch-note, .shell .gap-review>p, .shell .gap-list li>span b, .shell .gap-list li>span small, .shell .gap-list li>strong, .shell .gap-list li>strong small, .shell .competitor-disclaimer, .shell .keyword-search-control input, .shell .keyword-search-control>span, .shell .keyword-search-hint, .shell .cluster-section .cluster-filter-empty>p, .shell .keyword-cluster .mapping-badge, .shell .representative-label, .shell .keyword-cluster .confidence-badge{font-size:12px}
+.shell .research-metrics article div small, .shell .cluster-metrics small{font-size:10px}
+
+.shell .automation-summary small, .shell .automation-summary strong, .shell .audit-usage-guide, .shell .crawl-comparison .panel-head p, .shell .crawl-status-changes li, .shell .crawl-comparison-note, .shell .analysis-source, .shell .recommendation-heading a, .shell .route-inventory a, .shell .recommendation-card p, .shell .recommendation-card li, .shell .recommendation-card small, .shell .recommendation-draft label, .shell .recommendation-draft small, .shell .measurement-period-selectors label, .shell .measurement-sync-controls label, .shell .measurement-csv-fields label, .shell .measurement-csv-fields>small, .shell .measurement-validation, .shell .measurement-period-headings small, .shell .measurement-period-headings span, .shell .measurement-limit, .shell .measurement-pages h3 small, .shell .measurement-pages a, .shell .measurement-pagination span, .shell .audit-findings-heading p, .shell .audit-results-count, .shell .audit-severity-summary span, .shell .audit-finding-filters label, .shell .audit-finding-filters select, .shell .phase4-notice, .shell .crawl-rules, .shell .recommendation-card>small, .shell .recommendation-card .confidence-badge, .shell .review-technical-signals, .shell .query-coverage, .shell .page-review-finding p, .shell .review-boundary, .shell .outreach-truth-note, .shell .outreach-summary small, .shell .outreach-summary span, .shell .outreach-form>label, .shell .outreach-contact-grid label, .shell .outreach-form input, .shell .outreach-form textarea, .shell .outreach-form select, .shell .outreach-draft-editor span, .shell .outreach-message, .shell .outreach-list-heading p, .shell .outreach-loading, .shell .outreach-prospect-top a, .shell .outreach-evidence, .shell .outreach-stage, .shell .outreach-rationale, .shell .outreach-prospect-meta, .shell .outreach-prospect-footer, .shell .outreach-delete{font-size:12px}
+
+@media(max-width:700px){
+  .shell .page p:not(.eyebrow), .shell .page li{font-size:13px}
+  .shell .page small{font-size:12px}
+}

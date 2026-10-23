@@ -1,0 +1,120 @@
+<section *ngIf="vm.view() === 'outreach'" class="page outreach-page">
+      <div class="section-heading row outreach-heading">
+        <div>
+          <p class="eyebrow">EDITORIAL RELATIONSHIPS · RESEARCH TO FOLLOW-UP</p>
+          <h2>Outreach research</h2>
+          <p>Keep relevant publications, the evidence behind each fit, and a thoughtful draft together. You stay in control of every contact.</p>
+        </div>
+        <button class="button primary" (click)="vm.startOutreachProspect()">
+          <i-lucide name="plus" [size]="15"></i-lucide>
+          Add researched prospect
+        </button>
+      </div>
+
+      <div class="outreach-truth-note">
+        <i-lucide name="info" [size]="16"></i-lucide>
+        <span><b>Evidence-first, not automated lead generation.</b> Add a publication you have researched and link the page that makes it relevant. IgKnight does not invent contacts, scrape email addresses, or send messages.</span>
+      </div>
+
+      <div class="outreach-summary">
+        <article><small>RESEARCH RECORDS</small><strong>{{ vm.outreachPipelineSummary().total }}</strong><span>Sources you have added</span></article>
+        <article><small>QUALIFIED / DRAFTING</small><strong>{{ vm.outreachPipelineSummary().qualified }}</strong><span>Ready for your review</span></article>
+        <article><small>IN CONVERSATION</small><strong>{{ vm.outreachPipelineSummary().active }}</strong><span>Contacted or replied</span></article>
+        <article><small>WON</small><strong>{{ vm.outreachPipelineSummary().won }}</strong><span>Marked as successful</span></article>
+      </div>
+
+      <div class="outreach-columns">
+        <section class="panel outreach-form-panel">
+          <div class="panel-head">
+            <div>
+              <h3>{{ vm.outreachEditingId() === null ? 'Add a researched publication' : 'Review prospect details' }}</h3>
+              <p>Record the real source and your reason for reaching out. Contact details are optional.</p>
+            </div>
+          </div>
+          <div class="outreach-form">
+            <label>Publication or organization
+              <input [(ngModel)]="vm.outreachForm.organizationName" maxlength="160" placeholder="e.g. Example technology journal">
+            </label>
+            <label>Organization website
+              <input [(ngModel)]="vm.outreachForm.websiteUrl" type="url" maxlength="2048" placeholder="https://example.com">
+            </label>
+            <label>Relevant page / evidence
+              <input [(ngModel)]="vm.outreachForm.evidenceUrl" type="url" maxlength="2048" placeholder="https://example.com/relevant-article">
+            </label>
+            <div class="outreach-contact-grid">
+              <label>Contact name <span>(optional)</span>
+                <input [(ngModel)]="vm.outreachForm.contactName" maxlength="120" placeholder="Editor or author">
+              </label>
+              <label>Contact email <span>(optional)</span>
+                <input [(ngModel)]="vm.outreachForm.contactEmail" type="email" maxlength="254" placeholder="name@example.com">
+              </label>
+            </div>
+            <label>Why is this a relevant, genuine fit?
+              <textarea [(ngModel)]="vm.outreachForm.relevanceNote" maxlength="1200" rows="3" placeholder="Describe what you observed on the linked page and why your resource could help its readers."></textarea>
+            </label>
+            <label>Pipeline stage
+              <select [(ngModel)]="vm.outreachForm.status">
+                <option *ngFor="let status of vm.outreachStatuses" [ngValue]="status">{{ status }}</option>
+              </select>
+            </label>
+            <div class="outreach-draft-editor">
+              <div><b>Outreach draft</b><span>Template only — review and personalize; nothing is sent.</span></div>
+              <textarea [(ngModel)]="vm.outreachForm.outreachDraft" maxlength="10000" rows="8" placeholder="Generate a starting point after adding the publication details, then edit it to match your real offer."></textarea>
+              <div class="outreach-draft-actions">
+                <button class="button ghost" type="button" (click)="vm.generateOutreachDraft()">
+                  <i-lucide name="wand-sparkles" [size]="14"></i-lucide> Create draft
+                </button>
+                <button class="button ghost" type="button" (click)="vm.copyOutreachDraft()">Copy draft</button>
+              </div>
+            </div>
+            <div class="outreach-form-actions">
+              <button class="button primary" (click)="vm.saveOutreachProspect()" [disabled]="vm.outreachSaving()">
+                {{ vm.outreachSaving() ? 'Saving…' : vm.outreachEditingId() === null ? 'Save research' : 'Save changes' }}
+              </button>
+              <button class="button ghost" *ngIf="vm.outreachEditingId() !== null" (click)="vm.startOutreachProspect()">New prospect</button>
+            </div>
+          </div>
+          <p class="outreach-message" *ngIf="vm.outreachMessage()">{{ vm.outreachMessage() }}</p>
+          <p class="error outreach-message" *ngIf="vm.outreachError()">{{ vm.outreachError() }}</p>
+        </section>
+
+        <section class="outreach-list">
+          <div class="panel outreach-list-heading">
+            <div><h3>Your researched prospects</h3><p>{{ vm.outreachProspects().length }} saved · sorted by most recently updated</p></div>
+            <button class="icon-button" title="Refresh prospects" (click)="vm.loadOutreachProspects()" [disabled]="vm.outreachLoading()">
+              <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+            </button>
+          </div>
+          <p class="panel outreach-loading" *ngIf="vm.outreachLoading()">Loading saved research…</p>
+          <article class="panel outreach-prospect" *ngFor="let prospect of vm.outreachProspects()">
+            <div class="outreach-prospect-top">
+              <div>
+                <span class="outreach-stage" [attr.data-stage]="prospect.status">{{ prospect.status }}</span>
+                <h3>{{ prospect.organizationName }}</h3>
+                <a [href]="prospect.websiteUrl" target="_blank" rel="noopener noreferrer">{{ prospect.websiteUrl }}</a>
+              </div>
+              <button class="button ghost" (click)="vm.editOutreachProspect(prospect)">Open record</button>
+            </div>
+            <p class="outreach-rationale">{{ prospect.relevanceNote }}</p>
+            <a class="outreach-evidence" [href]="prospect.evidenceUrl" target="_blank" rel="noopener noreferrer">
+              <i-lucide name="external-link" [size]="13"></i-lucide> View research evidence
+            </a>
+            <div class="outreach-prospect-meta" *ngIf="prospect.contactName || prospect.contactEmail">
+              <span *ngIf="prospect.contactName">{{ prospect.contactName }}</span>
+              <a *ngIf="prospect.contactEmail" [href]="'mailto:' + prospect.contactEmail">{{ prospect.contactEmail }}</a>
+            </div>
+            <div class="outreach-prospect-footer">
+              <span>Updated {{ prospect.updatedAt | date:'mediumDate' }}</span>
+              <span *ngIf="prospect.outreachDraft">Draft saved</span>
+              <button class="outreach-delete" (click)="vm.deleteOutreachProspect(prospect)">Remove</button>
+            </div>
+          </article>
+          <article class="panel empty outreach-empty" *ngIf="!vm.outreachLoading() && vm.outreachProspects().length === 0">
+            <i-lucide name="search-check" [size]="28"></i-lucide>
+            <h3>No research records yet</h3>
+            <p>Add a publication you have personally reviewed. IgKnight keeps the evidence visible so every outreach idea has a real reason behind it.</p>
+            <button class="button ghost" (click)="vm.startOutreachProspect()">Add your first prospect</button>
+          </article>
+        </section>
+      </div>
+    </section>

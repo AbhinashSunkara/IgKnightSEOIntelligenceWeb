@@ -1,0 +1,160 @@
+<section *ngIf="vm.view() === 'optimization-queue'" class="page">
+
+      <div class="section-heading row">
+        <div>
+          <p class="eyebrow">REVIEW AND EXECUTION</p>
+          <h2>Optimization workflow</h2>
+          <p>
+            Save evidence-backed recommendations, edit a human-prepared draft,
+            submit it for approval, and export approved proposals. Export does
+            not change your live website; no CMS or deployment integration is configured.
+          </p>
+        </div>
+        <button class="button ghost" (click)="vm.refreshOptimizationQueue()">
+          Refresh queue
+        </button>
+      </div>
+
+      <article class="panel phase4-notice">
+        <b>Execution boundary:</b> this app currently has no connected CMS or site deployment adapter.
+        Approving or exporting a proposal does not apply it to IgKnight. Each action retains its source
+        recommendation, crawl/Search Console snapshot IDs, evidence, and status history.
+      </article>
+
+      <p class="info" *ngIf="vm.queueMessage()">{{ vm.queueMessage() }}</p>
+      <p class="error" *ngIf="vm.queueError()">{{ vm.queueError() }}</p>
+
+      <article class="panel empty" *ngIf="!vm.queue().length">
+
+        <i-lucide name="list-checks" [size]="32"></i-lucide>
+
+        <h3>No optimization actions yet</h3>
+
+        <p>
+        Add an evidence-backed recommendation from Opportunities or Cannibalization to begin a reviewable workflow.
+        </p>
+
+        <a class="button primary" routerLink="/opportunities">
+          Review SEO opportunities
+        </a>
+
+      </article>
+
+      <article class="panel action-card" *ngFor="let item of vm.queue()">
+        <div class="action-heading">
+          <div>
+            <span class="status-chip">{{ item.status }}</span>
+            <h3>{{ item.title }}</h3>
+            <a [href]="item.routeUrl" target="_blank" rel="noopener noreferrer">{{ item.routeUrl }}</a>
+          </div>
+          <span class="confidence-badge">{{ item.priority }} priority · {{ item.confidence }} confidence</span>
+        </div>
+
+        <div class="action-evidence">
+          <div>
+            <small>RETAINED EVIDENCE · SOURCE {{ item.source }}</small>
+            <ul><li *ngFor="let evidence of item.evidence">{{ evidence }}</li></ul>
+            <p>{{ item.recommendedAction }}</p>
+            <small>Crawl snapshot #{{ item.crawlRunId }} · Search Console import #{{ item.searchImportBatchId }} · recommendation #{{ item.recommendationId }}</small>
+          </div>
+        </div>
+
+        <label class="draft-field">
+          {{ vm.isTopicTitlePatchEligible(item) ? 'PROPOSED DOCUMENTATION TOPIC TITLE' : 'PROPOSED DRAFT / REVIEW NOTES' }}
+          <textarea
+            [(ngModel)]="item.draftText"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="item.status !== 'Draft' && item.status !== 'Rejected'"
+            [maxlength]="vm.isTopicTitlePatchEligible(item) ? 200 : 20000"
+            rows="5">
+          </textarea>
+          <small *ngIf="vm.isTopicTitlePatchEligible(item)">
+            For this patch-supported recommendation, enter only the replacement visible topic title. Approval covers this exact text. The site derives the browser title from it and the technology name.
+          </small>
+          <small>This is a human-edited proposal, not an AI-generated or published change.</small>
+        </label>
+
+        <label class="draft-field" *ngIf="item.status === 'PendingReview'">
+          REVIEW DECISION NOTE
+          <textarea
+            [(ngModel)]="item.reviewNote"
+            [ngModelOptions]="{ standalone: true }"
+            maxlength="2000"
+            rows="2">
+          </textarea>
+        </label>
+
+        <label class="high-risk-confirmation" *ngIf="item.status === 'PendingReview' && item.requiresExplicitConfirmation">
+          <input
+            type="checkbox"
+            [(ngModel)]="item.confirmHighRisk"
+            [ngModelOptions]="{ standalone: true }">
+          I reviewed the potentially high-risk proposal. Approval still will not apply it to the website.
+        </label>
+
+        <div class="action-buttons">
+          <button
+            class="button ghost"
+            *ngIf="item.status === 'Draft' || item.status === 'Rejected'"
+            (click)="vm.saveOptimizationDraft(item)"
+            [disabled]="vm.queueBusy()">
+            Save draft
+          </button>
+          <button
+            class="button primary"
+            *ngIf="item.status === 'Draft' || item.status === 'Rejected'"
+            (click)="vm.submitOptimizationAction(item)"
+            [disabled]="vm.queueBusy() || !item.draftText?.trim()">
+            Submit for review
+          </button>
+          <button
+            class="button primary"
+            *ngIf="item.status === 'PendingReview'"
+            (click)="vm.reviewOptimizationAction(item, true)"
+            [disabled]="vm.queueBusy() || (item.requiresExplicitConfirmation && !item.confirmHighRisk)">
+            Approve proposal
+          </button>
+          <button
+            class="button ghost"
+            *ngIf="item.status === 'PendingReview'"
+            (click)="vm.reviewOptimizationAction(item, false)"
+            [disabled]="vm.queueBusy()">
+            Reject / return to draft
+          </button>
+          <button
+            class="button ghost"
+            *ngIf="item.status === 'Approved'"
+            (click)="vm.exportOptimizationAction(item)"
+            [disabled]="vm.queueBusy()">
+            Export approved JSON
+          </button>
+          <button
+            class="button ghost"
+            *ngIf="vm.isTopicTitlePatchEligible(item) && (item.status === 'Approved' || item.status === 'Exported')"
+            (click)="vm.prepareWebsiteSourcePatch(item)"
+            [disabled]="vm.queueBusy()">
+            Download review-only source patch
+          </button>
+          <span class="execution-state" *ngIf="item.status === 'Approved'">
+            Approved for review/export only — not applied
+          </span>
+          <span class="execution-state" *ngIf="item.status === 'Exported'">
+            Exported {{ item.exportedAt | date:'medium' }} — not applied or verified
+          </span>
+        </div>
+        <p class="info" *ngIf="vm.isTopicTitlePatchEligible(item) && (item.status === 'Approved' || item.status === 'Exported')">
+          Patch generation reads the configured local repository and records an audit event. It does not edit website files, apply the patch, build, commit, or publish.
+        </p>
+
+        <div class="action-history">
+          <b>Audit history</b>
+          <div *ngFor="let event of item.events">
+            <small>{{ event.occurredAt | date:'medium' }} · {{ event.eventType }}
+              <ng-container *ngIf="event.fromStatus">({{ event.fromStatus }} → </ng-container>{{ event.toStatus }}<ng-container *ngIf="event.fromStatus">)</ng-container>
+              <ng-container *ngIf="event.note"> · {{ event.note }}</ng-container>
+            </small>
+          </div>
+        </div>
+      </article>
+
+    </section>

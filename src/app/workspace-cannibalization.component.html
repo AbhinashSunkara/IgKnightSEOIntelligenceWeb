@@ -1,0 +1,164 @@
+<section *ngIf="vm.view() === 'cannibalization'" class="page">
+
+      <div class="section-heading">
+        <p class="eyebrow">QUERY-TO-PAGE ANALYSIS</p>
+        <h2>Keyword cannibalization</h2>
+        <p>
+          Identify cases where multiple URLs compete for the same
+          query using actual query-and-page observations.
+        </p>
+      </div>
+
+      <article class="panel analysis-source" *ngIf="vm.seoAnalysis() as analysis">
+        <span>
+          Query/page source: {{ analysis.hasSearchData ? analysis.searchSource : 'Not available' }}
+          <ng-container *ngIf="analysis.reportStartDate && analysis.reportEndDate">
+            · report period {{ analysis.reportStartDate }} to {{ analysis.reportEndDate }}
+          </ng-container>
+        </span>
+        <span *ngIf="analysis.searchImportedAt">Imported {{ analysis.searchImportedAt | date:'medium' }}</span>
+        <span *ngIf="analysis.hasSearchData">
+          {{ analysis.searchRows | number }} rows · {{ analysis.distinctQueries | number }} queries · {{ analysis.distinctPages | number }} pages
+        </span>
+        <span>{{ analysis.cannibalization.length }} possible overlaps meeting the evidence threshold</span>
+      </article>
+
+      <article class="panel info">
+        A possible overlap is not proof of harmful cannibalization. This check requires at least 100 impressions across multiple pages, at least 20 impressions per page, at least 20% of query impressions on the second page, and top-page average positions within five places. Review intent before changing site architecture.
+      </article>
+      <article class="panel info" *ngIf="vm.seoAnalysis()?.hasSearchData && vm.seoAnalysis()?.multiPageQueriesObserved">
+        The report contains {{ vm.seoAnalysis()?.multiPageQueriesObserved }} queries shown for multiple URLs.
+        {{ vm.seoAnalysis()?.multiPageQueriesWithTwentyImpressionsPerPage }} have at least 20 impressions on two URLs.
+        Queries below that evidence level are not labeled as possible cannibalization.
+      </article>
+
+      <div class="route-recommendations" *ngIf="vm.seoAnalysis()?.cannibalization?.length; else noCannibalizationEvidence">
+        <article class="panel recommendation-card" *ngFor="let candidate of vm.seoAnalysis()?.cannibalization">
+          <div class="recommendation-heading">
+            <div>
+              <span class="priority-badge" [class.priority-high]="candidate.priority === 'High'" [class.priority-medium]="candidate.priority === 'Medium'" [class.priority-low]="candidate.priority === 'Low'">
+                {{ candidate.priority }} review priority
+              </span>
+              <h3>{{ candidate.title }}</h3>
+              <a [href]="candidate.leadPageUrl" target="_blank" rel="noopener noreferrer">
+                Top-impression URL: {{ candidate.leadPageUrl }}
+              </a>
+            </div>
+            <span class="confidence-badge">{{ candidate.confidence }} confidence</span>
+          </div>
+          <p>{{ candidate.priorityRationale }}</p>
+          <ul>
+            <li *ngFor="let page of candidate.pagesAndEvidence">{{ page }}</li>
+          </ul>
+          <p><b>Next step:</b> {{ candidate.recommendedAction }}</p>
+          <small>Source: {{ candidate.source }} · observed in imported Search Console page/query data</small>
+          <button
+            class="button ghost"
+            *ngIf="!vm.isRecommendationQueued(candidate.id)"
+            (click)="vm.addRecommendationToQueue(candidate.id)"
+            [disabled]="vm.queueBusy()">
+            Add overlap review to queue
+          </button>
+          <small *ngIf="vm.isRecommendationQueued(candidate.id)">Already tracked in the persistent action queue.</small>
+          <button
+            class="button secondary"
+            (click)="vm.loadConsolidationBlueprint(candidate.query)"
+            [disabled]="vm.consolidationBlueprintLoading()">
+            {{ vm.consolidationBlueprintLoading() ? 'Rechecking evidence…' : 'Build consolidation blueprint' }}
+          </button>
+        </article>
+      </div>
+      <article class="panel consolidation-blueprint-error" *ngIf="vm.consolidationBlueprintError()">
+        {{ vm.consolidationBlueprintError() }}
+      </article>
+      <article class="panel consolidation-blueprint" *ngIf="vm.consolidationBlueprint() as blueprint">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">REVIEW BEFORE REDIRECTING</p>
+            <h3>Consolidation blueprint: “{{ blueprint.query }}”</h3>
+            <p>{{ blueprint.reviewNote }}</p>
+          </div>
+          <span class="confidence-badge">Crawl #{{ blueprint.crawlRunId }}</span>
+        </div>
+        <div class="consolidation-evidence">
+          <span>{{ blueprint.totalClicks | number:'1.0-1' }} clicks</span>
+          <span>{{ blueprint.totalImpressions | number:'1.0-1' }} impressions</span>
+          <span>{{ blueprint.pages.length }} pages shown</span>
+          <span>Search source: {{ blueprint.searchDataSource }} · imported {{ blueprint.searchDataImportedAt | date:'medium' }}</span>
+        </div>
+        <p class="consolidation-caution">
+          These are review candidates, not automatic merge or redirect instructions. Confirm search intent, preserve useful unique sections on the pillar page, then review and test redirects in your own environment.
+        </p>
+        <div class="consolidation-export-controls">
+          <strong>Download draft 301 rules</strong>
+          <button class="button ghost" (click)="vm.downloadConsolidationRedirects('nginx')">Nginx</button>
+          <button class="button ghost" (click)="vm.downloadConsolidationRedirects('apache')">Apache</button>
+          <button class="button ghost" (click)="vm.downloadConsolidationRedirects('nextjs')">Next.js</button>
+          <button class="button ghost" (click)="vm.downloadConsolidationRedirects('wordpress')">WordPress CSV</button>
+        </div>
+        <small class="consolidation-export-message" *ngIf="vm.consolidationBlueprintExportMessage()">
+          {{ vm.consolidationBlueprintExportMessage() }}
+        </small>
+        <p class="consolidation-extra-pages" *ngIf="blueprint.additionalPageCount">
+          {{ blueprint.additionalPageCount }} additional overlapping page(s) were omitted from this blueprint for readability and export safety.
+        </p>
+        <div class="consolidation-page-matrix">
+          <article class="consolidation-page-row" *ngFor="let page of blueprint.pages">
+            <div class="consolidation-page-summary">
+              <span class="consolidation-role" [class.consolidation-role-pillar]="page.url === blueprint.pillarUrl">
+                {{ page.role }}
+              </span>
+              <a [href]="page.url" target="_blank" rel="noopener noreferrer">{{ page.url }}</a>
+              <div class="consolidation-page-metrics">
+                <span>{{ page.clicks | number:'1.0-1' }} clicks</span>
+                <span>{{ page.impressions | number:'1.0-1' }} impressions</span>
+                <span>Position {{ page.averagePosition | number:'1.1-1' }}</span>
+              </div>
+            </div>
+            <div class="consolidation-outline" *ngIf="vm.consolidationPageOutlines()[page.url] as outline">
+              <p *ngIf="outline.loading">Fetching the page outline through the configured-site crawler…</p>
+              <p class="consolidation-outline-error" *ngIf="outline.error">{{ outline.error }}</p>
+              <ng-container *ngIf="!outline.loading && !outline.error">
+                <div>
+                  <strong>Observed H1–H3 outline</strong>
+                  <p *ngIf="!outline.headings.length">No H1, H2, or H3 headings were observed on this fetch.</p>
+                  <ul *ngIf="outline.headings.length">
+                    <li *ngFor="let heading of outline.headings" [class]="'heading-level-' + heading.level">
+                      <span>H{{ heading.level }}</span> {{ heading.text }}
+                    </li>
+                  </ul>
+                </div>
+                <div class="consolidation-unique-headings">
+                  <strong>Headings unique to this page</strong>
+                  <p *ngIf="!vm.uniqueConsolidationHeadings(page.url).length">
+                    No unique heading was identified among the successfully fetched outlines.
+                  </p>
+                  <ul *ngIf="vm.uniqueConsolidationHeadings(page.url).length">
+                    <li *ngFor="let heading of vm.uniqueConsolidationHeadings(page.url)">
+                      <span>H{{ heading.level }}</span> {{ heading.text }}
+                    </li>
+                  </ul>
+                </div>
+              </ng-container>
+            </div>
+          </article>
+        </div>
+      </article>
+      <article class="panel consolidation-blueprint-loading" *ngIf="vm.consolidationBlueprintLoading()">
+        Rechecking the qualifying query against current Search Console data and latest crawl…
+      </article>
+      <ng-template #noCannibalizationEvidence>
+        <article class="panel empty">
+          <i-lucide name="git-branch" [size]="32"></i-lucide>
+          <h3>{{ vm.seoAnalysis()?.hasSearchData ? 'No qualifying page overlap found' : 'Query/page evidence required' }}</h3>
+          <p *ngIf="vm.seoAnalysis()?.hasSearchData">
+            Search Console data is available for the report period shown above, but no query meets the disclosed overlap thresholds. This does not establish that the site has no cannibalization; low-volume and unreturned query/page data may not appear in the report.
+          </p>
+          <p *ngIf="!vm.seoAnalysis()?.hasSearchData">
+            Sync Google Search Console or import a report with query and page dimensions. Shared keywords by themselves are not enough to claim cannibalization.
+          </p>
+          <a class="button primary" routerLink="/setup">Review Search Console data</a>
+        </article>
+      </ng-template>
+
+    </section>

@@ -1,0 +1,60 @@
+<section *ngIf="vm.view() === 'backlinks'" class="page">
+      <div class="section-heading row">
+        <div>
+          <p class="eyebrow">PROVIDER-SOURCED LINK METRICS</p>
+          <h2>Backlink overview</h2>
+          <p>Free Open Page Rank data for the website saved in Setup. The provider quota is shared by this backend and its users.</p>
+        </div>
+        <button class="button primary"
+          (click)="vm.loadBacklinkSummary()"
+          [disabled]="vm.loadingBacklinkSummary()">
+          {{ vm.loadingBacklinkSummary() ? 'Checking…' : 'Check provider data' }}
+        </button>
+      </div>
+
+      <article class="panel" *ngIf="vm.backlinkError() as error">
+        <p class="error">{{ error }}</p>
+      </article>
+
+      <ng-container *ngIf="vm.backlinkSummary() as summary">
+        <article class="panel" *ngIf="summary.message">
+          <p>{{ summary.message }}</p>
+          <a class="button ghost" routerLink="/setup" *ngIf="!summary.websiteConfigured">
+            Configure website
+          </a>
+        </article>
+
+        <ng-container *ngIf="summary.configured && summary.found">
+          <div class="metric-grid backlink-metrics">
+            <article>
+              <small *ngIf="summary.dataScope === 'host'">PROVIDER-REPORTED REFERRING HOSTS</small>
+              <small *ngIf="summary.dataScope !== 'host'">PROVIDER-REPORTED REFERRING DOMAINS</small>
+              <strong *ngIf="summary.dataScope === 'host'">{{ summary.referringHosts | number }}</strong>
+              <strong *ngIf="summary.dataScope !== 'host'">{{ summary.referringDomains | number }}</strong>
+              <span>{{ summary.dataScope }} · {{ summary.domain }}</span>
+            </article>
+            <article>
+              <small>OPEN PAGE RANK</small>
+              <strong>{{ summary.openPageRank | number:'1.1-2' }} / 10</strong>
+              <span>Provider authority score, not a Google metric</span>
+            </article>
+          </div>
+
+          <article class="panel backlink-source">
+            <div class="panel-head">
+              <div>
+                <h3>Source and coverage</h3>
+                <p>{{ summary.source }} · Dataset date: {{ summary.asOf }} · Retrieved: {{ summary.fetchedAt | date:'medium' }}</p>
+              </div>
+            </div>
+            <p>{{ summary.coverageNote }}</p>
+            <p>Counts and scores reflect Open Page Rank’s own web graph and coverage; they may differ from other tools and should not be treated as a complete census of links.</p>
+          </article>
+        </ng-container>
+
+        <article class="panel" *ngIf="summary.configured && summary.found === false">
+          <p>Open Page Rank has no {{ summary.dataScope }} record for {{ summary.domain }}. No referring-link metric or score is available.</p>
+          <p>Dataset date: {{ summary.asOf }} · Source: {{ summary.source }}</p>
+        </article>
+      </ng-container>
+    </section>

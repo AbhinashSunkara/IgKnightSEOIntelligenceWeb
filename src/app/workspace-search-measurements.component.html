@@ -1,0 +1,179 @@
+<section *ngIf="vm.view() === 'search-measurements'" class="page measurement-section">
+        <div class="section-heading row">
+          <div>
+            <p class="eyebrow">PHASE 5 · SEARCH CONSOLE MEASUREMENT</p>
+            <h2>Compare performance before and after</h2>
+            <p>
+              Compare retained query/page reports for the same Search Console property.
+              Daily averages account for period-length differences; they do not establish that a particular edit caused a change.
+              A lower average position number generally means a higher ranking position.
+            </p>
+          </div>
+          <button
+            class="button ghost"
+            (click)="vm.refreshMeasurementSnapshots()"
+            [disabled]="vm.measurementLoading() || vm.measurementBusy()">
+            Refresh periods
+          </button>
+        </div>
+
+        <article class="panel measurement-controls">
+          <p class="info">
+            First sync or import a Search Console query/page report for the period before your published change.
+            After publishing, wait at least 3–7 days, then sync/import a separate, non-overlapping period after it.
+            Compare similar-length windows. A period comparison does not prove an edit caused the change.
+          </p>
+          <div class="measurement-sync-controls" *ngIf="vm.google().connected">
+            <label>
+              Search Console property
+              <select
+                [ngModel]="vm.selectedGoogleProperty()"
+                (ngModelChange)="vm.selectedGoogleProperty.set($event)"
+                [ngModelOptions]="{ standalone: true }">
+                <option value="">Choose an authorized property</option>
+                <option *ngFor="let property of vm.googleProperties()" [value]="property.siteUrl">
+                  {{ property.siteUrl }} · {{ property.permissionLevel }}
+                </option>
+              </select>
+            </label>
+            <label>
+              Start date
+              <input type="date" [(ngModel)]="vm.googleStartDate" [ngModelOptions]="{ standalone: true }">
+            </label>
+            <label>
+              End date
+              <input type="date" [(ngModel)]="vm.googleEndDate" [ngModelOptions]="{ standalone: true }">
+            </label>
+            <button
+              class="button primary"
+              (click)="vm.syncGoogleData()"
+              [disabled]="!vm.measurementSyncReady()">
+              {{ vm.syncingGoogle() ? 'Syncing…' : 'Sync this period' }}
+            </button>
+          </div>
+          <p class="history-empty" *ngIf="!vm.google().connected">
+            <a routerLink="/setup">Connect Search Console</a> to sync a period here, or import a query/page CSV from Setup &amp; data with its property and date range.
+          </p>
+          <p class="error" *ngIf="vm.googleSyncMessage()">{{ vm.googleSyncMessage() }}</p>
+          <div class="measurement-period-selectors" *ngIf="vm.measurementSnapshots().length">
+            <label>
+              Before period
+              <select
+                [ngModel]="vm.measurementBeforeId()"
+                (ngModelChange)="vm.selectMeasurementBefore($event)"
+                [disabled]="vm.measurementBusy() || vm.measurementLoading()"
+                [ngModelOptions]="{ standalone: true }">
+                <option value="">Choose baseline</option>
+                <option *ngFor="let snapshot of vm.availableMeasurementBeforeSnapshots()" [value]="snapshot.id">
+                  {{ snapshot.startDate }} to {{ snapshot.endDate }} · {{ snapshot.siteUrl }} · {{ snapshot.source }} · {{ snapshot.rows }} rows
+                </option>
+              </select>
+            </label>
+            <label>
+              After period
+              <select
+                [ngModel]="vm.measurementAfterId()"
+                (ngModelChange)="vm.selectMeasurementAfter($event)"
+                [disabled]="vm.measurementBusy() || vm.measurementLoading()"
+                [ngModelOptions]="{ standalone: true }">
+                <option value="">Choose comparison</option>
+                <option *ngFor="let snapshot of vm.availableMeasurementAfterSnapshots()" [value]="snapshot.id">
+                  {{ snapshot.startDate }} to {{ snapshot.endDate }} · {{ snapshot.siteUrl }} · {{ snapshot.source }} · {{ snapshot.rows }} rows
+                </option>
+              </select>
+            </label>
+            <button
+              class="button primary"
+              (click)="vm.loadMeasurementComparison()"
+              [disabled]="vm.measurementBusy() || vm.measurementLoading() || !vm.measurementPairIsValid()">
+              {{ vm.measurementBusy() ? 'Comparing…' : 'Compare periods' }}
+            </button>
+          </div>
+          <p class="measurement-validation" *ngIf="vm.measurementSnapshots().length && !vm.measurementPairIsValid()">
+            <ng-container *ngIf="vm.hasCompatibleMeasurementPair(); else noCompatibleMeasurementPair">
+              Choose both reporting periods for the same property. The earlier range must end before the later range starts.
+            </ng-container>
+            <ng-template #noCompatibleMeasurementPair>
+              <ng-container *ngIf="vm.hasUsableMeasurementSnapshot(); else noUsableMeasurementRows">
+                No compatible pair is available. Use the same property and choose strictly non-overlapping dates; identical and overlapping ranges cannot be compared.
+              </ng-container>
+            </ng-template>
+            <ng-template #noUsableMeasurementRows>
+              No retained period contains query/page rows to compare. Sync or import reports with data for both periods.
+            </ng-template>
+          </p>
+          <p class="history-empty" *ngIf="vm.measurementLoading()">Loading saved reporting periods…</p>
+          <p class="history-empty" *ngIf="!vm.measurementSnapshots().length && !vm.measurementLoading()">
+            No comparable periods found. {{ vm.google().connected ? 'Sync a live query/page report here' : 'Connect Search Console in Setup & data' }}, or import a query/page CSV with its property and date range recorded. Older CSV imports without period metadata need to be imported again to compare.
+          </p>
+          <p class="error" *ngIf="vm.measurementError()">{{ vm.measurementError() }}</p>
+        </article>
+
+        <ng-container *ngIf="vm.measurementComparison() as comparison">
+          <div class="measurement-period-headings">
+            <article class="panel">
+              <small>BEFORE · {{ comparison.before.startDate }} TO {{ comparison.before.endDate }}</small>
+              <b>{{ comparison.beforeSummary.impressionsPerDay | number:'1.0-1' }} impressions/day</b>
+              <span>{{ comparison.beforeSummary.clicksPerDay | number:'1.0-1' }} clicks/day · {{ comparison.beforeSummary.ctr | number:'1.1-2' }}% CTR · position {{ comparison.beforeSummary.averagePosition | number:'1.1-2' }}</span>
+            </article>
+            <article class="panel">
+              <small>AFTER · {{ comparison.after.startDate }} TO {{ comparison.after.endDate }}</small>
+              <b>{{ comparison.afterSummary.impressionsPerDay | number:'1.0-1' }} impressions/day</b>
+              <span>{{ comparison.afterSummary.clicksPerDay | number:'1.0-1' }} clicks/day · {{ comparison.afterSummary.ctr | number:'1.1-2' }}% CTR · position {{ comparison.afterSummary.averagePosition | number:'1.1-2' }}</span>
+            </article>
+            <article class="panel">
+              <small>OBSERVED CHANGE IN DAILY AVERAGE</small>
+              <b>{{ comparison.impressionsPerDayChange >= 0 ? '+' : '' }}{{ comparison.impressionsPerDayChange | number:'1.0-1' }} impressions/day</b>
+              <span>
+                {{ comparison.impressionsChangePercent === null ? 'Percentage change unavailable (baseline is zero)' : (comparison.impressionsChangePercent | number:'1.0-1') + '% impressions' }}
+                ·
+                {{ comparison.clicksChangePercent === null ? 'click percentage unavailable' : (comparison.clicksChangePercent | number:'1.0-1') + '% clicks' }}
+              </span>
+              <span>CTR {{ comparison.ctrChangePercentagePoints >= 0 ? '+' : '' }}{{ comparison.ctrChangePercentagePoints | number:'1.1-2' }} percentage points · average position change {{ comparison.averagePositionChange >= 0 ? '+' : '' }}{{ comparison.averagePositionChange | number:'1.1-2' }} (lower is better)</span>
+            </article>
+          </div>
+
+          <article class="panel measurement-limit">
+            {{ comparison.limitation }}
+          </article>
+
+          <article class="panel table-panel measurement-pages">
+            <div class="measurement-pages-heading">
+              <div>
+                <span class="measurement-pages-icon"><i-lucide name="files" [size]="16"></i-lucide></span>
+                <div>
+                  <h3>Page-level daily averages</h3>
+                  <p>Compare each page’s average performance across the selected periods.</p>
+                </div>
+              </div>
+              <span class="measurement-pages-count">Up to 100 pages <i></i> Sorted by absolute daily impression change</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Page</th>
+                    <th>Before impressions/day</th>
+                    <th>After impressions/day</th>
+                    <th>Change/day</th>
+                    <th>Before clicks/day</th>
+                    <th>After clicks/day</th>
+                    <th>CTR change</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let page of comparison.pages">
+                    <td><a class="measurement-url-link" [href]="page.url" [title]="page.url" target="_blank" rel="noopener noreferrer"><span>{{ page.url }}</span></a></td>
+                    <td>{{ page.before.impressionsPerDay | number:'1.0-1' }}</td>
+                    <td>{{ page.after.impressionsPerDay | number:'1.0-1' }}</td>
+                    <td>{{ page.impressionsPerDayChange >= 0 ? '+' : '' }}{{ page.impressionsPerDayChange | number:'1.0-1' }}</td>
+                    <td>{{ page.before.clicksPerDay | number:'1.0-1' }}</td>
+                    <td>{{ page.after.clicksPerDay | number:'1.0-1' }}</td>
+                    <td>{{ page.after.ctr - page.before.ctr | number:'1.1-2' }} pp</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </ng-container>
+      </section>

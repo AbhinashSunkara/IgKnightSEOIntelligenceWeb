@@ -1,0 +1,499 @@
+<section *ngIf="vm.view() === 'dashboard'" class="page">
+
+      <section class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+          <p class="eyebrow">ORGANIC SEARCH · PERFORMANCE OVERVIEW</p>
+          <h2>Your search performance, clearly in view.</h2>
+          <p>Track what people find, see which pages earn visibility, and decide what to improve next—all grounded in your Search Console data.</p>
+          <div class="dashboard-hero-actions">
+            <a class="button primary" routerLink="/opportunities">Explore opportunities <i-lucide name="arrow-up-right" [size]="15"></i-lucide></a>
+            <a class="dashboard-text-link" routerLink="/technical-audit">Review site health <i-lucide name="arrow-right" [size]="14"></i-lucide></a>
+          </div>
+        </div>
+        <div class="dashboard-goal-card">
+          <div class="goal-card-top">
+            <span class="goal-icon"><i-lucide name="target" [size]="18"></i-lucide></span>
+            <span class="goal-kicker">IGKNIGHT GROWTH GOAL</span>
+          </div>
+          <strong>10,000</strong>
+          <span class="goal-unit">search impressions per day</span>
+          <span class="goal-period" *ngIf="vm.backendDashboard()?.reportStartDate && vm.backendDashboard()?.reportEndDate">
+            Average pace · {{ vm.backendDashboard()?.reportStartDate | date:'MMM d, y' }} – {{ vm.backendDashboard()?.reportEndDate | date:'MMM d, y' }}
+          </span>
+          <div class="goal-progress-track">
+            <span [style.width.%]="vm.impressionGrowth().progressPercentage ?? 0"></span>
+          </div>
+          <div class="goal-progress-copy">
+            <b>{{ vm.impressionGrowth().progressPercentage === null ? 'Daily rate unavailable' : ((vm.impressionGrowth().progressPercentage | number:'1.0-1') + '% of daily goal') }}</b>
+            <span *ngIf="vm.impressionGrowth().currentDailyImpressions !== null">{{ vm.impressionGrowth().currentDailyImpressions | number:'1.0-0' }} avg. / day</span>
+          </div>
+          <small>Based on the average per day in this report, not its cumulative impressions total. Internal benchmark, not a forecast.</small>
+        </div>
+      </section>
+
+      <div class="dashboard-context" *ngIf="vm.backendDashboard()?.hasData">
+        <div class="dashboard-period">
+          <span class="period-icon"><i-lucide name="calendar-days" [size]="18"></i-lucide></span>
+          <div>
+            <span class="period-label">REPORTING PERIOD</span>
+            <strong *ngIf="vm.backendDashboard()?.reportStartDate && vm.backendDashboard()?.reportEndDate">
+              {{ vm.backendDashboard()?.reportStartDate | date:'MMM d, y' }} – {{ vm.backendDashboard()?.reportEndDate | date:'MMM d, y' }}
+            </strong>
+            <strong *ngIf="!vm.backendDashboard()?.reportStartDate || !vm.backendDashboard()?.reportEndDate">Date range not recorded</strong>
+          </div>
+          <span class="period-days" *ngIf="vm.backendDashboard()?.measurementDays as days">{{ days }} {{ days === 1 ? 'day' : 'days' }} of data</span>
+        </div>
+        <div class="dashboard-context-meta">
+          <span class="context-source"><span class="context-live-dot"></span>{{ vm.backendDashboard()?.source === 'LIVE' ? 'Search Console connected' : 'Search report imported' }}</span>
+          <span *ngIf="vm.backendDashboard()?.measurementSiteUrl" class="context-property">{{ vm.backendDashboard()?.measurementSiteUrl }}</span>
+        </div>
+        <a routerLink="/setup">Manage data <i-lucide name="arrow-up-right" [size]="13"></i-lucide></a>
+      </div>
+
+      <div class="dashboard-kpis">
+        <article class="dashboard-kpi kpi-impressions">
+          <div class="kpi-top"><span>IMPRESSIONS</span><i-lucide name="eye" [size]="17"></i-lucide></div>
+          <strong>{{ vm.hasRealData() ? (vm.dashboardSummary().impressions | number) : '—' }}</strong>
+          <small>{{ vm.backendDashboard()?.reportType === 'dates' ? 'Property total for this period' : (vm.hasRealData() ? 'Selected report total for this period' : 'Connect Search Console to begin') }}</small>
+        </article>
+        <article class="dashboard-kpi kpi-clicks">
+          <div class="kpi-top"><span>CLICKS</span><i-lucide name="mouse-pointer-2" [size]="17"></i-lucide></div>
+          <strong>{{ vm.hasRealData() ? (vm.dashboardSummary().clicks | number) : '—' }}</strong>
+          <small>{{ vm.hasRealData() ? 'From Google Search in this period' : 'Reported visits to your site' }}</small>
+        </article>
+        <article class="dashboard-kpi kpi-ctr">
+          <div class="kpi-top"><span>AVERAGE CTR</span><i-lucide name="percent" [size]="17"></i-lucide></div>
+          <strong>{{ vm.hasRealData() ? ((vm.dashboardSummary().ctr | number:'1.1-2') + '%') : '—' }}</strong>
+          <small>Clicks ÷ impressions in this period</small>
+        </article>
+        <article class="dashboard-kpi kpi-position">
+          <div class="kpi-top"><span>AVG. POSITION</span><i-lucide name="list-ordered" [size]="17"></i-lucide></div>
+          <strong>{{ vm.hasRealData() ? (vm.dashboardSummary().position | number:'1.1-1') : '—' }}</strong>
+          <small>Impression-weighted average in this period</small>
+        </article>
+      </div>
+
+      <article class="dashboard-data-note" *ngIf="vm.backendDashboard()?.hasData">
+        <i-lucide name="info" [size]="15"></i-lucide>
+        <div>
+          <strong>{{ vm.backendDashboard()?.reportType === 'dates' ? (vm.backendDashboard()?.source === 'LIVE' ? 'Daily aggregate totals · Web search' : 'Imported daily aggregate report') : 'Detailed report totals may be incomplete' }}</strong>
+          <p>{{ vm.backendDashboard()?.dataScope }}</p>
+          <small *ngIf="vm.backendDashboard()?.measurementSiteUrl">{{ vm.backendDashboard()?.measurementSiteUrl }} · {{ vm.backendDashboard()?.rowCount | number }} report rows</small>
+        </div>
+      </article>
+
+      <div class="dashboard-main-grid">
+        <article class="panel dashboard-performance">
+          <div class="dashboard-panel-heading">
+            <div>
+              <p class="eyebrow">SEARCH VISIBILITY</p>
+              <h3>Daily impressions</h3>
+              <p>Daily property totals reported by Search Console.</p>
+            </div>
+            <a routerLink="/search-measurements" class="dashboard-panel-link">Compare periods <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+          </div>
+          <div class="trend-summary" *ngIf="selectedTrendDay() as selectedDay">
+            <strong>{{ selectedDay.impressions | number }}</strong>
+            <span>impressions on {{ selectedDay.date | date:'MMM d' }}</span>
+          </div>
+          <div class="daily-chart" *ngIf="vm.dashboardTrend().length; else noDailyTrend"
+            role="group" aria-label="Daily Search Console impressions. Select a day to see its metrics.">
+            <div class="chart-grid-lines"><span></span><span></span><span></span><span></span></div>
+            <div class="daily-bars">
+              <button type="button" class="daily-bar-column" *ngFor="let day of vm.dashboardTrend()"
+                [class.selected]="selectedTrendDay()?.date === day.date"
+                [attr.aria-pressed]="selectedTrendDay()?.date === day.date"
+                [attr.aria-label]="(day.date | date:'fullDate') + ': ' + (day.impressions | number) + ' impressions, ' + (day.clicks | number) + ' clicks. Select to view details.'"
+                (click)="selectTrendDay(day.date)">
+                <div class="daily-bar-track">
+                  <span class="daily-bar" [style.height.%]="day.height"></span>
+                </div>
+                <small>{{ day.date | date:'d' }}</small>
+              </button>
+            </div>
+          </div>
+          <ng-template #noDailyTrend>
+            <div class="chart-empty">
+              <i-lucide name="chart-no-axes-combined" [size]="20"></i-lucide>
+              <span>Sync a daily Search Console report to see your impressions trend.</span>
+            </div>
+          </ng-template>
+          <div class="chart-axis-note" *ngIf="vm.dashboardTrend().length">
+            <span>{{ vm.dashboardTrend()[0].date | date:'MMM d' }}</span>
+            <span>{{ vm.dashboardTrend()[vm.dashboardTrend().length - 1].date | date:'MMM d' }}</span>
+          </div>
+          <div class="selected-day-details" *ngIf="selectedTrendDay() as selectedDay" aria-live="polite">
+            <div class="selected-day-heading">
+              <strong>{{ selectedDay.date | date:'EEEE, MMMM d, y' }}</strong>
+              <span>Selected day</span>
+            </div>
+            <div class="selected-day-metrics">
+              <div><span>Impressions</span><strong>{{ selectedDay.impressions | number }}</strong></div>
+              <div><span>Clicks</span><strong>{{ selectedDay.clicks | number }}</strong></div>
+              <div>
+                <span>CTR</span>
+                <strong *ngIf="dailyCtr(selectedDay.clicks, selectedDay.impressions) !== null; else unavailableCtr">
+                  {{ dailyCtr(selectedDay.clicks, selectedDay.impressions) | number:'1.2-2' }}%
+                </strong>
+                <ng-template #unavailableCtr><strong>—</strong></ng-template>
+              </div>
+            </div>
+            <small class="selected-day-note">CTR is calculated from the daily click and impression totals.</small>
+          </div>
+        </article>
+
+        <article class="panel dashboard-target-detail">
+          <div class="dashboard-panel-heading">
+            <div>
+              <p class="eyebrow">NORTH-STAR BENCHMARK</p>
+              <h3>Progress toward 10k/day</h3>
+            </div>
+            <span class="benchmark-tag">IgKnight goal</span>
+          </div>
+          <div class="target-daily-value" *ngIf="vm.impressionGrowth().currentDailyImpressions !== null; else targetUnavailable">
+            <strong>{{ vm.impressionGrowth().currentDailyImpressions | number:'1.0-0' }}</strong>
+            <span>observed impressions per day</span>
+          </div>
+          <ng-template #targetUnavailable>
+            <div class="target-unavailable"><i-lucide name="calendar-days" [size]="17"></i-lucide><span>A daily rate will appear when the selected report period is known.</span></div>
+          </ng-template>
+          <div class="target-track"><span [style.width.%]="vm.impressionGrowth().progressPercentage ?? 0"></span></div>
+          <div class="target-scale"><span>0</span><b>10,000 impressions/day</b></div>
+          <p class="target-caveat">A directional internal target—not a forecast, ranking promise, or guarantee. Use period comparisons to evaluate observed changes.</p>
+          <a routerLink="/search-measurements">Open search measurement <i-lucide name="arrow-right" [size]="14"></i-lucide></a>
+        </article>
+      </div>
+
+      <article class="dashboard-data-note" *ngIf="!vm.backendDashboard()?.hasData">
+        <i-lucide name="info" [size]="15"></i-lucide>
+        <div>
+          <strong>Connect your Search Console property to see verified performance</strong>
+          <p>Dashboard performance charts and metrics use reported data only. No search performance is inferred.</p>
+          <a routerLink="/setup">Connect or import data <i-lucide name="arrow-up-right" [size]="13"></i-lucide></a>
+        </div>
+      </article>
+
+      <!-- NEXT ACTIONS -->
+
+      <div class="grid two">
+
+        <article class="panel dashboard-readiness-panel">
+
+          <div class="panel-head">
+            <div>
+              <h2>SEO opportunity discovery</h2>
+              <p>Prioritize queries using actual imported measurements.</p>
+            </div>
+
+            <a routerLink="/opportunities">View all →</a>
+          </div>
+
+          <ng-container *ngIf="vm.opportunities().length; else noOpportunities">
+
+            <div
+              class="opportunity"
+              *ngFor="let opportunity of vm.opportunities().slice(0, 5)">
+
+              <div class="query-icon">
+                <i-lucide name="search" [size]="17"></i-lucide>
+              </div>
+
+              <div>
+                <b>{{ opportunity.query }}</b>
+                <small>
+                  {{ opportunity.category }}
+                  · {{ opportunity.confidence }} confidence
+                </small>
+                <small>
+                  {{ opportunity.impressions | number }} impressions
+                  · Position {{ opportunity.position | number:'1.1-2' }}
+                </small>
+              </div>
+
+              <strong>{{ opportunity.score }}</strong>
+
+              <button
+                class="icon-button"
+                (click)="vm.go('geo-studio')"
+                title="Prepare an optimization draft">
+                <i-lucide name="arrow-up-right" [size]="16"></i-lucide>
+              </button>
+
+            </div>
+
+          </ng-container>
+
+          <ng-template #noOpportunities>
+            <div class="empty">
+              <i-lucide name="search" [size]="28"></i-lucide>
+
+              <h3>No verified opportunities yet</h3>
+
+              <p>
+                Import Search Console query data to discover
+                optimization opportunities. Demonstration data
+                is excluded from this list.
+              </p>
+
+              <a class="button primary" routerLink="/setup">
+                Add search data
+              </a>
+            </div>
+          </ng-template>
+
+        </article>
+
+        <article class="panel">
+
+          <div class="panel-head">
+            <div>
+              <h2>Automation readiness</h2>
+              <p>Current implementation status</p>
+            </div>
+          </div>
+
+          <div class="audit-row">
+            <span>Search performance data</span>
+            <em [class.clear]="vm.hasRealData()">
+              {{ vm.hasRealData() ? 'Data loaded' : 'Needs data' }}
+            </em>
+          </div>
+
+          <div class="audit-row">
+            <span>Google connection</span>
+            <em [class.clear]="vm.google().configured">
+              {{ vm.google().configured ? 'Configured' : 'Not configured' }}
+            </em>
+          </div>
+
+          <div class="audit-row">
+            <span>Website crawling</span>
+            <em>Validation only</em>
+          </div>
+
+          <div class="audit-row">
+            <span>AI-powered GEO generation</span>
+            <em>Not connected</em>
+          </div>
+
+          <div class="audit-row">
+            <span>Automated production changes</span>
+            <em>Not connected</em>
+          </div>
+
+          <p>
+            These indicators describe implementation readiness,
+            not the health or ranking performance of the website.
+          </p>
+
+          <a class="dashboard-readiness-link" routerLink="/technical-audit">
+            Inspect crawl workflow <i-lucide name="arrow-up-right" [size]="14"></i-lucide>
+          </a>
+
+        </article>
+
+      </div>
+
+      <!-- WORKFLOW -->
+
+      <article class="panel dashboard-workflow">
+
+        <div class="panel-head">
+          <div>
+            <h2>SEO improvement workflow</h2>
+            <p>From search evidence to reviewed, exportable proposals</p>
+          </div>
+        </div>
+
+        <div class="dashboard-workflow-step">
+          <span class="workflow-step-number">01</span>
+          <span class="workflow-step-title">Collect Search Console data</span>
+          <a class="dashboard-workflow-link" routerLink="/setup">Configure <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+        </div>
+
+        <div class="dashboard-workflow-step">
+          <span class="workflow-step-number">02</span>
+          <span class="workflow-step-title">Discover SEO opportunities</span>
+          <a class="dashboard-workflow-link" routerLink="/opportunities">Analyze <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+        </div>
+
+        <div class="dashboard-workflow-step">
+          <span class="workflow-step-number">03</span>
+          <span class="workflow-step-title">Audit website pages</span>
+          <a class="dashboard-workflow-link" routerLink="/technical-audit">Inspect <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+        </div>
+
+        <div class="dashboard-workflow-step">
+          <span class="workflow-step-number">04</span>
+          <span class="workflow-step-title">Prepare SEO + GEO drafts</span>
+          <a class="dashboard-workflow-link" routerLink="/geo-studio">Open studio <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+        </div>
+
+        <div class="dashboard-workflow-step">
+          <span class="workflow-step-number">05</span>
+          <span class="workflow-step-title">Review and export approved proposals</span>
+          <a class="dashboard-workflow-link" routerLink="/optimization-queue">Open queue <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+        </div>
+
+      </article>
+
+      <section class="route-analysis-section">
+        <div class="section-heading row">
+          <div>
+            <p class="eyebrow">CRAWL + SEARCH CONSOLE EVIDENCE</p>
+            <h2>Route-level recommendations</h2>
+            <p>
+              Recommendations connect the latest crawl to the latest query/page report.
+              They are evidence for review, not automatic edits or forecasts.
+            </p>
+          </div>
+          <button class="button ghost" (click)="vm.refreshSeoAnalysis()" [disabled]="vm.loadingSeoAnalysis()">
+            {{ vm.loadingSeoAnalysis() ? 'Refreshing…' : 'Refresh analysis' }}
+          </button>
+        </div>
+
+        <article class="panel" *ngIf="vm.seoAnalysis() as analysis">
+          <div class="analysis-source">
+            <span>
+              Crawl #{{ analysis.crawlRunId }} · {{ analysis.crawlStatus }}
+              <ng-container *ngIf="analysis.crawlCompletedAt">
+                · {{ analysis.crawlCompletedAt | date:'medium' }}
+              </ng-container>
+            </span>
+            <span>
+              Search source: {{ analysis.hasSearchData ? analysis.searchSource : 'No query/page report' }}
+              <ng-container *ngIf="analysis.searchImportedAt">
+                · imported {{ analysis.searchImportedAt | date:'medium' }}
+              </ng-container>
+            </span>
+          </div>
+          <p class="info" *ngIf="analysis.routesChecked === 0">
+            Run a technical crawl to create a route inventory. No route is considered clean or analyzed until observed.
+          </p>
+          <p class="info" *ngIf="analysis.routesChecked > 0 && !analysis.hasSearchData">
+            Technical findings are available from the crawl. Query-to-page mapping requires a Search Console query/page report.
+          </p>
+          <p class="info" *ngIf="analysis.hasSearchData">
+            Mapped {{ analysis.matchedRows | number }} of {{ analysis.searchRows | number }} query/page rows to crawled routes.
+            {{ analysis.unmatchedPageCount | number }} distinct report page URLs did not match this crawl and are excluded from route recommendations.
+          </p>
+        </article>
+
+        <p class="error" *ngIf="vm.seoAnalysisMessage()">{{ vm.seoAnalysisMessage() }}</p>
+
+        <div class="route-recommendations" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
+          <article class="panel recommendation-card" *ngFor="let recommendation of vm.seoAnalysis()?.recommendations">
+            <div class="recommendation-heading">
+              <div>
+                <span class="priority-badge" [class.priority-high]="recommendation.priority === 'High'" [class.priority-medium]="recommendation.priority === 'Medium'" [class.priority-low]="recommendation.priority === 'Low'">
+                  {{ recommendation.priority }} priority
+                </span>
+                <h3>{{ recommendation.title }}</h3>
+                <a [href]="recommendation.routeUrl" target="_blank" rel="noopener noreferrer">
+                  {{ recommendation.routeUrl }}
+                </a>
+              </div>
+              <span class="confidence-badge">{{ recommendation.confidence }} confidence</span>
+            </div>
+            <p>{{ recommendation.priorityRationale }}</p>
+            <ul>
+              <li *ngFor="let evidence of recommendation.evidence">{{ evidence }}</li>
+            </ul>
+            <p><b>Suggested review:</b> {{ recommendation.recommendedAction }}</p>
+            <small>Evidence source: {{ recommendation.source }} · generated {{ recommendation.createdAt | date:'medium' }}</small>
+            <div
+              class="recommendation-draft"
+              *ngIf="recommendation.code === 'search-query-review'">
+              <h4>Editable suggestion drafts</h4>
+              <p>
+                Rule-based starting points assembled from the highest-impression observed query and this route's current title and H1.
+                They do not determine search intent or verify page-body accuracy. Review and edit before adding them to the queue.
+              </p>
+              <label>
+                Proposed page title
+                <textarea
+                  [ngModel]="vm.routeRecommendationDraft(recommendation).title"
+                  (ngModelChange)="vm.routeRecommendationDraft(recommendation).title = $event"
+                  [ngModelOptions]="{ standalone: true }"
+                  maxlength="200"
+                  rows="2">
+                </textarea>
+              </label>
+              <label>
+                Proposed meta description
+                <textarea
+                  [ngModel]="vm.routeRecommendationDraft(recommendation).metaDescription"
+                  (ngModelChange)="vm.routeRecommendationDraft(recommendation).metaDescription = $event"
+                  [ngModelOptions]="{ standalone: true }"
+                  maxlength="300"
+                  rows="3">
+                </textarea>
+              </label>
+              <small *ngIf="vm.routeRecommendationDraft(recommendation).observedQuery">
+                Draft basis: “{{ vm.routeRecommendationDraft(recommendation).observedQuery }}” · observed query evidence shown above.
+              </small>
+              <small *ngIf="!vm.routeRecommendationDraft(recommendation).observedQuery">
+                No observed query was available for a draft; verify the crawl and query/page report.
+              </small>
+            </div>
+            <button
+              class="button ghost"
+              *ngIf="recommendation.code !== 'search-query-review' && !vm.isRecommendationQueued(recommendation.id)"
+              (click)="vm.addRecommendationToQueue(recommendation.id)"
+              [disabled]="vm.queueBusy()">
+              Add to optimization queue
+            </button>
+            <button
+              class="button primary"
+              *ngIf="recommendation.code === 'search-query-review' && !vm.isRecommendationQueued(recommendation.id)"
+              (click)="vm.addRecommendationToQueue(recommendation.id, vm.routeRecommendationDraftText(recommendation))"
+              [disabled]="vm.queueBusy() || !vm.routeRecommendationDraft(recommendation).title.trim()">
+              Add reviewed suggestions to optimization queue
+            </button>
+            <small *ngIf="vm.isRecommendationQueued(recommendation.id)">Already tracked in the persistent action queue.</small>
+          </article>
+        </div>
+        <ng-template #noRouteRecommendations>
+          <article class="panel history-empty">
+            No recommendations meet the current evidence thresholds. Technical observations and low-volume queries remain available in the crawl and Search Console data.
+          </article>
+        </ng-template>
+
+        <article class="panel table-panel route-inventory" *ngIf="vm.seoAnalysis()?.routes?.length">
+          <table>
+            <thead>
+              <tr>
+                <th>Observed route</th>
+                <th>HTTP</th>
+                <th>Search queries</th>
+                <th>Clicks</th>
+                <th>Impressions</th>
+                <th>Top observed queries</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let route of vm.seoAnalysis()?.routes">
+                <td>
+                  <a [href]="route.url" target="_blank" rel="noopener noreferrer">{{ route.url }}</a>
+                  <small>
+                    {{ route.title || 'Title not observed' }} ·
+                    {{ route.checkState === 'Checked' ? 'checked' : 'discovered, not checked' }}
+                    <span *ngIf="route.checkState === 'Checked'">{{ route.checkedAt | date:'short' }}</span>
+                  </small>
+                </td>
+                <td>{{ route.httpStatusCode ?? 'Unknown' }}</td>
+                <td>{{ route.queryCount | number }}</td>
+                <td>{{ route.clicks | number }}</td>
+                <td>{{ route.impressions | number }}</td>
+                <td>
+                  <span *ngFor="let query of route.topQueries.slice(0, 3)" class="route-query">
+                    {{ query.query }} · {{ query.impressions | number }} impressions · position {{ query.position | number:'1.1-1' }}<br>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+    </section>

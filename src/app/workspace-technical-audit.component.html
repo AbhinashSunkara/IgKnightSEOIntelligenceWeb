@@ -1,0 +1,534 @@
+<section *ngIf="vm.view() === 'technical-audit'" class="page">
+
+      <div class="section-heading row">
+        <div>
+          <p class="eyebrow">CRAWL AND INDEXABILITY</p>
+          <h2>Technical SEO analysis</h2>
+          <p>
+            Review observed status, indexing directives, metadata,
+            sitemap coverage, and internal links from a bounded crawl.
+          </p>
+        </div>
+
+        <button
+          class="button primary"
+          (click)="vm.startCrawl()"
+          [disabled]="vm.crawling() || vm.deepCrawling()">
+
+          {{ vm.crawling() ? 'Crawling…' : (vm.deepCrawling() ? 'Deep crawl running…' : 'Run quick crawl') }}
+        </button>
+      </div>
+
+      <article class="panel crawl">
+
+        <label>
+          Start URL
+          <input [(ngModel)]="vm.crawlUrl" name="crawlUrl">
+        </label>
+
+        <div class="deep-crawl-controls">
+          <div>
+            <strong>Need broader coverage?</strong>
+            <p>Queue a 250- or 500-route crawl in the local background worker.</p>
+          </div>
+          <label>
+            Routes to check
+            <select
+              [ngModel]="vm.deepCrawlLimit()"
+              (ngModelChange)="vm.deepCrawlLimit.set(+$event === 500 ? 500 : 250)"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="vm.deepCrawling() || vm.crawling()">
+              <option [ngValue]="250">250 routes</option>
+              <option [ngValue]="500">500 routes</option>
+            </select>
+          </label>
+          <button
+            class="button ghost"
+            (click)="vm.queueDeepCrawl()"
+            [disabled]="vm.crawling() || vm.deepCrawling()">
+            {{ vm.deepCrawling() ? 'Deep crawl queued / running…' : 'Queue deep crawl' }}
+          </button>
+        </div>
+
+        <p class="info" *ngIf="vm.crawlMessage()">
+          {{ vm.crawlMessage() }}
+        </p>
+
+        <p class="error" *ngIf="vm.crawlError()">
+          {{ vm.crawlError() }}
+        </p>
+
+        <div class="crawl-rules">
+          <span>Up to 500 URLs discovered</span>
+          <span>50-route instant crawl</span>
+          <span>250–500-route async deep crawl</span>
+          <span>Robots.txt respected</span>
+          <span>Public website host only</span>
+          <span>Review-only recommendations</span>
+        </div>
+
+        <div class="audit-usage-guide">
+          <strong>How to use these results</strong>
+          <ol>
+            <li>Run a crawl, then review high-severity findings and their URL-specific evidence first.</li>
+            <li>Open the affected page and confirm the issue before changing your website.</li>
+            <li>Use <b>Route-level recommendations</b> below to add supported suggestions to the Optimization Queue for review.</li>
+            <li>After a change is published through your normal website workflow, run another crawl to see whether the observation changed.</li>
+          </ol>
+          Findings are checks and review prompts, not automatic fixes or proof of Google indexing or ranking.
+        </div>
+
+      </article>
+
+      <div class="audit-grid" *ngIf="vm.crawlSnapshot() as crawl">
+
+        <article class="panel audit-score">
+          <span>CRAWL STATUS</span>
+          <b>{{ crawl.run.status }}</b>
+          <p>
+            {{ crawl.run.routesChecked }} routes checked ·
+            {{ crawl.run.routesDiscovered }} discovered ·
+            {{ crawl.run.findingsCount }} issues observed ·
+            limit {{ crawl.run.maxCheckedRoutes }} checked routes.
+            No synthetic health score is used.
+          </p>
+          <p class="error" *ngIf="crawl.run.errorMessage">{{ crawl.run.errorMessage }}</p>
+        </article>
+
+        <article class="panel crawl-comparison" *ngIf="crawl.comparison as comparison">
+          <div class="panel-head">
+            <div>
+              <h3>Since previous completed crawl</h3>
+              <p>
+                Compared with run #{{ comparison.previousRunId }}
+                <span *ngIf="comparison.previousCompletedAt">
+                  · {{ comparison.previousCompletedAt | date:'medium' }}
+                </span>
+              </p>
+            </div>
+          </div>
+          <div class="automation-summary">
+            <div>
+              <small>NEWLY OBSERVED ROUTES</small>
+              <strong>{{ comparison.newlyObservedRoutes }}</strong>
+            </div>
+            <div>
+              <small>NOT OBSERVED THIS RUN</small>
+              <strong>{{ comparison.noLongerObservedRoutes }}</strong>
+            </div>
+            <div>
+              <small>HTTP REGRESSIONS</small>
+              <strong>{{ comparison.httpRegressions }}</strong>
+            </div>
+            <div>
+              <small>HTTP RECOVERIES</small>
+              <strong>{{ comparison.httpRecoveries }}</strong>
+            </div>
+          </div>
+          <ul class="crawl-status-changes" *ngIf="comparison.httpChanges.length">
+            <li *ngFor="let change of comparison.httpChanges">
+              <a [href]="change.url" target="_blank" rel="noopener noreferrer">{{ change.url }}</a>
+              <span>{{ change.changeType }}: HTTP {{ change.previousStatus }} &rarr; {{ change.currentStatus }}</span>
+            </li>
+          </ul>
+          <small class="crawl-comparison-note">{{ comparison.coverageNote }}</small>
+        </article>
+
+        <article class="panel">
+          <div class="audit-findings-heading">
+            <div>
+              <h3>Issues to review <span>{{ vm.openAuditFindingCount() }} open</span></h3>
+              <p>Open findings may include routes not checked in this latest run; use each issue’s last-observed time and the crawl coverage to judge freshness.</p>
+            </div>
+            <span class="audit-results-count">{{ vm.visibleAuditFindings().length }} shown</span>
+          </div>
+
+          <div class="audit-severity-summary">
+            <div class="severity-critical">
+              <span>Critical</span>
+              <strong>{{ vm.auditFindingSeverityCounts().Critical }}</strong>
+            </div>
+            <div class="severity-high">
+              <span>High</span>
+              <strong>{{ vm.auditFindingSeverityCounts().High }}</strong>
+            </div>
+            <div class="severity-medium">
+              <span>Medium</span>
+              <strong>{{ vm.auditFindingSeverityCounts().Medium }}</strong>
+            </div>
+            <div class="severity-low">
+              <span>Low</span>
+              <strong>{{ vm.auditFindingSeverityCounts().Low }}</strong>
+            </div>
+          </div>
+
+          <div class="audit-finding-filters">
+            <label>
+              Severity
+              <select
+                [ngModel]="vm.auditFindingSeverity()"
+                (ngModelChange)="vm.auditFindingSeverity.set($event)"
+                name="auditFindingSeverity">
+                <option value="All">All severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </label>
+            <label>
+              Issue status
+              <select
+                [ngModel]="vm.auditFindingStatus()"
+                (ngModelChange)="vm.auditFindingStatus.set($event)"
+                name="auditFindingStatus">
+                <option value="Open">Open issues</option>
+                <option value="Resolved">Resolved</option>
+                <option value="All">All statuses</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="audit-findings-list">
+            <div class="empty" *ngIf="!vm.visibleAuditFindings().length">
+              <i-lucide name="shield-check" [size]="28"></i-lucide>
+
+              <h3>{{ vm.auditFindingStatus() === 'Resolved' ? 'No resolved issues match these filters' : (crawl.run.findingsCount === 0 && vm.auditFindingSeverity() === 'All' ? 'No issues observed in this crawl' : 'No issues match these filters') }}</h3>
+
+              <p>
+                This result reflects checked pages and the selected filters.
+                Review crawl coverage and warnings before treating an empty
+                result as evidence that the whole site is issue-free.
+              </p>
+            </div>
+
+            <div class="finding" *ngFor="let finding of vm.visibleAuditFindings()">
+              <div class="finding-head">
+                <strong>{{ finding.title }}</strong>
+                <span
+                  class="finding-status"
+                  [class.resolved]="finding.status === 'Resolved'"
+                  [class.finding-critical]="finding.severity === 'Critical'"
+                  [class.finding-high]="finding.severity === 'High'"
+                  [class.finding-medium]="finding.severity === 'Medium'"
+                  [class.finding-low]="finding.severity === 'Low'">
+                  {{ finding.status }} · {{ finding.severity }}
+                </span>
+              </div>
+              <p><b>Route:</b> {{ finding.routeUrl }}</p>
+              <p><b>Evidence:</b> {{ finding.evidence }}</p>
+              <p><b>Suggested review:</b> {{ finding.recommendedAction }}</p>
+              <small>
+                Seen {{ finding.occurrences }} time(s) ·
+                Last observed {{ finding.lastSeenAt | date:'medium' }}
+              </small>
+            </div>
+          </div>
+
+        </article>
+
+      </div>
+
+      <article class="panel" *ngIf="vm.crawlSnapshot() as crawl">
+        <div class="panel-head">
+          <div>
+            <h3>Discovered route inventory</h3>
+            <p>HTTP and page metadata reflect the time of this crawl, not current live status. “No robots directive observed” means no robots meta or X-Robots-Tag instruction was seen in the fetched response; it does not confirm Google indexing.</p>
+          </div>
+          <span>{{ crawl.routes.length }} routes</span>
+        </div>
+
+        <div class="table-panel route-table">
+          <table *ngIf="vm.checkedCrawlRoutes().length; else noCrawledRoutes">
+            <thead>
+              <tr>
+                <th>URL</th>
+                <th>HTTP</th>
+                <th>Title</th>
+                <th>Indexing directives</th>
+                <th>Sitemap</th>
+                <th>Internal links</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let route of vm.checkedCrawlRoutes()">
+                <td>
+                  <a [href]="route.url" target="_blank" rel="noopener noreferrer">{{ route.url }}</a>
+                  <small *ngIf="route.finalUrl !== route.url">Redirected to {{ route.finalUrl }}</small>
+                </td>
+                <td>
+                  {{ route.httpStatusCode ??
+                    (route.checkState === 'NotChecked' ? 'Not checked' :
+                      route.checkState === 'RobotsBlocked' ? 'Robots.txt blocked' : 'Fetch failed') }}
+                </td>
+                <td>
+                  {{ route.checkState === 'Checked' ? (route.title || 'Missing title') : 'Metadata not checked' }}
+                  <small *ngIf="route.checkState === 'Checked'">
+                    {{ route.metaDescription || 'No meta description' }}
+                  </small>
+                </td>
+                <td>
+                  {{ route.checkState === 'Checked' ? (route.robotsDirectives || 'No robots directive observed') : 'Not checked' }}
+                </td>
+                <td>{{ route.sitemapIncluded ? 'Included' : 'Not in observed sitemap' }}</td>
+                <td>{{ route.checkState === 'Checked' ? route.internalLinks : 'Not checked' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <ng-template #noCrawledRoutes>
+            <div class="empty">
+              <h3>No discovered routes were checked</h3>
+              <p>Review crawl warnings and ensure the website exposes a reachable sitemap or start page.</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <p class="info" *ngIf="crawl.routes.length > crawl.run.routesChecked">
+          The crawl checked {{ crawl.run.routesChecked }} of {{ crawl.routes.length }} discovered URLs.
+          The URL discovery and index coverage inventory below includes the unchecked URLs too.
+        </p>
+
+        <div class="crawl-warnings" *ngIf="crawl.warnings.length">
+          <strong>Crawl warnings</strong>
+          <ul>
+            <li *ngFor="let warning of crawl.warnings">{{ warning }}</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="panel index-coverage-panel" *ngIf="vm.indexCoverage() as coverage">
+        <div class="panel-head index-coverage-heading">
+          <div>
+            <h3>URL discovery &amp; Google index coverage</h3>
+            <p>
+              Combines sitemap and crawl discoveries with pages in the latest Search Console page report.
+              A missing performance row does not mean a URL is unindexed.
+            </p>
+          </div>
+          <div class="index-coverage-actions">
+            <button class="button secondary" (click)="vm.refreshIndexCoverage()">Refresh inventory</button>
+            <button
+              class="button primary"
+              (click)="vm.inspectNextIndexCoverageBatch()"
+              [disabled]="vm.checkingGoogleIndex() || !coverage.run || !vm.google().configured || !vm.google().connected || !vm.selectedGoogleProperty()">
+              {{ vm.checkingGoogleIndex() ? 'Checking Google…' : 'Check up to 25 URLs with Google' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="index-coverage-notice">
+          <strong>Discovery is not indexing.</strong>
+          Up to 500 URLs can be retained per crawl; HTTP checks are limited to 50 per run.
+          Google inspection is a separate, manual check (up to 25 per batch and 100 per property per UTC day) and uses Search Console API quota.
+          The app cannot submit URLs for indexing or guarantee Google will index them.
+        </div>
+
+        <div class="automation-summary index-coverage-summary">
+          <div>
+            <small>DISCOVERED URLS</small>
+            <strong>{{ coverage.inventoryCount }}</strong>
+          </div>
+          <div>
+            <small>FOUND IN SITEMAP</small>
+            <strong>{{ coverage.sitemapCount }}</strong>
+          </div>
+          <div>
+            <small>GOOGLE CHECKS WITH RESULT</small>
+            <strong>{{ vm.googleInspectionCount() }}</strong>
+          </div>
+          <div>
+            <small>GOOGLE VERDICT: PASS</small>
+            <strong>{{ vm.googleIndexedCount() }}</strong>
+          </div>
+          <div>
+            <small>GOOGLE VERDICT: FAIL</small>
+            <strong>{{ vm.googleExcludedCount() }}</strong>
+          </div>
+          <div>
+            <small>NO RESULT / CHECK ERROR</small>
+            <strong>{{ vm.googleUnknownCount() }}</strong>
+          </div>
+          <div>
+            <small>SEARCH CONSOLE PAGE ROWS</small>
+            <strong>{{ coverage.searchConsolePageCount }}</strong>
+          </div>
+        </div>
+
+        <div class="analysis-source" *ngIf="coverage.searchImportedAt">
+          <span>Search source: {{ coverage.searchSource }}</span>
+          <span>Report: {{ coverage.searchReportName }}</span>
+          <span>Imported: {{ coverage.searchImportedAt | date:'medium' }}</span>
+        </div>
+
+        <p class="info" *ngIf="!vm.google().configured || !vm.google().connected">
+          <ng-container *ngIf="!vm.google().configured; else connectGoogle">
+            Google OAuth credentials are not configured on this local API. Configure them before requesting Google-reported index status.
+          </ng-container>
+          <ng-template #connectGoogle>
+            Connect Google in Setup &amp; data to request Google-reported index status.
+          </ng-template>
+          Crawl and sitemap signals remain available without that connection.
+          <a routerLink="/setup">Open setup</a>
+        </p>
+        <p class="error" *ngIf="vm.google().connected && !vm.googleProperties().length && vm.googleSyncMessage().startsWith('Could not')">
+          {{ vm.googleSyncMessage() }}
+        </p>
+        <p class="info" *ngIf="vm.google().connected && !vm.googleProperties().length && !vm.googleSyncMessage().startsWith('Could not')">
+          {{ vm.googleSyncMessage() || 'The connected account has no accessible Search Console properties.' }}
+        </p>
+        <label class="index-property-picker" *ngIf="vm.google().connected && vm.googleProperties().length">
+          Search Console property
+          <select
+            [ngModel]="vm.selectedGoogleProperty()"
+            (ngModelChange)="vm.selectedGoogleProperty.set($event)"
+            name="indexCoverageProperty">
+            <option *ngFor="let property of vm.googleProperties()" [value]="property.siteUrl">
+              {{ property.siteUrl }}
+            </option>
+          </select>
+        </label>
+
+        <p class="info" *ngIf="vm.indexCoverageMessage()">{{ vm.indexCoverageMessage() }}</p>
+        <p class="error" *ngIf="vm.indexCoverageError()">{{ vm.indexCoverageError() }}</p>
+        <p class="info" *ngIf="vm.queueMessage()">{{ vm.queueMessage() }}</p>
+        <p class="error" *ngIf="vm.queueError()">{{ vm.queueError() }}</p>
+
+        <div class="index-coverage-controls">
+          <label>
+            Filter URLs
+            <input
+              [ngModel]="vm.indexCoverageSearch()"
+              (ngModelChange)="vm.indexCoverageSearch.set($event); vm.indexCoveragePage.set(0)"
+              name="indexCoverageSearch"
+              placeholder="Search URL or Google coverage reason">
+          </label>
+          <label>
+            Google status
+            <select
+              [ngModel]="vm.indexCoverageFilter()"
+              (ngModelChange)="vm.indexCoverageFilter.set($event); vm.indexCoveragePage.set(0)"
+              name="indexCoverageFilter">
+              <option value="all">All URLs</option>
+              <option value="not-checked">Not checked with Google</option>
+              <option value="indexed">Google verdict: pass</option>
+              <option value="excluded">Google verdict: fail</option>
+              <option value="needs-review">Has a recommendation</option>
+              <option value="check-error">Google check error</option>
+            </select>
+          </label>
+          <span>{{ vm.filteredIndexCoverageRoutes().length }} matching URL(s)</span>
+        </div>
+
+        <div class="table-panel route-table">
+          <table *ngIf="vm.visibleIndexCoverageRoutes().length; else noIndexCoverageRoutes">
+            <thead>
+              <tr>
+                <th>URL &amp; discovery</th>
+                <th>Google-reported status</th>
+                <th>Crawl signals</th>
+                <th>Search performance</th>
+                <th>Suggested action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let route of vm.visibleIndexCoverageRoutes()">
+                <td>
+                  <a [href]="route.url" target="_blank" rel="noopener noreferrer">{{ route.url }}</a>
+                  <small>{{ route.discoverySource }}</small>
+                </td>
+                <td>
+                  <ng-container *ngIf="route.googleInspection as inspection; else notInspected">
+                    <strong *ngIf="inspection.error; else inspectionStatus">Check failed</strong>
+                    <ng-template #inspectionStatus>
+                      {{ inspection.coverageState || inspection.verdict || inspection.indexingState || 'Google returned no status text' }}
+                    </ng-template>
+                    <small *ngIf="inspection.error">{{ inspection.error }}</small>
+                    <small *ngIf="!inspection.error">
+                      {{ inspection.verdict || 'Verdict unavailable' }} · {{ inspection.indexingState || 'Indexing state unavailable' }}
+                    </small>
+                    <small>Checked {{ inspection.checkedAt | date:'short' }} · {{ inspection.siteUrl }}</small>
+                    <small *ngIf="inspection.googleCanonical">Google canonical: {{ inspection.googleCanonical }}</small>
+                  </ng-container>
+                  <ng-template #notInspected>
+                    <span>Not checked with Google</span>
+                    <small>No Google index status is inferred from missing Search Console performance.</small>
+                  </ng-template>
+                </td>
+                <td>
+                  <span *ngIf="route.crawlCheckState === 'NotDiscovered'">Not found in latest crawl</span>
+                  <span *ngIf="route.crawlCheckState === 'NotChecked'">Discovered; page not checked</span>
+                  <span *ngIf="route.crawlCheckState === 'RobotsBlocked'">Crawler blocked by robots.txt</span>
+                  <span *ngIf="route.crawlCheckState === 'FetchFailed'">Page fetch failed</span>
+                  <span *ngIf="route.httpStatusCode !== null">HTTP {{ route.httpStatusCode }}</span>
+                  <small *ngIf="route.sitemapIncluded === true">In sitemap</small>
+                  <small *ngIf="route.sitemapIncluded === false">Not in observed sitemap</small>
+                  <small *ngIf="route.sitemapIncluded === null">Sitemap status unknown</small>
+                  <small *ngIf="route.robotsDirectives">Robots: {{ route.robotsDirectives }}</small>
+                  <small *ngIf="route.canonicalUrl">Canonical: {{ route.canonicalUrl }}</small>
+                </td>
+                <td>
+                  <span *ngIf="route.searchPerformanceAvailable">
+                    {{ route.searchClicks | number:'1.0-0' }} clicks ·
+                    {{ route.searchImpressions | number:'1.0-0' }} impressions
+                  </span>
+                  <span *ngIf="!route.searchPerformanceAvailable">No row in latest page report</span>
+                  <small>Absence of a row is not an indexing result.</small>
+                </td>
+                <td>
+                  <ng-container *ngIf="route.recommendation as recommendation; else noIndexRecommendation">
+                    <strong>{{ recommendation.title }}</strong>
+                    <small>{{ recommendation.priority }} priority · {{ recommendation.confidence }} confidence</small>
+                    <small>{{ recommendation.evidence }}</small>
+                    <small>{{ recommendation.recommendedAction }}</small>
+                    <button
+                      class="button secondary"
+                      (click)="vm.addIndexCoverageRecommendation(route)"
+                      [disabled]="vm.queueBusy()">
+                      Add to optimization queue
+                    </button>
+                  </ng-container>
+                  <ng-template #noIndexRecommendation>No rule-based action indicated by current evidence.</ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <ng-template #noIndexCoverageRoutes>
+            <div class="empty">
+              <h3>{{ coverage.run ? 'No URLs match this filter' : 'No crawl inventory yet' }}</h3>
+              <p>Run a crawl to discover sitemap and internal-link URLs. Search Console page rows are added when available.</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="index-coverage-pagination" *ngIf="vm.filteredIndexCoverageRoutes().length > 50">
+          <button
+            class="button secondary"
+            (click)="vm.indexCoveragePage.set(vm.indexCoveragePage() - 1)"
+            [disabled]="vm.indexCoveragePage() === 0">Previous</button>
+          <span>Page {{ vm.indexCoveragePage() + 1 }} of {{ vm.indexCoveragePageCount() }}</span>
+          <button
+            class="button secondary"
+            (click)="vm.indexCoveragePage.set(vm.indexCoveragePage() + 1)"
+            [disabled]="vm.indexCoveragePage() + 1 >= vm.indexCoveragePageCount()">Next</button>
+        </div>
+      </article>
+
+      <article class="panel crawl-history" *ngIf="vm.crawlHistory().length">
+        <div class="panel-head">
+          <div>
+            <h3>Crawl history</h3>
+            <p>Retained local crawl runs for this workspace.</p>
+          </div>
+          <span>Latest {{ vm.crawlHistory().length }} runs</span>
+        </div>
+        <div class="history-row" *ngFor="let run of vm.crawlHistory()">
+          <div>
+            <strong>{{ run.status }}</strong>
+            <small>{{ run.startedAt | date:'medium' }} · {{ run.websiteUrl }}</small>
+          </div>
+          <span>{{ run.routesChecked }} routes</span>
+          <span>{{ run.findingsCount }} findings</span>
+        </div>
+      </article>
+
+    </section>

@@ -1,0 +1,94 @@
+<section *ngIf="vm.view() === 'account-settings'" class="page account-settings-page">
+      <div class="account-settings-heading">
+        <div>
+          <p class="eyebrow">YOUR IGKNIGHT ACCOUNT</p>
+          <h2>Account settings</h2>
+          <p>Manage your profile, subscription, and sign-in session.</p>
+        </div>
+        <span class="account-settings-status">
+          <i-lucide [name]="vm.billingStatus()?.hasActiveSubscription ? 'badge-check' : 'shield-check'" [size]="16"></i-lucide>
+          {{ vm.billingStatus()?.hasActiveSubscription ? 'Workspace plan active' : 'Account protected' }}
+        </span>
+      </div>
+
+      <div *ngIf="vm.billingError()" class="notice billing-notice error" role="alert">
+        <i-lucide name="circle-alert" [size]="17"></i-lucide>
+        <span>{{ vm.billingError() }}</span>
+        <button class="button ghost" (click)="vm.loadBillingStatus()" [disabled]="vm.billingLoading()">Try again</button>
+      </div>
+
+      <div class="account-settings-grid">
+        <article class="panel account-profile-card">
+          <div class="account-panel-heading">
+            <span class="account-panel-icon"><i-lucide name="user-round" [size]="19"></i-lucide></span>
+            <div><p class="eyebrow">PROFILE</p><h3>Your account</h3></div>
+          </div>
+          <div class="account-profile-identity">
+            <span class="account-avatar">{{ vm.accountProfile?.displayName?.charAt(0) || vm.accountProfile?.email?.charAt(0) || 'I' }}</span>
+            <div>
+              <strong>{{ vm.accountProfile?.displayName || 'IgKnight user' }}</strong>
+              <span>{{ vm.accountProfile?.email || 'Email is not available in your current sign-in profile.' }}</span>
+            </div>
+          </div>
+          <dl class="account-profile-details">
+            <div><dt>Account ID</dt><dd>{{ vm.accountProfile?.userId || 'Unavailable' }}</dd></div>
+            <div><dt>Profile management</dt><dd>Managed by IgKnight Login</dd></div>
+          </dl>
+          <p class="account-card-note">Profile details are read from your signed-in account. To change your email or personal details, use the account services provided by IgKnight Login.</p>
+        </article>
+
+        <article class="panel account-subscription-card">
+          <div class="account-panel-heading">
+            <span class="account-panel-icon billing"><i-lucide name="credit-card" [size]="19"></i-lucide></span>
+            <div><p class="eyebrow">BILLING</p><h3>Subscription &amp; payments</h3></div>
+          </div>
+          <div *ngIf="vm.billingLoading() && !vm.billingStatus()" class="account-subscription-summary loading">
+            <i-lucide name="loader-circle" [size]="18"></i-lucide>
+            Checking your subscription…
+          </div>
+          <div *ngIf="vm.billingStatus() as status" class="account-subscription-summary">
+            <div class="account-plan-line">
+              <span>
+                <strong>{{ status.currentPlanName || (status.hasActiveSubscription ? 'IgKnight Full Access' : 'No active subscription') }}</strong>
+                <small>{{ status.hasActiveSubscription ? (vm.billingSubscriptionPrice(vm.accountSubscription()) + ' · billed monthly') : 'One global plan · ₹2,000 INR/month' }}</small>
+              </span>
+              <span class="account-plan-status" [class.active]="status.hasActiveSubscription">
+                {{ status.hasActiveSubscription ? 'Active' : 'Not subscribed' }}
+              </span>
+            </div>
+            <p *ngIf="vm.accountSubscription()?.currentPeriodEnd">
+              {{ vm.accountSubscription()?.cancelAtCycleEnd ? 'Access through' : 'Next billing date' }}
+              <strong>{{ vm.accountSubscription()?.currentPeriodEnd | date:'mediumDate' }}</strong>
+            </p>
+            <p *ngIf="vm.accountSubscription()?.cancelAtCycleEnd" class="account-cancel-detail">
+              Renewal is cancelled. Your active access remains until the period ends.
+            </p>
+            <p *ngIf="!status.hasActiveSubscription && !vm.billingLoading()" class="account-card-note">
+              Subscribe to unlock website setup, Search Console, keyword research, technical audits, GEO, and the rest of the workspace.
+            </p>
+          </div>
+          <div class="account-subscription-actions">
+            <a class="button primary" routerLink="/billing">
+              {{ vm.billingStatus()?.hasActiveSubscription ? 'Manage subscription' : 'View plan & subscribe' }}
+              <i-lucide name="arrow-right" [size]="15"></i-lucide>
+            </a>
+            <button class="button ghost" (click)="vm.loadBillingStatus()" [disabled]="vm.billingLoading()">
+              <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+              Refresh status
+            </button>
+          </div>
+        </article>
+
+        <article class="panel account-session-card">
+          <div class="account-panel-heading">
+            <span class="account-panel-icon session"><i-lucide name="shield-check" [size]="19"></i-lucide></span>
+            <div><p class="eyebrow">SESSION</p><h3>Sign-in &amp; security</h3></div>
+          </div>
+          <p>Sign out to clear this browser’s saved IgKnight session tokens.</p>
+          <button class="button ghost account-signout-button" (click)="vm.signOut()">
+            <i-lucide name="log-out" [size]="16"></i-lucide>
+            Sign out
+          </button>
+        </article>
+      </div>
+    </section>

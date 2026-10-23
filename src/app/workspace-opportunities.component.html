@@ -1,0 +1,95 @@
+<section *ngIf="vm.view() === 'opportunities'" class="page">
+
+      <div class="section-heading row">
+        <div>
+          <p class="eyebrow">SEARCH OPPORTUNITY DISCOVERY</p>
+          <h2>Prioritize organic growth opportunities</h2>
+          <p>
+            Scores help rank opportunities. They are not forecasts
+            of future clicks or impressions.
+          </p>
+        </div>
+
+        <button
+          class="button primary"
+          (click)="vm.reviewFirstOpportunity()"
+          [disabled]="!vm.opportunities().length">
+          Review first opportunity
+        </button>
+      </div>
+
+      <div class="filters">
+        <span>{{ vm.opportunities().length }} opportunities</span>
+        <span>{{ vm.backendOpportunities()?.length ?? vm.seo.realQueries().length }} real-data records</span>
+      </div>
+
+      <article class="panel table-panel">
+
+        <table *ngIf="vm.opportunities().length; else emptyOpportunityTable">
+
+          <thead>
+            <tr>
+              <th>Query</th>
+              <th>Impressions</th>
+              <th>CTR</th>
+              <th>Position</th>
+              <th>Priority score</th>
+              <th>Recommended action</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of vm.opportunities()">
+
+              <td>
+                <b>{{ item.query }}</b>
+                <small>
+                  {{ item.source }}
+                  · {{ item.page ? item.page : 'Ranking URL unknown' }}
+                </small>
+              </td>
+
+              <td>{{ item.impressions | number }}</td>
+
+              <td>{{ item.ctr | number:'1.0-2' }}%</td>
+
+              <td>{{ item.position | number:'1.1-2' }}</td>
+
+              <td><b>{{ item.score }}</b></td>
+
+              <td>{{ item.action }}</td>
+
+              <td>
+                <button
+                  class="button ghost opportunity-review-button"
+                  (click)="vm.prepareOpportunityBrief(item)"
+                  [attr.aria-label]="'Review page for ' + item.query"
+                  title="Fetch this page and prepare its evidence brief">
+                  <i-lucide name="arrow-up-right" [size]="16"></i-lucide>
+                  Review page
+                </button>
+              </td>
+
+            </tr>
+          </tbody>
+
+        </table>
+
+        <ng-template #emptyOpportunityTable>
+          <div class="empty">
+            <i-lucide name="target" [size]="30"></i-lucide>
+            <h3>No actionable records yet</h3>
+            <p>
+              Import genuine Search Console data to identify
+              opportunities. Demo rows are excluded.
+            </p>
+            <a class="button primary" routerLink="/setup">
+              Import search data
+            </a>
+          </div>
+        </ng-template>
+
+      </article>
+
+    </section>

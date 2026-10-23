@@ -1,0 +1,104 @@
+.shell .sidebar {
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.shell .sidebar > .brand,
+.shell .sidebar > .site-card,
+.shell .sidebar > .sidebar-bottom {
+  flex: none;
+}
+
+.shell .sidebar > nav {
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: #465166 transparent;
+  scrollbar-width: thin;
+}
+
+.shell .sidebar > nav a {
+  min-height: 42px;
+}
+
+.shell .site-card {
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  text-align: left;
+  background: #171f2e;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+.shell .site-card:hover,
+.shell .site-card:focus-visible {
+  border-color: #59667b;
+  background: #202a3b;
+}
+
+.shell .site-card:focus-visible {
+  outline: 2px solid #ff9a5e;
+  outline-offset: 2px;
+}
+
+.shell .site-card > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.shell .site-card strong,
+.shell .site-card-url {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell .site-card strong {
+  color: #f4f6fa;
+}
+
+.shell .site-card-url {
+  color: #9da9bd;
+  font-size: 10px;
+}
+
+.shell .site-card:not(.configured) .live-dot {
+  background: #9da9bd;
+  box-shadow: 0 0 0 3px #344052;
+}
+
+.shell .site-card i-lucide {
+  flex: none;
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .shell .sidebar {
+    height: auto;
+    overflow: visible;
+  }
+
+  .shell .sidebar > .site-card {
+    display: flex;
+    margin-bottom: 12px;
+  }
+
+  .shell .sidebar > nav {
+    flex: 0 1 auto;
+    align-content: initial;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .shell .sidebar > nav a {
+    flex: none;
+    min-height: 36px;
+  }
+}
