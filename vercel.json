@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/login-api/:path*",
+      "destination": "https://igknightloginapi-bsbaandnaja2eucb.centralindia-01.azurewebsites.net/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

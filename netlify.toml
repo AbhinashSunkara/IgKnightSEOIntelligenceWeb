@@ -6,6 +6,12 @@
   NODE_VERSION = "22"
 
 [[redirects]]
+  from = "/login-api/*"
+  to = "https://igknightloginapi-bsbaandnaja2eucb.centralindia-01.azurewebsites.net/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
