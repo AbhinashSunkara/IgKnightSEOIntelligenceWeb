@@ -99,13 +99,25 @@
 .shell .chart-empty{display:flex;min-height:143px;align-items:center;justify-content:center;gap:10px;padding:20px;color:#8390a2;font-size:10px}
 .shell .chart-empty i-lucide{flex:none;color:#a2afc0}
 .shell .benchmark-tag{padding:5px 8px;border-radius:20px;background:#fff2e9;color:#b85d2d;font-size:8px;font-weight:700;white-space:nowrap}
-.shell .target-daily-value{display:flex;align-items:baseline;gap:7px;margin:22px 0 15px}
+.shell .target-daily-value{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 15px}
+.shell .target-daily-value>div{display:grid;align-items:baseline;gap:7px}
 .shell .target-daily-value strong{color:#1d2b42;font-size:29px;letter-spacing:-.9px}
 .shell .target-daily-value span{color:#7f8b9d;font-size:9px}
+.shell .target-gauge{width:58px;height:58px;flex:none;overflow:visible}
+.shell .target-gauge circle{fill:none;stroke-width:4}
+.shell .target-gauge-track{stroke:#edf0f5}
+.shell .target-gauge-value{stroke:#f47728;stroke-linecap:round;transform:rotate(-90deg);transform-origin:20px 20px}
+.shell .target-gauge text{fill:#66758b;font-family:'DM Mono',monospace;font-size:8px;font-weight:700;text-anchor:middle}
 .shell .target-track{height:8px;background:#edf0f5}
 .shell .target-track span{background:linear-gradient(90deg,#f47728,#f4ad6d)}
 .shell .target-scale{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:#929cad;font-size:8px}
 .shell .target-scale b{color:#66758b;font-weight:700}
+.shell .target-settings{display:grid;gap:6px;margin-top:12px}
+.shell .target-settings>label{color:#66758b;font-size:9px;font-weight:700}
+.shell .target-settings>div{display:flex;gap:7px}
+.shell .target-settings input{width:100%;min-width:0;padding:7px 8px;font-size:10px}
+.shell .target-settings .button{flex:none;padding:6px 9px;font-size:9px}
+.shell .target-settings>small{color:#748095;font-size:9px;line-height:1.4}
 .shell .target-caveat{margin-top:17px!important;padding-top:12px;border-top:1px solid #edf0f4;color:#838fa1!important;font-size:9px!important;line-height:1.55!important}
 .shell .dashboard-target-detail>a{margin-top:13px}
 .shell .target-unavailable{display:flex;align-items:center;gap:8px;min-height:69px;margin:8px 0;color:#8390a2;font-size:9px;line-height:1.5}

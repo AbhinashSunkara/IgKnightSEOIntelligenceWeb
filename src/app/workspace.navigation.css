@@ -2,6 +2,11 @@
   box-sizing: border-box;
   height: 100vh;
   overflow: hidden;
+  padding: 24px 14px 16px;
+  border-right: 1px solid #263143;
+  background:
+    radial-gradient(ellipse at 0 0, #26344a 0, transparent 42%),
+    #111827;
 }
 
 .shell .sidebar > .brand,
@@ -10,10 +15,38 @@
   flex: none;
 }
 
+.shell .sidebar > .brand {
+  gap: 11px;
+  padding: 2px 8px 24px;
+  font-size: 17px;
+  letter-spacing: -.35px;
+}
+
+.shell .sidebar > .brand b {
+  margin-top: 3px;
+  color: #98a6ba;
+  font-size: 8px;
+  letter-spacing: 1.15px;
+}
+
+.shell .sidebar > .brand .mark {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff25;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #ff9852, #f36c22);
+  box-shadow: 0 5px 14px #f4762b35;
+  color: #182033;
+}
+
 .shell .sidebar > nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   min-height: 0;
   flex: 1 1 auto;
   align-content: start;
+  padding: 3px 1px 10px;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-color: #465166 transparent;
@@ -21,7 +54,182 @@
 }
 
 .shell .sidebar > nav a {
+  position: relative;
+  min-height: 43px;
+  gap: 11px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #a5b0c1;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.shell .sidebar > nav a i-lucide {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  place-items: center;
+  border: 1px solid #ffffff0b;
+  border-radius: 9px;
+  background: #ffffff08;
+  color: #aab6c8;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.shell .sidebar > nav a:hover {
+  transform: translateX(2px);
+  border-color: #ffffff0d;
+  background: #ffffff0a;
+  color: #f4f6fa;
+}
+
+.shell .sidebar > nav a:hover i-lucide {
+  border-color: #ffffff12;
+  background: #ffffff0e;
+  color: #fff;
+}
+
+.shell .sidebar > nav a.active {
+  border-color: #ff9a5e29;
+  background: linear-gradient(100deg, #ff8a3d20, #ffffff09);
+  color: #fff;
+  box-shadow: inset 0 1px #ffffff08;
+}
+
+.shell .sidebar > nav a.active::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: -1px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #ff8a3d;
+  content: "";
+}
+
+.shell .sidebar > nav a.active i-lucide {
+  border-color: #ff9a5e38;
+  background: #ff8a3d1c;
+  color: #ffad7c;
+}
+
+.shell .sidebar > nav a:focus-visible,
+.shell .sidebar .account-settings-link:focus-visible {
+  outline: 2px solid #ff9a5e;
+  outline-offset: 2px;
+}
+
+.shell .sidebar > nav .nav-lock {
+  margin-left: auto;
+  padding: 3px 6px;
+  border: 1px solid #ffffff12;
+  border-radius: 5px;
+  background: #ffffff08;
+  color: #98a5b8;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .15px;
+}
+
+.shell .sidebar > nav a.active .nav-lock {
+  border-color: #ff9a5e2b;
+  background: #ff8a3d12;
+  color: #ffc19d;
+}
+
+.shell .sidebar-bottom {
+  padding-top: 12px;
+  border-top: 1px solid #ffffff12;
+}
+
+.shell .sidebar .account-settings-link {
+  display: flex;
   min-height: 42px;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #a5b0c1;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.shell .sidebar .account-settings-link:hover,
+.shell .sidebar .account-settings-link.active {
+  border-color: #ffffff10;
+  background: #ffffff0a;
+  color: #fff;
+}
+
+.shell .sidebar .account-settings-link > i-lucide:first-child {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  place-items: center;
+  border-radius: 9px;
+  background: #ffffff08;
+  color: #aab6c8;
+}
+
+.shell .sidebar .account-settings-chevron {
+  margin-left: auto;
+  color: #7f8ba0;
+}
+
+.shell .sidebar .data-chip {
+  gap: 11px;
+  margin-top: 10px;
+  padding: 14px 10px 8px;
+  border-top: 1px solid #ffffff0d;
+}
+
+.shell .sidebar .data-chip > span {
+  flex: 0 0 8px;
+}
+
+.shell .sidebar .data-chip strong {
+  display: block;
+  margin-top: 4px;
+  color: #e1e7ef;
+  font-size: 10px;
+}
+
+.shell .sidebar > .site-card {
+  min-height: 62px;
+  gap: 11px;
+  padding: 10px;
+  margin-bottom: 16px;
+  border-color: #ffffff12;
+  border-radius: 11px;
+  background: #ffffff08;
+}
+
+.shell .sidebar > .site-card:hover,
+.shell .sidebar > .site-card:focus-visible {
+  border-color: #ffffff24;
+  background: #ffffff0e;
+}
+
+.shell .sidebar > .site-card small {
+  color: #8f9db1;
+  font-size: 8px;
+  letter-spacing: .9px;
+}
+
+.shell .sidebar > .site-card strong {
+  color: #f3f5f8;
+  font-size: 11px;
+}
+
+.shell .sidebar > .site-card .live-dot {
+  flex: 0 0 8px;
 }
 
 .shell .site-card {
@@ -221,6 +429,11 @@
   .shell .sidebar {
     height: auto;
     overflow: visible;
+    padding: 16px;
+  }
+
+  .shell .sidebar > .brand {
+    padding-bottom: 16px;
   }
 
   .shell .sidebar > .site-card {
@@ -230,7 +443,9 @@
 
   .shell .sidebar > nav {
     flex: 0 1 auto;
-    align-content: initial;
+    flex-direction: row;
+    gap: 6px;
+    padding: 3px 1px 8px;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
@@ -238,6 +453,90 @@
 
   .shell .sidebar > nav a {
     flex: none;
-    min-height: 36px;
+    min-height: 40px;
+    gap: 8px;
+    padding: 4px 9px;
+    white-space: nowrap;
+  }
+
+  .shell .sidebar > nav a.active::before {
+    top: auto;
+    right: 10px;
+    bottom: -1px;
+    left: 10px;
+    width: auto;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+  }
+
+  .shell .sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .shell .sidebar .account-settings-link {
+    flex: 0 0 auto;
+  }
+
+  .shell .sidebar .data-chip {
+    min-width: 0;
+    margin: 0 0 0 auto;
+    padding: 6px 8px;
+    border: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .shell .sidebar {
+    padding: 12px 10px;
+  }
+
+  .shell .sidebar > .brand {
+    padding: 0 6px 12px;
+  }
+
+  .shell .sidebar > nav a {
+    min-height: 38px;
+    gap: 7px;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .shell .sidebar > nav a i-lucide {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .shell .sidebar > nav .nav-lock {
+    display: none;
+  }
+
+  .shell .sidebar .account-settings-link {
+    min-height: 38px;
+    gap: 7px;
+    padding: 4px 7px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .shell .sidebar .account-settings-link > i-lucide:first-child {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .shell .sidebar .data-chip {
+    gap: 8px;
+    padding-inline: 4px;
+  }
+
+  .shell .sidebar .data-chip strong {
+    max-width: 125px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

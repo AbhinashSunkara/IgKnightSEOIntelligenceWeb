@@ -15,13 +15,13 @@ import { AuthSessionService } from './auth-session.service';
           <span>IgKnight <small>SEARCH INTELLIGENCE</small></span>
         </a>
         <nav aria-label="Main navigation">
-          <a href="#platform">Platform</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#pricing">Pricing</a>
+          <a routerLink="/" fragment="platform">Platform</a>
+          <a routerLink="/" fragment="how-it-works">How it works</a>
+          <a routerLink="/" fragment="pricing">Pricing</a>
         </nav>
         <div class="header-actions">
           <a class="sign-in-link" routerLink="/login">Sign in</a>
-          <a class="button button-dark" routerLink="/register">Create account <span>↗</span></a>
+          <a class="button button-dark" routerLink="/register">Create account</a>
         </div>
       </header>
 
@@ -46,43 +46,81 @@ import { AuthSessionService } from './auth-session.service';
 
         <div class="preview-wrap" aria-label="Illustrative preview of the IgKnight search dashboard">
           <div class="preview-glow"></div>
-          <article class="preview-card">
-            <div class="preview-topbar">
-              <div class="window-dots"><i></i><i></i><i></i></div>
-              <span>SEARCH PERFORMANCE</span>
-              <span class="preview-live"><i></i> WORKSPACE PREVIEW</span>
+          <div class="stage-caption"><span class="stage-caption-dot"></span> A LOOK INSIDE THE WORKSPACE <span class="caption-line"></span></div>
+          <article class="app-window">
+            <div class="app-topbar">
+              <div class="app-brand-mini"><span class="mini-mark">I</span><span>IgKnight<small>INSIGHTS</small></span></div>
+              <div class="app-topbar-right"><span class="demo-pill">SAMPLE DATA</span><span class="avatar-mini">IK</span></div>
             </div>
-            <div class="preview-heading">
-              <div>
-                <small>ORGANIC SEARCH OVERVIEW</small>
-                <h2>See the signal in your search data.</h2>
-              </div>
-              <span class="preview-range">Selected date range</span>
-            </div>
-            <div class="preview-metrics">
-              <div><small>SEARCH VISIBILITY</small><strong>Impressions</strong><span>Track the trend over time</span></div>
-              <div><small>SEARCH VISITS</small><strong>Clicks</strong><span>Measure visits from search</span></div>
-              <div><small>PAGE QUALITY</small><strong>Site health</strong><span>Review observed crawl issues</span></div>
-            </div>
-            <div class="preview-chart">
-              <div class="chart-caption"><span>Daily search visibility</span><span>Illustrative chart</span></div>
-              <div class="chart-grid">
-                <span></span><span></span><span></span><span></span>
-                <div class="chart-bars" aria-hidden="true">
-                  <i style="--bar:29%"></i><i style="--bar:43%"></i><i style="--bar:35%"></i>
-                  <i style="--bar:58%"></i><i style="--bar:48%"></i><i style="--bar:68%"></i>
-                  <i style="--bar:53%"></i><i style="--bar:77%"></i><i style="--bar:63%"></i>
-                  <i style="--bar:88%"></i><i style="--bar:72%"></i><i style="--bar:96%"></i>
+            <div class="app-layout">
+              <aside class="app-sidebar" aria-label="Sample dashboard navigation">
+                <span class="sidebar-label">WORKSPACE</span>
+                <span class="sidebar-link is-active">
+                  <svg class="sidebar-glyph" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="5" height="5" rx="1"></rect><rect x="11.5" y="3.5" width="5" height="5" rx="1"></rect><rect x="3.5" y="11.5" width="5" height="5" rx="1"></rect><rect x="11.5" y="11.5" width="5" height="5" rx="1"></rect></svg>
+                  Overview
+                </span>
+                <span class="sidebar-link">
+                  <svg class="sidebar-glyph" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5"></circle><path d="m12 12 4 4"></path></svg>
+                  Search insights
+                </span>
+                <span class="sidebar-link">
+                  <svg class="sidebar-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 5 5 2 4-2 5 2v9l-5-2-4 2-5-2z"></path><path d="M8 7v9m4-11v9"></path></svg>
+                  Site audit
+                </span>
+                <span class="sidebar-link">
+                  <svg class="sidebar-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M4.3 4.3l11.4 11.4m0-11.4L4.3 15.7"></path></svg>
+                  GEO readiness
+                </span>
+                <span class="sidebar-link">
+                  <svg class="sidebar-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15 15 4M6 4h9v9"></path></svg>
+                  Action plan
+                </span>
+                <div class="sidebar-bottom"><span class="sidebar-bottom-dot"></span> Workspace preview</div>
+              </aside>
+              <div class="app-content">
+                <div class="app-page-heading">
+                  <div>
+                    <span class="app-overline">OVERVIEW / SEARCH PERFORMANCE</span>
+                    <h2>Your search snapshot</h2>
+                    <p>A sample view of connected search data</p>
+                  </div>
+                  <span class="date-chip">Last 28 days <span aria-hidden="true">⌄</span></span>
+                </div>
+                <div class="metric-grid">
+                  <div class="metric-card metric-primary"><span>Impressions</span><strong>18.4k</strong><small><i></i> Sample metric</small><span class="metric-spark"></span></div>
+                  <div class="metric-card"><span>Clicks</span><strong>1,246</strong><small>Search visits</small><span class="metric-spark spark-two"></span></div>
+                  <div class="metric-card"><span>Average CTR</span><strong>4.8%</strong><small>Click-through rate</small><span class="metric-spark spark-three"></span></div>
+                </div>
+                <div class="app-lower-grid">
+                  <section class="app-panel trend-panel">
+                    <div class="panel-heading"><div><h3>Search visibility</h3><p>Illustrative trend · not live data</p></div><span class="panel-menu" aria-hidden="true">•••</span></div>
+                    <div class="chart-legend"><span><i class="legend-impressions"></i> Impressions</span><span><i class="legend-clicks"></i> Clicks</span></div>
+                    <div class="trend-chart" role="img" aria-label="Illustrative search impressions and clicks increasing over four weeks">
+                      <div class="chart-axis"><span>20k</span><span>15k</span><span>10k</span><span>5k</span></div>
+                      <div class="chart-plot">
+                        <span class="plot-line line-one"></span><span class="plot-line line-two"></span><span class="plot-line line-three"></span><span class="plot-line line-four"></span>
+                        <svg class="chart-svg" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true">
+                          <defs><linearGradient id="impressionsFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f28a53" stop-opacity=".22"></stop><stop offset="1" stop-color="#f28a53" stop-opacity="0"></stop></linearGradient></defs>
+                          <path class="impressions-area" d="M0 112 C20 103 30 85 49 93 S82 113 101 82 126 68 143 78 163 51 184 63 211 86 228 57 250 40 268 52 289 35 311 43 342 36 360 23 V150 H0Z"></path>
+                          <path class="impressions-line" d="M0 112 C20 103 30 85 49 93 S82 113 101 82 126 68 143 78 163 51 184 63 211 86 228 57 250 40 268 52 289 35 311 43 342 36 360 23"></path>
+                          <path class="clicks-line" d="M0 132 C20 128 30 115 49 123 S82 136 101 116 126 105 143 112 163 91 184 103 211 119 228 99 250 86 268 94 289 78 311 85 342 76 360 68"></path>
+                        </svg>
+                        <div class="chart-x-axis"><span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span></div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="app-panel priority-panel">
+                    <div class="panel-heading"><div><h3>Review next</h3><p>Example action queue</p></div><span class="priority-count">03</span></div>
+                    <div class="priority-row"><span class="priority-icon priority-orange"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5"></circle><path d="m12 12 4 4"></path></svg></span><div><strong>Search opportunities</strong><small>Queries and pages</small></div><span class="priority-arrow" aria-hidden="true">↗</span></div>
+                    <div class="priority-row"><span class="priority-icon priority-blue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 6 5 2 4-2 5 2v8l-5-2-4 2-5-2z"></path><path d="M8 8v8m4-10v8"></path></svg></span><div><strong>Technical checks</strong><small>Crawl findings</small></div><span class="priority-arrow" aria-hidden="true">↗</span></div>
+                    <div class="priority-row"><span class="priority-icon priority-green"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M4.3 4.3l11.4 11.4m0-11.4L4.3 15.7"></path></svg></span><div><strong>Content readiness</strong><small>Structure and clarity</small></div><span class="priority-arrow" aria-hidden="true">↗</span></div>
+                    <div class="review-note"><span>✓</span> Review before you act</div>
+                  </section>
                 </div>
               </div>
-              <div class="chart-foot"><span>Older</span><span>Newer</span></div>
-            </div>
-            <div class="preview-footer">
-              <span class="footer-icon">↗</span>
-              <span><b>Evidence first.</b> Recommendations stay reviewable before implementation.</span>
             </div>
           </article>
-          <div class="floating-note"><span>01</span> Find what deserves attention</div>
+          <div class="stage-footnote"><span class="footnote-star">✳</span> Sample metrics are illustrative, not live account data.</div>
         </div>
       </section>
 
@@ -101,30 +139,28 @@ import { AuthSessionService } from './auth-session.service';
         </div>
 
         <div class="feature-grid">
-          <article class="feature-card feature-wide">
-            <span class="feature-icon icon-search">⌕</span>
-            <p class="feature-label">01 · SEARCH OPPORTUNITIES</p>
+          <article class="feature-card feature-wide feature-opportunities">
+            <div class="feature-topline"><span class="feature-index">01 / DISCOVER</span><span class="feature-symbol symbol-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5"></circle><path d="m12 12 4 4"></path></svg></span></div>
             <h3>Find the queries and pages already earning attention.</h3>
             <p>Explore Search Console clicks, impressions, CTR, and position. Prioritize ideas using your observed performance—not invented search volumes.</p>
-            <span class="feature-decoration bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <div class="opportunity-visual" aria-hidden="true"><div class="opportunity-head"><span>QUERY</span><span>OBSERVED SIGNAL</span></div><div class="opportunity-row"><i class="query-dot"></i><span class="query-name">technical seo audit</span><span class="change-tag positive">+18.2%</span></div><div class="opportunity-row"><i class="query-dot"></i><span class="query-name">search console insights</span><span class="change-tag attention">Review CTR</span></div><div class="opportunity-row"><i class="query-dot"></i><span class="query-name">website crawl issues</span><span class="change-tag neutral">12 pages</span></div></div>
           </article>
-          <article class="feature-card">
-            <span class="feature-icon icon-audit">✓</span>
-            <p class="feature-label">02 · TECHNICAL AUDIT</p>
+          <article class="feature-card feature-audit">
+            <div class="feature-topline"><span class="feature-index">02 / DIAGNOSE</span><span class="feature-symbol symbol-audit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 5v4.4c0 3.8-2.5 6.5-6 8.1-3.5-1.6-6-4.3-6-8.1V5z"></path><path d="m7.2 10 1.8 1.8 3.8-4"></path></svg></span></div>
             <h3>Catch issues across the pages you crawl.</h3>
             <p>Review status codes, metadata, canonicals, sitemap signals, and internal links—with crawl coverage made visible.</p>
+            <div class="audit-visual" aria-hidden="true"><div class="audit-status"><span class="status-ring"></span><div><strong>Technical overview</strong><small>Recent crawl findings</small></div><span class="status-label">REVIEW READY</span></div><div class="audit-checks"><span><i>✓</i> Status codes</span><span><i>✓</i> Metadata</span><span><i>✓</i> Canonicals</span></div></div>
           </article>
-          <article class="feature-card">
-            <span class="feature-icon icon-plan">↗</span>
-            <p class="feature-label">03 · REVIEWABLE WORKFLOWS</p>
+          <article class="feature-card feature-workflows">
+            <div class="feature-topline"><span class="feature-index">03 / IMPROVE</span><span class="feature-symbol symbol-workflow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15 15 4M6 4h9v9"></path></svg></span></div>
             <h3>Keep people in control of every change.</h3>
             <p>Prepare route-level recommendations, review drafts, and track approved work before anything is applied to your website.</p>
+            <div class="workflow-visual" aria-hidden="true"><div class="workflow-node"><span class="node-icon"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h9M3 15h6"></path><circle cx="15" cy="10" r="2"></circle><circle cx="12" cy="15" r="2"></circle></svg></span><span><strong>Proposed page update</strong><small>Ready for your review</small></span><span class="node-number">01</span></div><div class="node-connector"></div><div class="workflow-node workflow-node-focus"><span class="node-icon"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"></path></svg></span><span><strong>Approve when ready</strong><small>You stay in control</small></span><span class="node-number">02</span></div></div>
           </article>
-          <article class="feature-card feature-dark">
-            <span class="feature-icon icon-geo">✳</span>
-            <p class="feature-label">04 · SEO + GEO READINESS</p>
-            <h3>Build useful content for people and answer systems.</h3>
-            <p>Review page structure and readiness signals. No promises of rankings, traffic, or AI citations—just transparent checks and practical next steps.</p>
+          <article class="feature-card feature-dark feature-geo">
+            <div class="feature-topline"><span class="feature-index">04 / PREPARE</span><span class="feature-symbol symbol-geo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M4.3 4.3l11.4 11.4m0-11.4L4.3 15.7"></path></svg></span></div>
+            <div class="geo-copy"><h3>Build useful content for people and answer systems.</h3><p>Review page structure and readiness signals. No promises of rankings, traffic, or AI citations—just transparent checks and practical next steps.</p></div>
+            <div class="geo-visual" aria-hidden="true"><span class="geo-chip"><i></i> Structure</span><span class="geo-chip"><i></i> Context</span><span class="geo-chip"><i></i> Clarity</span><span class="geo-orbit"></span><span class="geo-center">G</span></div>
           </article>
         </div>
       </section>
@@ -322,6 +358,230 @@ import { AuthSessionService } from './auth-session.service';
       .hero-copy>.eyebrow{font-size:8px}
       .preview-metrics strong{font-size:11px}
       .preview-metrics span{font-size:9px}
+    }
+    .hero{max-width:none;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:52px;min-height:650px;padding:58px max(calc((100vw - 1172px)/2),34px) 70px;background:#fbfaf8;color:#17263b}
+    .hero:before{top:-130px;right:-160px;border-color:#e7e3dc}
+    .hero:after{position:absolute;right:38%;bottom:-130px;width:370px;height:370px;border:1px solid #e7e3dc;border-radius:50%;content:"";pointer-events:none}
+    .hero-copy{max-width:525px}
+    .hero-copy>.eyebrow{color:#c16a3c}
+    .hero-copy>.eyebrow span{background:#ec8752;box-shadow:0 0 0 4px #fbe9dd}
+    h1{color:#17263b}
+    .hero-description{color:#6d7b8e}
+    .hero-actions .text-action{color:#5e6e83}
+    .hero-actions .text-action:hover{color:#ca6836}
+    .trust-line{color:#768397}
+    .trust-check{background:#1e3a3a;color:#80d3a2}
+    .trust-divider{border-color:#dce1e6}
+    .preview-wrap{padding:0;min-width:0}
+    .preview-glow{inset:12% 0 5%;background:#e8905b;opacity:.28;filter:blur(70px)}
+    .stage-caption{position:relative;display:flex;align-items:center;gap:9px;margin:0 0 13px 4px;color:#d5deea;font-size:9px;font-weight:800;letter-spacing:1.6px}
+    .stage-caption-dot{width:7px;height:7px;border-radius:50%;background:#f39b69;box-shadow:0 0 0 4px #f39b6928}
+    .caption-line{height:1px;flex:1;background:linear-gradient(90deg,#ffffff30,transparent)}
+    .app-window{position:relative;overflow:hidden;border:1px solid #ffffff20;border-radius:14px;background:#f7f8fa;box-shadow:0 28px 80px #050e1b70;color:#26364b}
+    .app-topbar{display:flex;height:48px;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #e9edf1;background:#fff}
+    .app-brand-mini,.app-topbar-right{display:flex;align-items:center;gap:8px}
+    .app-brand-mini{color:#27364a;font-size:10px;font-weight:800}
+    .app-brand-mini>span:last-child{display:grid;gap:1px}
+    .app-brand-mini small{color:#909bab;font-size:6px;letter-spacing:1px}
+    .mini-mark{display:grid;width:23px;height:23px;place-items:center;border-radius:7px;background:#172a43;color:#ffad7b;font-size:13px;font-weight:800}
+    .demo-pill{padding:5px 7px;border:1px solid #e9edf2;border-radius:5px;background:#fafbfc;color:#8390a1;font-size:6px;font-weight:800;letter-spacing:.7px}
+    .avatar-mini{display:grid;width:22px;height:22px;place-items:center;border-radius:50%;background:#f8e4d7;color:#ad643d;font-size:7px;font-weight:800}
+    .app-layout{display:grid;grid-template-columns:116px minmax(0,1fr);min-height:320px}
+    .app-sidebar{position:relative;display:flex;flex-direction:column;gap:5px;padding:17px 10px;border-right:1px solid #e9edf1;background:#fff}
+    .sidebar-label{padding:0 7px 7px;color:#a2adba;font-size:6px;font-weight:800;letter-spacing:1px}
+    .sidebar-link{display:flex;min-height:29px;align-items:center;gap:7px;padding:0 7px;border-radius:6px;color:#7d8998;font-size:7px;font-weight:600;white-space:nowrap}
+    .sidebar-link.is-active{background:#fff1e8;color:#c56b3b;font-weight:800}
+    .sidebar-glyph{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+    .sidebar-link:first-of-type .sidebar-glyph rect{fill:currentColor;stroke:none}
+    .sidebar-bottom{display:flex;align-items:center;gap:6px;margin-top:auto;padding:9px 4px 0;border-top:1px solid #edf0f4;color:#8e99a8;font-size:6px}
+    .sidebar-bottom-dot{width:6px;height:6px;border-radius:50%;background:#83c69a}
+    .app-content{min-width:0;padding:17px 17px 15px}
+    .app-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:14px}
+    .app-overline{color:#9aa5b2;font-size:6px;font-weight:800;letter-spacing:.8px}
+    .app-page-heading h2{margin:5px 0 3px;color:#26364b;font-size:15px;font-weight:750;letter-spacing:-.45px}
+    .app-page-heading p{margin:0;color:#8793a3;font-size:7px}
+    .date-chip{display:flex;align-items:center;gap:10px;padding:6px 7px;border:1px solid #e6ebf0;border-radius:5px;background:#fff;color:#728095;font-size:6px;font-weight:700;white-space:nowrap}
+    .date-chip span{color:#9ba5b2}
+    .metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .metric-card{position:relative;display:grid;min-width:0;gap:4px;overflow:hidden;padding:9px 9px 8px;border:1px solid #e8edf1;border-radius:7px;background:#fff}
+    .metric-card>span:first-child{color:#7f8b9b;font-size:7px;font-weight:700}
+    .metric-card strong{color:#293a50;font-size:17px;letter-spacing:-.5px}
+    .metric-card small{display:flex;align-items:center;gap:4px;color:#96a1af;font-size:6px}
+    .metric-card small i{width:5px;height:5px;border-radius:50%;background:#e9a276}
+    .metric-spark{position:absolute;right:9px;bottom:11px;width:37px;height:15px;border-top:1.5px solid #e98d5c;border-radius:50%;transform:rotate(-18deg)}
+    .spark-two{width:33px;border-color:#7ca9d4;transform:rotate(9deg)}
+    .spark-three{width:31px;border-color:#83bc9a;transform:rotate(-9deg)}
+    .app-lower-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(150px,1fr);gap:8px;margin-top:9px}
+    .app-panel{min-width:0;padding:10px;border:1px solid #e8edf1;border-radius:7px;background:#fff}
+    .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .panel-heading h3{margin:0;color:#33445a;font-size:8px;font-weight:800}
+    .panel-heading p{margin:3px 0 0;color:#9aa4b1;font-size:6px}
+    .panel-menu{color:#98a3b1;font-size:9px;letter-spacing:1px}
+    .chart-legend{display:flex;gap:10px;margin:10px 0 6px;color:#8490a0;font-size:6px}
+    .chart-legend span{display:flex;align-items:center;gap:4px}
+    .chart-legend i{width:6px;height:6px;border-radius:2px}
+    .legend-impressions{background:#e88855}.legend-clicks{background:#8caed0}
+    .trend-chart{display:flex;height:105px;gap:6px}
+    .chart-axis{display:flex;flex-direction:column;justify-content:space-between;padding:1px 0 15px;color:#a4adba;font-size:5px}
+    .chart-plot{position:relative;flex:1;margin-bottom:14px}
+    .plot-line{position:absolute;right:0;left:0;border-top:1px dashed #edf0f3}
+    .line-one{top:0}.line-two{top:33.33%}.line-three{top:66.66%}.line-four{top:100%}
+    .chart-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    .impressions-area{fill:url(#impressionsFill)}
+    .impressions-line,.clicks-line{fill:none;stroke:#e88855;stroke-linecap:round;stroke-width:2}
+    .clicks-line{stroke:#8caed0;stroke-width:1.7}
+    .chart-x-axis{position:absolute;right:0;bottom:-13px;left:0;display:flex;justify-content:space-between;color:#a4adba;font-size:5px}
+    .priority-count{display:grid;width:18px;height:18px;place-items:center;border-radius:5px;background:#fff1e8;color:#c76b3a;font-size:7px;font-weight:800}
+    .priority-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid #f0f2f4}
+    .priority-row>div{display:grid;min-width:0;gap:3px}
+    .priority-row strong{overflow:hidden;color:#47576b;font-size:6px;text-overflow:ellipsis;white-space:nowrap}
+    .priority-row small{color:#99a3b0;font-size:5px}
+    .priority-icon{display:grid;width:22px;height:22px;flex:none;place-items:center;border-radius:6px}
+    .priority-icon svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+    .priority-orange{background:#fff0e6;color:#d77b4d}.priority-blue{background:#eaf1f8;color:#7499bf}.priority-green{background:#eaf4ed;color:#72a785}
+    .priority-arrow{margin-left:auto;color:#aab3bf;font-size:10px}
+    .review-note{display:flex;align-items:center;gap:5px;padding-top:8px;color:#748397;font-size:6px;font-weight:700}
+    .review-note span{display:grid;width:13px;height:13px;place-items:center;border-radius:50%;background:#eaf4ed;color:#68a07b;font-size:8px}
+    .stage-footnote{display:flex;align-items:center;gap:6px;margin:11px 3px 0;color:#aeb9c8;font-size:8px}
+    .footnote-star{color:#f4a06e;font-size:11px}
+    .feature-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:34px}
+    .feature-card{min-height:290px;padding:22px;border:1px solid #e8ebee;border-radius:13px;box-shadow:0 7px 22px #22344b08}
+    .feature-card:after{position:absolute;right:-54px;bottom:-80px;width:180px;height:180px;border:1px solid #e8edf0;border-radius:50%;content:"";pointer-events:none}
+    .feature-opportunities,.feature-geo{grid-column:span 7}
+    .feature-audit,.feature-workflows{grid-column:span 5}
+    .feature-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+    .feature-index{color:#8995a4;font-size:8px;font-weight:800;letter-spacing:1px}
+    .feature-symbol{display:grid;width:38px;height:38px;place-items:center;border:1px solid;border-radius:11px}
+    .feature-symbol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+    .symbol-search{border-color:#f4e2d7;background:#fff5ee;color:#d87747}
+    .symbol-audit{border-color:#dbe8f2;background:#f0f6fb;color:#6894bd}
+    .symbol-workflow{border-color:#e1e4f0;background:#f4f4fa;color:#787eb3}
+    .symbol-geo{border-color:#ffffff29;background:#ffffff10;color:#ffb17f}
+    .feature-card h3{position:relative;z-index:1;max-width:440px;margin:0;color:#26364b;font-size:19px;line-height:1.35;letter-spacing:-.5px}
+    .feature-card>p{position:relative;z-index:1;max-width:510px;margin:9px 0 0;color:#718095;font-size:11px;line-height:1.7}
+    .opportunity-visual{position:relative;z-index:1;margin-top:20px;padding:10px 12px;border:1px solid #edf0f3;border-radius:8px;background:#fafbfc}
+    .opportunity-head,.opportunity-row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px}
+    .opportunity-head{grid-template-columns:20px minmax(0,1fr) auto;padding:0 0 7px;border-bottom:1px solid #e9edf1;color:#a1aab6;font-size:6px;font-weight:800;letter-spacing:.7px}
+    .opportunity-head span:last-child{text-align:right}
+    .opportunity-row{padding-top:8px;color:#647387;font-size:8px}
+    .query-dot{width:6px;height:6px;border:1.5px solid #dc946e;border-radius:50%}
+    .query-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .change-tag{padding:4px 6px;border-radius:4px;font-size:6px;font-weight:800;white-space:nowrap}
+    .change-tag.positive{background:#eaf4ed;color:#578c69}
+    .change-tag.attention{background:#fff4e8;color:#ba7a42}
+    .change-tag.neutral{background:#edf3f8;color:#6e8aa7}
+    .audit-visual{position:relative;z-index:1;margin-top:21px;padding:12px;border:1px solid #e9edf1;border-radius:9px;background:#fbfcfd}
+    .audit-status{display:flex;align-items:center;gap:8px}
+    .status-ring{width:24px;height:24px;flex:none;border:3px solid #d9ece0;border-top-color:#69a780;border-radius:50%;transform:rotate(25deg)}
+    .audit-status>div,.workflow-node>span:nth-child(2){display:grid;min-width:0;gap:3px}
+    .audit-status strong,.workflow-node strong{color:#526175;font-size:8px}
+    .audit-status small,.workflow-node small{color:#98a2ae;font-size:6px}
+    .status-label{margin-left:auto;padding:4px 5px;border-radius:4px;background:#edf5ef;color:#689476;font-size:5px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+    .audit-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #edf0f3}
+    .audit-checks span{display:flex;align-items:center;gap:4px;color:#748296;font-size:6px}
+    .audit-checks i{display:grid;width:11px;height:11px;place-items:center;border-radius:50%;background:#eaf4ed;color:#68a07b;font-size:7px;font-style:normal}
+    .workflow-visual{position:relative;z-index:1;margin-top:19px;padding:11px;border:1px solid #eceef3;border-radius:9px;background:#fbfbfd}
+    .workflow-node{display:flex;align-items:center;gap:8px}
+    .node-icon{display:grid;width:26px;height:26px;flex:none;place-items:center;border-radius:7px;background:#f1f0f8;color:#8185b7}
+    .node-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+    .node-number{margin-left:auto;color:#a2a8b9;font-size:6px;font-weight:800}
+    .node-connector{height:14px;margin-left:12px;border-left:1px dashed #d9dbe7}
+    .workflow-node-focus .node-icon{background:#eaf4ed;color:#6ca37f}
+    .feature-dark{display:grid;grid-template-columns:minmax(0,1fr) 135px;align-items:center;column-gap:16px;border-color:#172940;background:#172940}
+    .feature-dark:after{border-color:#ffffff10}
+    .feature-dark .feature-topline{grid-column:1/-1}
+    .feature-dark .feature-index{color:#a7b5c7}
+    .feature-dark h3{color:#fff}
+    .feature-dark p{color:#bec8d5}
+    .geo-copy{position:relative;z-index:1}
+    .geo-visual{position:relative;display:grid;width:125px;height:125px;place-items:center;justify-self:center}
+    .geo-orbit{position:absolute;inset:18px;border:1px solid #ffffff2a;border-radius:50%;box-shadow:0 0 0 13px #ffffff08,0 0 0 28px #ffffff05}
+    .geo-center{display:grid;width:38px;height:38px;place-items:center;border:1px solid #ffb17f60;border-radius:12px;background:#f2946020;color:#ffb17f;font-size:20px;font-weight:800}
+    .geo-chip{position:absolute;z-index:1;display:flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #ffffff20;border-radius:5px;background:#20364f;color:#e3eaf1;font-size:6px;font-weight:700;white-space:nowrap}
+    .geo-chip i{width:5px;height:5px;border-radius:50%;background:#f3a06f}
+    .geo-chip:nth-child(1){top:4px;left:15px}.geo-chip:nth-child(2){right:-4px;bottom:32px}.geo-chip:nth-child(3){bottom:4px;left:4px}
+    .site-header{gap:clamp(20px,3vw,42px);box-shadow:0 1px 0 #182a4108}
+    .site-header nav{gap:clamp(18px,2.5vw,34px)}
+    .site-header nav a{position:relative;padding:8px 0;color:#65748a;font-size:11px;font-weight:700;transition:color .16s ease}
+    .site-header nav a:after{position:absolute;right:0;bottom:2px;left:0;height:2px;border-radius:2px;background:#e98b5b;content:"";transform:scaleX(0);transform-origin:left;transition:transform .16s ease}
+    .site-header nav a:hover{color:#24364d}
+    .site-header nav a:hover:after{transform:scaleX(1)}
+    .header-actions{gap:5px;padding:4px;border:1px solid #edf0f3;border-radius:11px;background:#f8f9fa}
+    .site-header .sign-in-link{padding:9px 12px;border-radius:7px;color:#58677b;font-size:11px;font-weight:750;transition:background .16s ease,color .16s ease}
+    .site-header .sign-in-link:hover{background:#fff;color:#26374d}
+    .site-header .button-dark{min-height:38px;padding:0 15px;border-radius:7px;background:#182a41;color:#fff;font-size:10px;font-weight:800;box-shadow:0 2px 5px #182a411c;transition:background .16s ease,box-shadow .16s ease}
+    .site-header .button-dark:hover{background:#263b55;box-shadow:0 4px 10px #182a4124}
+    .site-header .sign-in-link:focus-visible,.site-header .button-dark:focus-visible{outline:3px solid #f2a176;outline-offset:3px}
+    @media(max-width:900px){
+      .hero{grid-template-columns:minmax(0,1fr);gap:34px;padding:52px 26px 52px}
+      .hero-copy{max-width:700px}
+      .preview-wrap{width:100%;max-width:700px;margin:auto}
+      .app-layout{min-height:300px}
+      .platform-section{padding-top:66px}
+      .feature-grid{gap:12px}
+      .feature-card{min-height:270px;padding:18px}
+      .feature-card h3{font-size:17px}
+      .feature-dark{grid-template-columns:minmax(0,1fr) 115px}
+      .geo-visual{transform:scale(.88)}
+    }
+    @media(max-width:680px){
+      .hero{gap:29px;padding:42px 20px 40px}
+      h1{font-size:clamp(39px,10vw,51px);letter-spacing:-2.6px}
+      .hero-actions{align-items:flex-start;flex-direction:column;gap:14px}
+      .trust-line{font-size:9px}
+      .stage-caption{font-size:8px;letter-spacing:1px}
+      .app-topbar{height:42px;padding-inline:10px}
+      .app-layout{display:block;min-height:0}
+      .app-sidebar{display:none}
+      .app-content{padding:13px 11px 12px}
+      .app-page-heading{align-items:flex-start}
+      .app-page-heading h2{font-size:13px}
+      .app-page-heading p{font-size:7px}
+      .date-chip{margin-top:12px}
+      .metric-grid{gap:5px}
+      .metric-card{gap:4px;padding:8px 6px}
+      .metric-card>span:first-child{font-size:6px}
+      .metric-card strong{font-size:14px}
+      .metric-card small{font-size:5px}
+      .metric-spark{right:4px;bottom:7px;width:21px}
+      .app-lower-grid{grid-template-columns:minmax(0,1fr);gap:7px}
+      .trend-chart{height:103px}
+      .priority-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+      .priority-panel>.panel-heading,.priority-panel>.review-note{grid-column:1/-1}
+      .priority-row{gap:5px}
+      .priority-row strong{font-size:6px}
+      .priority-row small{font-size:5px}
+      .priority-icon{width:20px;height:20px}
+      .stage-footnote{font-size:7px}
+      .feature-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+      .feature-opportunities,.feature-audit,.feature-workflows,.feature-geo{grid-column:1}
+      .feature-card{min-height:0;padding:19px}
+      .feature-topline{margin-bottom:13px}
+      .feature-card h3{font-size:18px}
+      .feature-card>p{font-size:11px}
+      .feature-dark{grid-template-columns:minmax(0,1fr) 112px}
+      .geo-visual{width:110px;height:110px;transform:scale(.85)}
+      .header-actions{gap:3px;padding:3px;border-radius:9px}
+      .site-header .sign-in-link{padding:8px 9px;font-size:10px}
+      .site-header .button-dark{min-height:34px;padding:0 11px;font-size:9px}
+      .opportunity-visual,.audit-visual,.workflow-visual{margin-top:16px}
+    }
+    @media(max-width:380px){
+      .hero{padding-inline:16px}
+      .app-content{padding-inline:8px}
+      .app-page-heading{gap:4px}
+      .app-page-heading h2{font-size:12px}
+      .date-chip{gap:5px;padding:6px 5px;font-size:5px}
+      .metric-card strong{font-size:12px}
+      .metric-card>span:first-child{font-size:5px}
+      .priority-panel{column-gap:6px}
+      .priority-row strong{font-size:5px}
+      .feature-dark{grid-template-columns:minmax(0,1fr) 90px;column-gap:5px}
+      .geo-visual{transform:scale(.72)}
+      .change-tag{padding:4px;font-size:5px}
+      .site-header{gap:7px;padding-inline:12px}
+      .site-header .sign-in-link{padding-inline:7px;font-size:9px}
+      .site-header .button-dark{padding-inline:8px;font-size:8px}
     }
   `]
 })

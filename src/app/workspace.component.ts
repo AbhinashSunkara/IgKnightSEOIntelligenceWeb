@@ -260,6 +260,11 @@ export class WorkspaceComponent {
       Low: openFindings.filter(finding => finding.severity === 'Low').length
     };
   });
+  auditFindingSeverityBarWidth(severity: 'Critical' | 'High' | 'Medium' | 'Low'): number {
+    const counts = this.auditFindingSeverityCounts();
+    const maximum = Math.max(counts.Critical, counts.High, counts.Medium, counts.Low);
+    return maximum > 0 ? counts[severity] / maximum * 100 : 0;
+  }
   readonly checkedCrawlRoutes = computed(() =>
     (this.crawlSnapshot()?.routes ?? []).filter(route => route.checkState !== 'NotChecked')
   );
@@ -657,7 +662,12 @@ export class WorkspaceComponent {
   readonly measurementError = signal('');
   private readonly routeRecommendationDrafts = new Map<
     number,
-    { title: string; metaDescription: string; observedQuery: string }
+    {
+      title: string;
+      metaDescription: string;
+      observedQuery: string;
+      hasObservedMetaDescription: boolean;
+    }
   >();
   private workspaceDataInitialized = false;
   readonly outreachProspects = signal<OutreachProspect[]>([]);
@@ -1606,6 +1616,7 @@ export class WorkspaceComponent {
     title: string;
     metaDescription: string;
     observedQuery: string;
+    hasObservedMetaDescription: boolean;
   } {
     const existing = this.routeRecommendationDrafts.get(recommendation.id);
     if (existing) {
@@ -1615,8 +1626,8 @@ export class WorkspaceComponent {
     const route = this.seoAnalysis()?.routes.find(item =>
       item.url.toLowerCase() === recommendation.routeUrl.toLowerCase()
     );
-    const observedQuery = route?.topQueries[0]?.query.trim() ?? '';
-    const currentTitle = route?.title?.trim() || route?.h1?.trim() || '';
+    const observedQuery = this.normalizeDraftText(route?.topQueries[0]?.query ?? '');
+    const currentTitle = this.normalizeDraftText(route?.title || route?.h1 || '');
     const titleContainsQuery = observedQuery &&
       currentTitle.toLocaleLowerCase().includes(observedQuery.toLocaleLowerCase());
     const candidateTitle = !currentTitle
@@ -1625,14 +1636,13 @@ export class WorkspaceComponent {
         ? currentTitle
         : `${observedQuery} | ${currentTitle}`;
     const title = candidateTitle.length <= 200 ? candidateTitle : currentTitle;
-    const topic = route?.h1?.trim() || currentTitle;
-    const description = observedQuery && topic
-      ? `Learn about ${observedQuery}: ${topic}.`
-      : topic;
+    const observedMetaDescription = this.normalizeDraftText(route?.metaDescription ?? '');
+    const metaDescription = this.prepareMetaDescription(observedMetaDescription);
     const draft = {
       title,
-      metaDescription: description.slice(0, 300),
-      observedQuery
+      metaDescription,
+      observedQuery,
+      hasObservedMetaDescription: !!observedMetaDescription
     };
     this.routeRecommendationDrafts.set(recommendation.id, draft);
     return draft;
@@ -1650,8 +1660,22 @@ export class WorkspaceComponent {
       draft.metaDescription.trim(),
       '',
       'Review note:',
-      `Heuristic draft based on the observed query "${draft.observedQuery}". Confirm search intent and factual accuracy before using.`
+      `Evidence basis: ${draft.observedQuery ? `observed query "${draft.observedQuery}", ` : ''}${draft.hasObservedMetaDescription ? 'current crawled meta description' : 'no crawled meta description was available'}, current page metadata, and configured brand name where available. Review the page content and search intent before applying.`
     ].join('\n');
+  }
+
+  private normalizeDraftText(value: string): string {
+    return value.replace(/\s+/g, ' ').trim();
+  }
+
+  private prepareMetaDescription(description: string): string {
+    if (description.length <= 160) {
+      return description;
+    }
+
+    const truncated = description.slice(0, 160);
+    const lastWordBoundary = truncated.lastIndexOf(' ');
+    return truncated.slice(0, lastWordBoundary > 100 ? lastWordBoundary : 160).trimEnd();
   }
 
   addRecommendationToQueue(recommendationId: number, draftText?: string): void {

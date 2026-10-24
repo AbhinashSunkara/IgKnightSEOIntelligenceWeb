@@ -15,7 +15,7 @@
             <span class="goal-icon"><i-lucide name="target" [size]="18"></i-lucide></span>
             <span class="goal-kicker">IGKNIGHT GROWTH GOAL</span>
           </div>
-          <strong>10,000</strong>
+          <strong>{{ vm.impressionGrowth().target | number }}</strong>
           <span class="goal-unit">search impressions per day</span>
           <span class="goal-period" *ngIf="vm.backendDashboard()?.reportStartDate && vm.backendDashboard()?.reportEndDate">
             Average pace · {{ vm.backendDashboard()?.reportStartDate | date:'MMM d, y' }} – {{ vm.backendDashboard()?.reportEndDate | date:'MMM d, y' }}
@@ -146,19 +146,39 @@
           <div class="dashboard-panel-heading">
             <div>
               <p class="eyebrow">NORTH-STAR BENCHMARK</p>
-              <h3>Progress toward 10k/day</h3>
+              <h3>Progress toward {{ vm.impressionGrowth().target | number }}/day</h3>
             </div>
             <span class="benchmark-tag">IgKnight goal</span>
           </div>
           <div class="target-daily-value" *ngIf="vm.impressionGrowth().currentDailyImpressions !== null; else targetUnavailable">
-            <strong>{{ vm.impressionGrowth().currentDailyImpressions | number:'1.0-0' }}</strong>
-            <span>observed impressions per day</span>
+            <div>
+              <strong>{{ vm.impressionGrowth().currentDailyImpressions | number:'1.0-0' }}</strong>
+              <span>observed impressions per day</span>
+            </div>
+            <svg class="target-gauge" viewBox="0 0 40 40" role="img"
+              [attr.aria-label]="(vm.impressionGrowth().progressPercentage | number:'1.0-0') + '% of daily target'">
+              <circle class="target-gauge-track" cx="20" cy="20" r="16"></circle>
+              <circle class="target-gauge-value" cx="20" cy="20" r="16"
+                pathLength="100" stroke-dasharray="100"
+                [attr.stroke-dashoffset]="targetGaugeOffset()"></circle>
+              <text x="20" y="21">{{ vm.impressionGrowth().progressPercentage | number:'1.0-0' }}%</text>
+            </svg>
           </div>
           <ng-template #targetUnavailable>
             <div class="target-unavailable"><i-lucide name="calendar-days" [size]="17"></i-lucide><span>A daily rate will appear when the selected report period is known.</span></div>
           </ng-template>
           <div class="target-track"><span [style.width.%]="vm.impressionGrowth().progressPercentage ?? 0"></span></div>
-          <div class="target-scale"><span>0</span><b>10,000 impressions/day</b></div>
+          <div class="target-scale"><span>0</span><b>{{ vm.impressionGrowth().target | number }} impressions/day</b></div>
+          <form class="target-settings" (ngSubmit)="saveGoalTarget()">
+            <label for="daily-impression-target">Your daily impressions target</label>
+            <div>
+              <input id="daily-impression-target" type="text" inputmode="numeric" autocomplete="off"
+                [ngModel]="goalTargetInput()" (ngModelChange)="goalTargetInput.set($event)"
+                [ngModelOptions]="{ standalone: true }">
+              <button class="button ghost" type="submit">Save target</button>
+            </div>
+            <small *ngIf="goalTargetMessage()" aria-live="polite">{{ goalTargetMessage() }}</small>
+          </form>
           <p class="target-caveat">A directional internal target—not a forecast, ranking promise, or guarantee. Use period comparisons to evaluate observed changes.</p>
           <a routerLink="/search-measurements">Open search measurement <i-lucide name="arrow-right" [size]="14"></i-lucide></a>
         </article>
@@ -381,7 +401,15 @@
 
         <p class="error" *ngIf="vm.seoAnalysisMessage()">{{ vm.seoAnalysisMessage() }}</p>
 
-        <div class="route-recommendations" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
+        <div class="route-scroll-heading" *ngIf="vm.seoAnalysis()?.recommendations?.length">
+          <div>
+            <h3>Recommendations</h3>
+            <p>Evidence-backed actions for your crawled pages.</p>
+          </div>
+          <span>Scroll within the list to review more</span>
+        </div>
+        <div class="route-recommendations" role="region" aria-label="Route-level recommendations"
+          tabindex="0" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
           <article class="panel recommendation-card" *ngFor="let recommendation of vm.seoAnalysis()?.recommendations">
             <div class="recommendation-heading">
               <div>
@@ -389,8 +417,9 @@
                   {{ recommendation.priority }} priority
                 </span>
                 <h3>{{ recommendation.title }}</h3>
-                <a [href]="recommendation.routeUrl" target="_blank" rel="noopener noreferrer">
-                  {{ recommendation.routeUrl }}
+                <a class="recommendation-route-link" [href]="recommendation.routeUrl" target="_blank" rel="noopener noreferrer">
+                  <span>{{ recommendation.routeUrl }}</span>
+                  <i-lucide name="external-link" [size]="13" aria-hidden="true"></i-lucide>
                 </a>
               </div>
               <span class="confidence-badge">{{ recommendation.confidence }} confidence</span>
@@ -406,8 +435,7 @@
               *ngIf="recommendation.code === 'search-query-review'">
               <h4>Editable suggestion drafts</h4>
               <p>
-                Rule-based starting points assembled from the highest-impression observed query and this route's current title and H1.
-                They do not determine search intent or verify page-body accuracy. Review and edit before adding them to the queue.
+                The title combines the highest-impression observed query with the crawled page title (or H1) when needed. The description uses the crawled meta description only; it is left blank when none was observed rather than guessed. Review before adding changes to the queue.
               </p>
               <label>
                 Proposed page title
@@ -432,8 +460,11 @@
               <small *ngIf="vm.routeRecommendationDraft(recommendation).observedQuery">
                 Draft basis: “{{ vm.routeRecommendationDraft(recommendation).observedQuery }}” · observed query evidence shown above.
               </small>
+              <small *ngIf="!vm.routeRecommendationDraft(recommendation).hasObservedMetaDescription">
+                No meta description was observed in the crawl, so a description draft was left blank rather than inferred from the title or query.
+              </small>
               <small *ngIf="!vm.routeRecommendationDraft(recommendation).observedQuery">
-                No observed query was available for a draft; verify the crawl and query/page report.
+                No observed query was available; the title uses the crawled page title or H1 only.
               </small>
             </div>
             <button
@@ -459,7 +490,15 @@
           </article>
         </ng-template>
 
-        <article class="panel table-panel route-inventory" *ngIf="vm.seoAnalysis()?.routes?.length">
+        <div class="route-scroll-heading route-inventory-heading" *ngIf="vm.seoAnalysis()?.routes?.length">
+          <div>
+            <h3>Route inventory</h3>
+            <p>Observed crawl routes with their Search Console performance and top queries.</p>
+          </div>
+          <span>Scroll inside the table to explore</span>
+        </div>
+        <article class="panel table-panel route-inventory" role="region" aria-label="Route inventory table"
+          tabindex="0" *ngIf="vm.seoAnalysis()?.routes?.length">
           <table>
             <thead>
               <tr>
@@ -474,8 +513,10 @@
             <tbody>
               <tr *ngFor="let route of vm.seoAnalysis()?.routes">
                 <td>
-                  <a [href]="route.url" target="_blank" rel="noopener noreferrer">{{ route.url }}</a>
-                  <small>
+                  <a class="route-inventory-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
+                    <span>{{ route.url }}</span>
+                  </a>
+                  <small class="route-inventory-meta">
                     {{ route.title || 'Title not observed' }} ·
                     {{ route.checkState === 'Checked' ? 'checked' : 'discovered, not checked' }}
                     <span *ngIf="route.checkState === 'Checked'">{{ route.checkedAt | date:'short' }}</span>
@@ -487,7 +528,12 @@
                 <td>{{ route.impressions | number }}</td>
                 <td>
                   <span *ngFor="let query of route.topQueries.slice(0, 3)" class="route-query">
-                    {{ query.query }} · {{ query.impressions | number }} impressions · position {{ query.position | number:'1.1-1' }}<br>
+                    <strong>{{ query.query }}</strong>
+                    <span class="route-query-metrics">
+                      <span>{{ query.impressions | number }} impressions</span>
+                      <span>{{ query.clicks | number }} clicks</span>
+                      <span>Pos. {{ query.position | number:'1.1-1' }}</span>
+                    </span>
                   </span>
                 </td>
               </tr>

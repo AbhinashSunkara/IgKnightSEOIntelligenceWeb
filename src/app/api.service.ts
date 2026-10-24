@@ -398,6 +398,7 @@ export interface SeoRouteSummary {
   canonicalUrl: string | null;
   httpStatusCode: number | null;
   title: string | null;
+  metaDescription?: string | null;
   h1: string | null;
   robotsDirectives: string | null;
   sitemapIncluded: boolean;

@@ -147,18 +147,22 @@
             <div class="severity-critical">
               <span>Critical</span>
               <strong>{{ vm.auditFindingSeverityCounts().Critical }}</strong>
+              <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('Critical')"></i></span>
             </div>
             <div class="severity-high">
               <span>High</span>
               <strong>{{ vm.auditFindingSeverityCounts().High }}</strong>
+              <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('High')"></i></span>
             </div>
             <div class="severity-medium">
               <span>Medium</span>
               <strong>{{ vm.auditFindingSeverityCounts().Medium }}</strong>
+              <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('Medium')"></i></span>
             </div>
             <div class="severity-low">
               <span>Low</span>
               <strong>{{ vm.auditFindingSeverityCounts().Low }}</strong>
+              <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('Low')"></i></span>
             </div>
           </div>
 
@@ -238,7 +242,7 @@
           <span>{{ crawl.routes.length }} routes</span>
         </div>
 
-        <div class="table-panel route-table">
+        <div class="table-panel route-table discovered-route-table" role="region" aria-label="Discovered route inventory" tabindex="0">
           <table *ngIf="vm.checkedCrawlRoutes().length; else noCrawledRoutes">
             <thead>
               <tr>
@@ -253,7 +257,9 @@
             <tbody>
               <tr *ngFor="let route of vm.checkedCrawlRoutes()">
                 <td>
-                  <a [href]="route.url" target="_blank" rel="noopener noreferrer">{{ route.url }}</a>
+                  <a class="route-url-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
+                    <span>{{ route.url }}</span>
+                  </a>
                   <small *ngIf="route.finalUrl !== route.url">Redirected to {{ route.finalUrl }}</small>
                 </td>
                 <td>
@@ -419,7 +425,7 @@
           <span>{{ vm.filteredIndexCoverageRoutes().length }} matching URL(s)</span>
         </div>
 
-        <div class="table-panel route-table">
+        <div class="table-panel route-table index-route-table" role="region" aria-label="URL discovery and Google index coverage table" tabindex="0">
           <table *ngIf="vm.visibleIndexCoverageRoutes().length; else noIndexCoverageRoutes">
             <thead>
               <tr>
@@ -433,7 +439,9 @@
             <tbody>
               <tr *ngFor="let route of vm.visibleIndexCoverageRoutes()">
                 <td>
-                  <a [href]="route.url" target="_blank" rel="noopener noreferrer">{{ route.url }}</a>
+                  <a class="route-url-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
+                    <span>{{ route.url }}</span>
+                  </a>
                   <small>{{ route.discoverySource }}</small>
                 </td>
                 <td>

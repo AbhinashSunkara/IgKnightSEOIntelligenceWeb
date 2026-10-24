@@ -66,7 +66,10 @@ import { authInterceptor } from './app/auth.interceptor';
 bootstrapApplication(AppComponent, {
   providers: [
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideRouter(routes, withInMemoryScrolling({
+      anchorScrolling: 'enabled',
+      scrollPositionRestoration: 'top'
+    })),
     importProvidersFrom(LucideAngularModule.pick({
       ArrowUpRight,
       ArrowRight,
