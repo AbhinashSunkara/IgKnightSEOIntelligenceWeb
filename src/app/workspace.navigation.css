@@ -78,6 +78,145 @@
   margin-left: auto;
 }
 
+.shell .theme-button {
+  border: 1px solid transparent;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.shell .theme-button:focus-visible {
+  outline: 2px solid #ff9a5e;
+  outline-offset: 2px;
+}
+
+.shell.dark-surface {
+  background: #0b1220;
+  color: #e7edf6;
+}
+
+.shell.dark-surface main,
+.shell.dark-surface header {
+  background: #0b1220;
+}
+
+.shell.dark-surface header {
+  border-color: #263449;
+}
+
+.shell.dark-surface .eyebrow {
+  color: #9aa9bd;
+}
+
+.shell.dark-surface :is(.panel, .metric-grid article, .form-panel, .dashboard-hero, .dashboard-kpi, .dashboard-workflow, .goal-card, .research-hero, .keyword-cluster, .cluster-section, .competitor-entry-panel, .competitor-result, .outreach-prospect, .crawl-history, .route-inventory, .recommendation-card, .page-review-panel, .billing-plan-card, .account-card, .account-session-card, .history-row, .finding, .integration) {
+  border-color: #2a3a50;
+  background: #131e2f;
+  color: #e7edf6;
+  box-shadow: 0 5px 18px #03091633;
+}
+
+.shell.dark-surface :is(.consolidation-outline > div, .snippet-preview, .proposal-field-card, .outreach-summary article, .billing-subscription, .billing-lock-card, .billing-lock-price-list, .billing-lock-prices, .account-settings-grid > .panel, .dashboard-workflow-link, .research-metrics article, .competitor-observation, .gap-review, .competitor-outline-comparison article, .research-detail, .keyword-search-control, .period-days) {
+  border-color: #2a3a50;
+  background: #131e2f;
+  color: #e7edf6;
+}
+
+.shell.dark-surface :is(.panel p, .section-heading p, .metric-grid small, .metric-grid span, .queue small, .finding p, .finding small, .opportunity small, .health-score span, .ambition small, .eyebrow, label, .chart-labels, .chart-axis-note, .dashboard-context-meta, .dashboard-data-note, .dashboard-target-detail, .target-caveat, .selected-day-note, .metric-foot, .cluster-count, .cluster-limit, .cluster-metrics, .research-method, .research-source, .competitor-disclaimer, .source-details, .status-config-note, .billing-tax-note, .billing-terms, .billing-reference) {
+  color: #a9b6c9;
+}
+
+.shell.dark-surface :is(.panel h2, .panel h3, .section-heading h2, .metric-grid strong, .finding strong, .opportunity b, .opportunity strong, .dashboard-hero h2, .dashboard-kpi strong, .research-hero h2, .keyword-cluster strong, .competitor-result strong, .outreach-prospect strong) {
+  color: #edf2f9;
+}
+
+.shell.dark-surface :is(.chart-area, .chart-grid-lines) {
+  background-color: #131e2f;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 50px, #29374b 51px);
+}
+
+.shell.dark-surface :is(.progress, .health-score, .daily-bar-track, .target-track) {
+  background-color: #263449;
+}
+
+.shell.dark-surface .ring {
+  border-color: #34455d;
+  border-top-color: #ff7927;
+  border-right-color: #ff7927;
+}
+
+.shell.dark-surface :is(.opportunity, .finding, .history-row, .route-table tr, .table-panel tr) {
+  border-color: #2a3a50;
+}
+
+.shell.dark-surface th {
+  background: #1b293d;
+  color: #b6c2d3;
+}
+
+.shell.dark-surface td {
+  border-color: #2a3a50;
+  color: #c2ccda;
+}
+
+.shell.dark-surface td b {
+  color: #edf2f9;
+}
+
+.shell.dark-surface :is(input, textarea, select, .button.ghost) {
+  border-color: #3a4b63;
+  background: #0f1929;
+  color: #e7edf6;
+}
+
+.shell.dark-surface :is(input, textarea, select)::placeholder {
+  color: #8f9db1;
+}
+
+.shell.dark-surface :is(input, textarea, select):focus {
+  border-color: #ff9a5e;
+  box-shadow: 0 0 0 3px #ff792733;
+}
+
+.shell.dark-surface .button.ghost:hover {
+  border-color: #60718a;
+  background: #1b293d;
+}
+
+.shell.dark-surface .theme-button {
+  border-color: #35455c;
+  background: #1a273a;
+  color: #e5ebf4;
+}
+
+.shell.dark-surface .theme-button:hover {
+  border-color: #596b84;
+  background: #26364d;
+  color: #fff;
+}
+
+.shell.dark-surface .theme-button i-lucide {
+  color: #ffad75;
+}
+
+.shell.dark-surface .filters span {
+  background: #223149;
+  color: #c3cede;
+}
+
+.shell.dark-surface .notice {
+  border-color: #63482c;
+  background: #2b241c;
+  color: #f1d0a6;
+}
+
+.shell.dark-surface .notice a,
+.shell.dark-surface .panel-head a,
+.shell.dark-surface .dashboard-text-link {
+  color: #ff9a5e;
+}
+
+.shell.dark-surface .error {
+  color: #ff9b8a !important;
+}
+
 @media (max-width: 900px) {
   .shell .sidebar {
     height: auto;

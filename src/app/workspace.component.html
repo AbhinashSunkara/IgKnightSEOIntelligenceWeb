@@ -59,7 +59,11 @@
         </div>
       </div>
 
-      <button class="theme-button" (click)="switchTheme()">
+      <button
+        type="button"
+        class="theme-button"
+        [attr.aria-pressed]="dark()"
+        (click)="switchTheme()">
         <i-lucide
           [name]="dark() ? 'sun' : 'moon'"
           [size]="17">
