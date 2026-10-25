@@ -446,6 +446,9 @@
                   maxlength="200"
                   rows="2">
                 </textarea>
+                <small class="draft-character-count">
+                  {{ vm.routeRecommendationDraft(recommendation).title.length }} characters · around 60 is a practical title-length guide
+                </small>
               </label>
               <label>
                 Proposed meta description
@@ -456,7 +459,25 @@
                   maxlength="300"
                   rows="3">
                 </textarea>
+                <small class="draft-character-count">
+                  {{ vm.routeRecommendationDraft(recommendation).metaDescription.length }} characters · around 160 is a practical description-length guide
+                </small>
               </label>
+              <div class="serp-preview" aria-label="Approximate search result preview">
+                <div class="serp-preview-heading">
+                  <strong>Search result preview</strong>
+                  <span>Approximate · Google may rewrite snippets</span>
+                </div>
+                <div class="serp-preview-result">
+                  <span class="serp-preview-url">{{ recommendation.routeUrl }}</span>
+                  <span class="serp-preview-title">
+                    {{ vm.routeRecommendationDraft(recommendation).title || 'Your page title will appear here' }}
+                  </span>
+                  <span class="serp-preview-description">
+                    {{ vm.routeRecommendationDraft(recommendation).metaDescription || 'No crawled meta description is available to preview yet.' }}
+                  </span>
+                </div>
+              </div>
               <small *ngIf="vm.routeRecommendationDraft(recommendation).observedQuery">
                 Draft basis: “{{ vm.routeRecommendationDraft(recommendation).observedQuery }}” · observed query evidence shown above.
               </small>

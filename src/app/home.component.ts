@@ -583,6 +583,14 @@ import { AuthSessionService } from './auth-session.service';
       .site-header .sign-in-link{padding-inline:7px;font-size:9px}
       .site-header .button-dark{padding-inline:8px;font-size:8px}
     }
+    @media(max-width:420px){
+      .site-header{height:64px;gap:8px;padding-inline:12px}
+      .site-header .brand{min-width:0;gap:7px;font-size:13px}
+      .site-header .brand small{display:none}
+      .site-header .header-actions{flex:0 0 auto;gap:3px;padding:3px}
+      .site-header .sign-in-link{padding:7px 6px;font-size:9px;white-space:nowrap}
+      .site-header .button-dark{min-height:32px;padding:0 8px;font-size:8px;white-space:nowrap}
+    }
   `]
 })
 export class HomeComponent implements OnInit {
