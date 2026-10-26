@@ -1,0 +1,114 @@
+
+    <main class="info-page">
+      <header class="info-header">
+        <a class="brand" routerLink="/" aria-label="IgKnight home">
+          <span class="brand-mark">I</span>
+          <span>IgKnight <small>SEARCH INTELLIGENCE</small></span>
+        </a>
+        <nav>
+          <a routerLink="/guide" routerLinkActive="active">Product guide</a>
+          <a routerLink="/terms" routerLinkActive="active">Terms</a>
+          <a routerLink="/privacy" routerLinkActive="active">Privacy</a>
+        </nav>
+        <a class="header-action" routerLink="/login">Open workspace <span>↗</span></a>
+      </header>
+
+      <ng-container *ngIf="page() === 'guide'; else policyPage">
+        <section class="info-hero guide-hero">
+          <p class="eyebrow"><i></i> THE IGKNIGHT FIELD GUIDE</p>
+          <h1>A practical guide to <em>better search decisions.</em></h1>
+          <p>Learn what each workspace does, where its information comes from, and how to use the evidence without mistaking an estimate for a fact.</p>
+          <div class="hero-meta"><span>START HERE</span><i></i><span>WORK THROUGH THE STEPS</span><i></i><span>REVIEW BEFORE YOU ACT</span></div>
+        </section>
+
+        <section class="guide-start">
+          <div>
+            <span class="start-icon">01</span>
+            <h2>Set up your evidence first</h2>
+            <p>The quality of recommendations depends on the data you connect and the pages you have actually checked.</p>
+          </div>
+          <ol>
+            <li><b>Configure your website</b><span>In Setup &amp; data, save the brand, public site URL, and same-site sitemap.</span></li>
+            <li><b>Connect Search Console or import a report</b><span>Use a property you are authorized to access. Confirm the property and report dates.</span></li>
+            <li><b>Run a technical crawl</b><span>Check the discovered routes and crawl coverage before interpreting audit findings.</span></li>
+            <li><b>Choose one improvement and measure it</b><span>Record a baseline, review the proposed work, publish using your normal site process, then compare a later period.</span></li>
+          </ol>
+        </section>
+
+        <section class="guide-directory" aria-label="Guide contents">
+          <a *ngFor="let section of guideSections" [href]="'#' + section.id">
+            <span>{{ section.number }}</span><b>{{ section.title }}</b><i>↓</i>
+          </a>
+        </section>
+
+        <section class="guide-sections">
+          <article class="guide-card" *ngFor="let section of guideSections" [id]="section.id">
+            <div class="guide-card-index">{{ section.number }}</div>
+            <div class="guide-card-content">
+              <p class="eyebrow">WORKSPACE MODULE</p>
+              <h2>{{ section.title }}</h2>
+              <p class="guide-purpose">{{ section.purpose }}</p>
+              <div class="guide-card-details">
+                <div>
+                  <h3>How to use it</h3>
+                  <ol>
+                    <li *ngFor="let step of section.steps">{{ step }}</li>
+                  </ol>
+                </div>
+                <aside><b>Know the limits</b><p>{{ section.note }}</p></aside>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="guide-principles">
+          <p class="eyebrow">A BETTER WAY TO WORK</p>
+          <h2>Use the tool as a decision aid, not an oracle.</h2>
+          <div>
+            <p><b>Check the source.</b> Live Search Console data, imported reports, crawl observations, and provider aggregates are different kinds of evidence.</p>
+            <p><b>Keep dates comparable.</b> Search data can be delayed. Compare equivalent date windows and avoid treating a partial report as a complete trend.</p>
+            <p><b>Review the actual page.</b> A crawler sees a bounded snapshot. Confirm important findings in your CMS and on the live URL.</p>
+            <p><b>Make one change at a time.</b> Record what changed and when, then use Search measurement to evaluate observed results—not to claim causation without evidence.</p>
+          </div>
+          <a class="primary-action" routerLink="/register">Create a workspace <span>→</span></a>
+        </section>
+      </ng-container>
+
+      <ng-template #policyPage>
+        <section class="info-hero policy-hero">
+          <p class="eyebrow"><i></i> IGKNIGHT · {{ page() === 'terms' ? 'SERVICE TERMS' : 'DATA & PRIVACY' }}</p>
+          <h1>{{ page() === 'terms' ? 'Terms of service' : 'Privacy, explained clearly.' }}</h1>
+          <p>{{ page() === 'terms'
+            ? 'The ground rules for using IgKnight SEO + GEO Intelligence.'
+            : 'What information the product handles, why it is used, and the controls currently available.' }}</p>
+          <div class="hero-meta"><span>LAST UPDATED</span><i></i><span>OCTOBER 23, 2026</span></div>
+        </section>
+
+        <section class="policy-review-note">
+          <span>ℹ</span>
+          <p><b>Important:</b> This is product-facing informational text, not legal advice. The service operator should have these terms and the privacy disclosures reviewed for the actual business, hosting region, providers, and applicable laws before public launch.</p>
+        </section>
+
+        <section class="policy-layout">
+          <nav class="policy-index" aria-label="On this page">
+            <b>ON THIS PAGE</b>
+            <a *ngFor="let section of currentPolicySections()" [href]="'#' + policyAnchor(section.title)">{{ section.title }}</a>
+          </nav>
+          <div class="policy-content">
+            <article *ngFor="let section of currentPolicySections()" [id]="policyAnchor(section.title)">
+              <h2>{{ section.title }}</h2>
+              <p *ngFor="let paragraph of section.paragraphs">{{ paragraph }}</p>
+              <ul *ngIf="section.bullets?.length">
+                <li *ngFor="let bullet of section.bullets">{{ bullet }}</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </ng-template>
+
+      <section class="info-bottom">
+        <div><p class="eyebrow">NEED A QUICK START?</p><h2>Follow the guide from setup to measurement.</h2></div>
+        <a class="primary-action" routerLink="/guide">Explore the product guide <span>→</span></a>
+      </section>
+    </main>
+  

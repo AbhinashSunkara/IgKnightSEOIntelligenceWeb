@@ -14,11 +14,11 @@ import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { finalize, switchMap, takeWhile, timer } from 'rxjs';
 
-import { SeoService } from './seo.service';
+import { SeoService } from '../seo.service';
 import {
   DatasetType,
   Opportunity
-} from './models';
+} from '../models';
 import {
   ApiService,
   AppSettings,
@@ -50,23 +50,23 @@ import {
   BillingStatus,
   SearchMeasurementSnapshot,
   SearchMeasurementComparison
-} from './api.service';
-import { PageReview, reviewPage } from './page-review';
-import { AuthSessionService } from './auth-session.service';
-import { BillingStatusCacheService } from './billing-status-cache.service';
-import { WorkspaceAccountSettingsComponent } from './workspace-account-settings.component';
-import { WorkspaceBillingComponent } from './workspace-billing.component';
-import { WorkspaceDashboardComponent } from './workspace-dashboard.component';
-import { WorkspaceSetupComponent } from './workspace-setup.component';
-import { WorkspaceSearchMeasurementsComponent } from './workspace-search-measurements.component';
-import { WorkspaceOpportunitiesComponent } from './workspace-opportunities.component';
-import { WorkspaceTechnicalAuditComponent } from './workspace-technical-audit.component';
-import { WorkspaceCannibalizationComponent } from './workspace-cannibalization.component';
-import { WorkspaceKeywordResearchComponent } from './workspace-keyword-research.component';
-import { WorkspaceBacklinksComponent } from './workspace-backlinks.component';
-import { WorkspaceGeoStudioComponent } from './workspace-geo-studio.component';
-import { WorkspaceOptimizationQueueComponent } from './workspace-optimization-queue.component';
-import { WorkspaceOutreachComponent } from './workspace-outreach.component';
+} from '../api.service';
+import { PageReview, reviewPage } from '../page-review';
+import { AuthSessionService } from '../auth-session.service';
+import { BillingStatusCacheService } from '../billing-status-cache.service';
+import { WorkspaceAccountSettingsComponent } from './features/account-settings/workspace-account-settings.component';
+import { WorkspaceBillingComponent } from './features/billing/workspace-billing.component';
+import { WorkspaceDashboardComponent } from './features/dashboard/workspace-dashboard.component';
+import { WorkspaceSetupComponent } from './features/setup/workspace-setup.component';
+import { WorkspaceSearchMeasurementsComponent } from './features/search-measurements/workspace-search-measurements.component';
+import { WorkspaceOpportunitiesComponent } from './features/opportunities/workspace-opportunities.component';
+import { WorkspaceTechnicalAuditComponent } from './features/technical-audit/workspace-technical-audit.component';
+import { WorkspaceCannibalizationComponent } from './features/cannibalization/workspace-cannibalization.component';
+import { WorkspaceKeywordResearchComponent } from './features/keyword-research/workspace-keyword-research.component';
+import { WorkspaceBacklinksComponent } from './features/backlinks/workspace-backlinks.component';
+import { WorkspaceGeoStudioComponent } from './features/geo-studio/workspace-geo-studio.component';
+import { WorkspaceOptimizationQueueComponent } from './features/optimization-queue/workspace-optimization-queue.component';
+import { WorkspaceOutreachComponent } from './features/outreach/workspace-outreach.component';
 
 interface RazorpayCheckoutResponse {
   razorpay_subscription_id: string;
@@ -152,13 +152,13 @@ function keywordTopicTokens(value: string): Set<string> {
   templateUrl: './workspace.component.html',
   encapsulation: ViewEncapsulation.None,
   styleUrls: [
-    './workspace.component.css',
-    './workspace.automation.css',
-    './workspace.dashboard.css',
-    './workspace.keyword-research.css',
-    './workspace.billing.css',
-    './workspace.typography.css',
-    './workspace.navigation.css'
+    './styles/workspace.component.css',
+    './styles/workspace.automation.css',
+    './styles/workspace.dashboard.css',
+    './styles/workspace.keyword-research.css',
+    './styles/workspace.billing.css',
+    './styles/workspace.typography.css',
+    './styles/workspace.navigation.css'
   ]
 })
 export class WorkspaceComponent {

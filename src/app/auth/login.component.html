@@ -1,0 +1,63 @@
+
+    <main class="login-shell">
+      <div class="login-layout">
+      <aside class="login-story" aria-label="IgKnight platform">
+        <span class="story-kicker"><i></i> SEARCH INTELLIGENCE, WITH CONTEXT</span>
+        <h2>Make every search signal <em>count.</em></h2>
+        <p>Bring your search data and site checks into one clear workflow—from discovery to reviewed next steps.</p>
+        <div class="story-chart" aria-hidden="true">
+          <div class="story-chart-heading"><span>FROM SIGNAL TO ACTION</span><span>01 — 03</span></div>
+          <div class="story-chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="story-chart-baseline"></div>
+          <div class="story-chart-steps"><span>Discover</span><span>Diagnose</span><span>Improve</span></div>
+        </div>
+        <div class="story-points">
+          <div><span>01</span><p><b>Grounded in evidence</b><small>See where metrics and recommendations come from.</small></p></div>
+          <div><span>02</span><p><b>Designed for review</b><small>Keep your team in control of proposed changes.</small></p></div>
+        </div>
+        <span class="story-foot">SEO + GEO WORKSPACE <i></i> BUILT FOR CLEARER DECISIONS</span>
+      </aside>
+      <section class="login-card" aria-labelledby="login-title">
+        <a class="back-link" routerLink="/">← Back to IgKnight</a>
+        <p class="eyebrow">IGKNIGHT SEARCH INTELLIGENCE</p>
+        <h1 id="login-title">Sign in</h1>
+        <p class="description">Use your existing IgKnight account.</p>
+
+        <div class="error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+
+        <div class="error" *ngIf="!session.authConfigured" role="alert">
+          The login API is not configured for this build. Configure
+          <code>loginApiBaseUrl</code> in the environment file.
+        </div>
+
+        <form (ngSubmit)="signIn()" *ngIf="session.authConfigured">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username"
+            [(ngModel)]="email" required maxlength="320">
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+            [(ngModel)]="password" required>
+
+          <div class="captcha-row">
+            <img *ngIf="captcha?.imageBase64" [src]="captcha?.imageBase64" alt="Sign-in verification CAPTCHA">
+            <button class="secondary" type="button" (click)="loadCaptcha()" [disabled]="busy">
+              Refresh CAPTCHA
+            </button>
+          </div>
+          <label for="captcha">CAPTCHA</label>
+          <input id="captcha" name="captcha" autocomplete="off"
+            [(ngModel)]="captchaAnswer" required maxlength="12">
+
+          <button class="primary" type="submit" [disabled]="busy || !captcha">
+            {{ busy ? 'Signing in…' : 'Sign in' }}
+          </button>
+          <div class="form-links">
+            <a routerLink="/forgot-password">Forgot password?</a>
+            <span>New to IgKnight? <a routerLink="/register">Create account</a></span>
+          </div>
+        </form>
+      </section>
+      </div>
+    </main>
+  

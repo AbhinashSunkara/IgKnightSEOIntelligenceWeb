@@ -3,15 +3,15 @@ import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import type { WorkspaceComponent } from './workspace.component';
+import type { WorkspaceComponent } from '../../workspace.component';
 
 @Component({
-  selector: 'app-workspace-backlinks',
+  selector: 'app-workspace-search-measurements',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   encapsulation: ViewEncapsulation.None,
-  templateUrl: './workspace-backlinks.component.html'
+  templateUrl: './workspace-search-measurements.component.html'
 })
-export class WorkspaceBacklinksComponent {
+export class WorkspaceSearchMeasurementsComponent {
   @Input({ required: true }) vm!: WorkspaceComponent;
 }

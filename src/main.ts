@@ -59,7 +59,7 @@ import {
   UserRound,
   WandSparkles
 } from 'lucide-angular';
-import { AppComponent } from './app/app.component';
+import { AppComponent } from './app/app-shell/app.component';
 import { routes } from './app/app.routes';
 import { authInterceptor } from './app/auth.interceptor';
 

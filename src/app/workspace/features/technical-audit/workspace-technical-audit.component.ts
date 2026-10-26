@@ -3,15 +3,15 @@ import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import type { WorkspaceComponent } from './workspace.component';
+import type { WorkspaceComponent } from '../../workspace.component';
 
 @Component({
-  selector: 'app-workspace-cannibalization',
+  selector: 'app-workspace-technical-audit',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   encapsulation: ViewEncapsulation.None,
-  templateUrl: './workspace-cannibalization.component.html'
+  templateUrl: './workspace-technical-audit.component.html'
 })
-export class WorkspaceCannibalizationComponent {
+export class WorkspaceTechnicalAuditComponent {
   @Input({ required: true }) vm!: WorkspaceComponent;
 }

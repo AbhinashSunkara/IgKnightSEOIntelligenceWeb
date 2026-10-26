@@ -1,16 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import type { WorkspaceComponent } from './workspace.component';
+import type { WorkspaceComponent } from '../../workspace.component';
 
 @Component({
-  selector: 'app-workspace-billing',
+  selector: 'app-workspace-opportunities',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   encapsulation: ViewEncapsulation.None,
-  templateUrl: './workspace-billing.component.html'
+  templateUrl: './workspace-opportunities.component.html'
 })
-export class WorkspaceBillingComponent {
+export class WorkspaceOpportunitiesComponent {
   @Input({ required: true }) vm!: WorkspaceComponent;
 }

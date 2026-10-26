@@ -1,0 +1,154 @@
+
+    <main class="account-page">
+      <a class="account-brand" routerLink="/">
+        <span class="brand-mark">I</span>
+        <span>IgKnight <small>SEARCH INTELLIGENCE</small></span>
+      </a>
+
+      <div class="account-layout">
+        <aside class="account-story" aria-label="IgKnight platform">
+          <span class="story-kicker"><i></i> SEARCH INTELLIGENCE, WITH CONTEXT</span>
+          <h2>Make every search signal <em>count.</em></h2>
+          <p>Bring your search data and site checks into one clear workflow—from discovery to reviewed next steps.</p>
+          <div class="story-chart" aria-hidden="true">
+            <div class="story-chart-heading"><span>FROM SIGNAL TO ACTION</span><span>01 — 03</span></div>
+            <div class="story-chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="story-chart-baseline"></div>
+            <div class="story-chart-steps"><span>Discover</span><span>Diagnose</span><span>Improve</span></div>
+          </div>
+          <div class="story-points">
+            <div><span>01</span><p><b>Grounded in evidence</b><small>See where metrics and recommendations come from.</small></p></div>
+            <div><span>02</span><p><b>Designed for review</b><small>Keep your team in control of proposed changes.</small></p></div>
+          </div>
+          <span class="story-foot">SEO + GEO WORKSPACE <i></i> BUILT FOR CLEARER DECISIONS</span>
+        </aside>
+
+      <section class="account-card">
+        <a class="back-link" routerLink="/">← Back to IgKnight</a>
+        <ng-container *ngIf="mode === 'register'; else recoveryTitle">
+          <p class="eyebrow">START YOUR WORKSPACE</p>
+          <h1>Create your account</h1>
+          <p class="description">Create an account to organize your SEO research and improvement workflow.</p>
+        </ng-container>
+        <ng-template #recoveryTitle>
+          <p class="eyebrow">ACCOUNT RECOVERY</p>
+          <h1>Reset your password</h1>
+          <p class="description">Verify your email with a one-time code, then choose a new password.</p>
+        </ng-template>
+
+        <div class="message error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+        <div class="message success" *ngIf="successMessage" role="status">{{ successMessage }}</div>
+        <div class="message error" *ngIf="!session.authConfigured" role="alert">
+          The login API is not configured for this build. Set the authentication API URL to continue.
+        </div>
+
+        <ng-container *ngIf="session.authConfigured && mode === 'register'">
+          <form (ngSubmit)="requestCode()" *ngIf="!otpSent && !registrationComplete">
+            <label for="register-email">Email address</label>
+            <input id="register-email" name="registerEmail" type="email" autocomplete="email"
+              [(ngModel)]="email" required maxlength="320">
+            <button class="primary" type="submit" [disabled]="busy || !email.trim()">
+              {{ busy ? 'Sending code…' : 'Send email verification code' }}
+            </button>
+            <p class="form-note">We’ll send a one-time code to verify this email before creating your account.</p>
+          </form>
+
+          <form (ngSubmit)="verifyCode()" *ngIf="otpSent && !otpVerified && !registrationComplete">
+            <div class="verified-email"><span>Verification code sent to</span><b>{{ email }}</b></div>
+            <label for="register-otp">Email verification code</label>
+            <input id="register-otp" name="registerOtp" [(ngModel)]="otpCode"
+              inputmode="numeric" autocomplete="one-time-code" required maxlength="12">
+            <button class="primary" type="submit" [disabled]="busy || !otpCode.trim()">
+              {{ busy ? 'Verifying…' : 'Verify email' }}
+            </button>
+            <button class="text-button" type="button" (click)="requestCode()" [disabled]="busy">Send a new code</button>
+          </form>
+
+          <form (ngSubmit)="createAccount()" *ngIf="otpVerified && !registrationComplete">
+            <div class="verified-email"><span>Email verified</span><b>{{ email }}</b></div>
+            <label for="register-username">Name</label>
+            <input id="register-username" name="registerUsername" [(ngModel)]="username"
+              autocomplete="name" required maxlength="100">
+            <label for="register-phone">Phone number <span class="optional">Optional</span></label>
+            <input id="register-phone" name="registerPhone" type="tel" [(ngModel)]="phoneNumber"
+              autocomplete="tel" maxlength="30">
+            <label for="register-password">Password</label>
+            <input id="register-password" name="registerPassword" type="password" [(ngModel)]="password"
+              autocomplete="new-password" required minlength="6">
+            <div class="captcha-row">
+              <img *ngIf="captcha?.imageBase64" [src]="captcha?.imageBase64" alt="Account creation CAPTCHA">
+              <button class="secondary" type="button" (click)="loadCaptcha()" [disabled]="busy || captchaLoading">
+                {{ captchaLoading ? 'Loading…' : 'Refresh CAPTCHA' }}
+              </button>
+            </div>
+            <label for="register-captcha">Enter the CAPTCHA text</label>
+            <input id="register-captcha" name="registerCaptcha" [(ngModel)]="captchaAnswer"
+              autocomplete="off" required maxlength="12">
+            <button class="primary" type="submit" [disabled]="busy || !captcha">
+              {{ busy ? 'Creating account…' : 'Create account' }}
+            </button>
+            <button class="text-button" type="button" (click)="requestCode()" [disabled]="busy">
+              Verification expired? Send a new code
+            </button>
+          </form>
+
+          <div class="completion" *ngIf="registrationComplete">
+            <span class="completion-mark">✓</span>
+            <b>Your account is ready.</b>
+            <span>Sign in to open your IgKnight workspace.</span>
+            <a class="primary-link" routerLink="/login">Continue to sign in</a>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="session.authConfigured && mode === 'forgot-password'">
+          <form (ngSubmit)="requestCode()" *ngIf="!otpSent && !passwordReset">
+            <label for="recovery-email">Email address</label>
+            <input id="recovery-email" name="recoveryEmail" type="email" autocomplete="email"
+              [(ngModel)]="email" required maxlength="320">
+            <button class="primary" type="submit" [disabled]="busy || !email.trim()">
+              {{ busy ? 'Sending code…' : 'Send recovery code' }}
+            </button>
+          </form>
+
+          <form (ngSubmit)="verifyCode()" *ngIf="otpSent && !otpVerified && !passwordReset">
+            <div class="verified-email"><span>Recovery code sent to</span><b>{{ email }}</b></div>
+            <label for="recovery-otp">Email verification code</label>
+            <input id="recovery-otp" name="recoveryOtp" [(ngModel)]="otpCode"
+              inputmode="numeric" autocomplete="one-time-code" required maxlength="12">
+            <button class="primary" type="submit" [disabled]="busy || !otpCode.trim()">
+              {{ busy ? 'Verifying…' : 'Verify code' }}
+            </button>
+            <button class="text-button" type="button" (click)="requestCode()" [disabled]="busy">Send a new code</button>
+          </form>
+
+          <form (ngSubmit)="saveNewPassword()" *ngIf="otpVerified && !passwordReset">
+            <div class="verified-email"><span>Email verified</span><b>{{ email }}</b></div>
+            <label for="new-password">New password</label>
+            <input id="new-password" name="newPassword" type="password" [(ngModel)]="password"
+              autocomplete="new-password" required minlength="6">
+            <label for="confirm-password">Confirm new password</label>
+            <input id="confirm-password" name="confirmPassword" type="password" [(ngModel)]="confirmPassword"
+              autocomplete="new-password" required minlength="6">
+            <button class="primary" type="submit" [disabled]="busy">
+              {{ busy ? 'Updating password…' : 'Set new password' }}
+            </button>
+            <button class="text-button" type="button" (click)="requestCode()" [disabled]="busy">
+              Verification expired? Send a new code
+            </button>
+          </form>
+
+          <div class="completion" *ngIf="passwordReset">
+            <span class="completion-mark">✓</span>
+            <b>Password updated</b>
+            <span>You can now sign in with your new password.</span>
+            <a class="primary-link" routerLink="/login">Back to sign in</a>
+          </div>
+        </ng-container>
+
+        <p class="switch-link" *ngIf="mode === 'register'">Already have an account? <a routerLink="/login">Sign in</a></p>
+        <p class="switch-link" *ngIf="mode === 'forgot-password'">Remembered your password? <a routerLink="/login">Sign in</a></p>
+      </section>
+      </div>
+      <p class="account-footnote">Search intelligence built around observed data and reviewable work.</p>
+    </main>
+  

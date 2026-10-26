@@ -1,16 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import type { WorkspaceComponent } from './workspace.component';
+import type { WorkspaceComponent } from '../../workspace.component';
 
 @Component({
-  selector: 'app-workspace-outreach',
+  selector: 'app-workspace-optimization-queue',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   encapsulation: ViewEncapsulation.None,
-  templateUrl: './workspace-outreach.component.html'
+  templateUrl: './workspace-optimization-queue.component.html'
 })
-export class WorkspaceOutreachComponent {
+export class WorkspaceOptimizationQueueComponent {
   @Input({ required: true }) vm!: WorkspaceComponent;
 }

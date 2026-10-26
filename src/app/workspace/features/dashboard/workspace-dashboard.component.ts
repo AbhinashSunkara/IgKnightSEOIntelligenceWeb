@@ -3,7 +3,7 @@ import { Component, Input, OnInit, ViewEncapsulation, computed, signal } from '@
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import type { WorkspaceComponent } from './workspace.component';
+import type { WorkspaceComponent } from '../../workspace.component';
 
 @Component({
   selector: 'app-workspace-dashboard',

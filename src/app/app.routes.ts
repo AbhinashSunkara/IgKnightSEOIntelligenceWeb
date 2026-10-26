@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth.guard';
-import { AccountComponent } from './account.component';
-import { HomeComponent } from './home.component';
-import { LoginComponent } from './login.component';
-import { PublicInfoComponent } from './public-info.component';
-import { WorkspaceComponent } from './workspace.component';
+import { AccountComponent } from './auth/account.component';
+import { HomeComponent } from './home/home.component';
+import { LoginComponent } from './auth/login.component';
+import { PublicInfoComponent } from './public-info/public-info.component';
+import { WorkspaceComponent } from './workspace/workspace.component';
 
 export const routes: Routes = [
   {
