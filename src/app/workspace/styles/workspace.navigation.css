@@ -211,6 +211,54 @@
   background: #ffffff08;
 }
 
+.shell .workspace-mode-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border: 1px solid #ffffff0d;
+  border-radius: 10px;
+  background: #0c1320;
+}
+
+.shell .workspace-mode-switcher a {
+  display: flex;
+  min-width: 0;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #9da9bd;
+  font-size: 9px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shell .workspace-mode-switcher a:hover,
+.shell .workspace-mode-switcher a:focus-visible {
+  color: #fff;
+  background: #ffffff0b;
+}
+
+.shell .workspace-mode-switcher a.active {
+  border-color: #ff9a5e2e;
+  background: #ff8a3d19;
+  color: #ffc19d;
+}
+
+.shell .workspace-mode-switcher a:focus-visible {
+  outline: 2px solid #ff9a5e;
+  outline-offset: 2px;
+}
+
+.shell .sidebar > nav a[hidden] {
+  display: none;
+}
+
 .shell .sidebar > .site-card:hover,
 .shell .sidebar > .site-card:focus-visible {
   border-color: #ffffff24;

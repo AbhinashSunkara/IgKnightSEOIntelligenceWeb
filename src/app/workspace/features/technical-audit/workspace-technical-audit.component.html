@@ -19,6 +19,13 @@
         </button>
       </div>
 
+      <p class="info" *ngIf="vm.queueMessage()">
+        {{ vm.queueMessage() }}
+      </p>
+      <p class="error" *ngIf="vm.queueError()">
+        {{ vm.queueError() }}
+      </p>
+
       <article class="panel crawl">
 
         <label>
@@ -222,6 +229,14 @@
               <p><b>Route:</b> {{ finding.routeUrl }}</p>
               <p><b>Evidence:</b> {{ finding.evidence }}</p>
               <p><b>Suggested review:</b> {{ finding.recommendedAction }}</p>
+              <button
+                *ngIf="finding.code === 'missing-relevant-schema' || finding.code === 'possible-thin-text-only-page'"
+                class="button ghost"
+                type="button"
+                (click)="vm.addAiAuditFindingToQueue(finding.id)"
+                [disabled]="vm.queueBusy()">
+                Add AI-readiness review to Optimization Queue
+              </button>
               <small>
                 Seen {{ finding.occurrences }} time(s) ·
                 Last observed {{ finding.lastSeenAt | date:'medium' }}
@@ -249,6 +264,8 @@
                 <th>URL</th>
                 <th>HTTP</th>
                 <th>Title</th>
+                <th>Structured data</th>
+                <th>Visible words</th>
                 <th>Indexing directives</th>
                 <th>Sitemap</th>
                 <th>Internal links</th>
@@ -272,6 +289,16 @@
                   <small *ngIf="route.checkState === 'Checked'">
                     {{ route.metaDescription || 'No meta description' }}
                   </small>
+                </td>
+                <td>
+                  {{ route.checkState === 'Checked' && route.structuredDataTypes?.length
+                    ? route.structuredDataTypes?.join(', ')
+                    : route.checkState === 'Checked' ? 'No JSON-LD types observed' : 'Not checked' }}
+                </td>
+                <td>
+                  {{ route.checkState === 'Checked' && route.visibleWordCount !== undefined
+                    ? route.visibleWordCount
+                    : 'Not checked' }}
                 </td>
                 <td>
                   {{ route.checkState === 'Checked' ? (route.robotsDirectives || 'No robots directive observed') : 'Not checked' }}

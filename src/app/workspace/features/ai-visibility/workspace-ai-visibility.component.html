@@ -1,0 +1,391 @@
+<section class="page ai-visibility-page">
+  <div class="section-heading row ai-visibility-heading">
+    <div>
+      <small class="ai-report-brand-label">IGKNIGHT SEARCH INTELLIGENCE · OBSERVATION REPORT</small>
+      <p class="eyebrow">AI SEARCH VISIBILITY · OBSERVED EVIDENCE</p>
+      <h2>AI Search Visibility</h2>
+      <small class="ai-report-business" *ngIf="businessName()">{{ businessName() }}</small>
+      <p>Track how configured AI assistants mention and cite your business across reviewed prompt runs.</p>
+    </div>
+    <div class="ai-visibility-actions">
+      <span class="ai-observation-date" *ngIf="dashboard()?.lastRunAt">
+        Updated {{ dashboard()?.lastRunAt | date:'mediumDate' }}
+      </span>
+      <button class="button ghost" type="button" (click)="printReport()">
+        <i-lucide name="printer" [size]="15"></i-lucide>
+        Print report
+      </button>
+      <button class="button ghost" type="button" (click)="loadAll()" [disabled]="loading()">
+        <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <p class="ai-notice" role="note">
+    <i-lucide name="info" [size]="16"></i-lucide>
+    Results are sampled observations, not guaranteed rankings or future citation predictions. No provider data is shown as measured until a run supplies it.
+  </p>
+
+  <p class="ai-message" *ngIf="message()" role="status">{{ message() }}</p>
+  <p class="ai-error" *ngIf="error()" role="alert">{{ error() }}</p>
+
+  <section class="ai-kpi-grid" aria-label="AI visibility summary">
+    <article class="ai-kpi-card">
+      <span>VISIBILITY IN SAMPLED RUNS</span>
+      <strong *ngIf="dashboard()?.observedVisibility !== null && dashboard()?.observedVisibility !== undefined">
+        {{ dashboard()?.observedVisibility | number:'1.0-1' }}%
+      </strong>
+      <strong *ngIf="dashboard()?.observedVisibility === null || dashboard()?.observedVisibility === undefined">—</strong>
+      <small>{{ dashboard()?.completedRuns ?? 0 }} completed responses</small>
+    </article>
+    <article class="ai-kpi-card">
+      <span>AVERAGE MENTION POSITION</span>
+      <strong *ngIf="dashboard()?.averageRank !== null && dashboard()?.averageRank !== undefined">
+        #{{ dashboard()?.averageRank | number:'1.1-1' }}
+      </strong>
+      <strong *ngIf="dashboard()?.averageRank === null || dashboard()?.averageRank === undefined">—</strong>
+      <small>Within responses where a position was extracted</small>
+    </article>
+    <article class="ai-kpi-card">
+      <span>CONFIGURED PROVIDERS</span>
+      <strong>{{ configuredProviderCount() }}</strong>
+      <small>Configured credentials and registered adapter</small>
+    </article>
+    <article class="ai-kpi-card">
+      <span>AI REFERRAL VISITS</span>
+      <strong>{{ referralVisitTotal() }}</strong>
+      <small>Beacon visits in the displayed period</small>
+    </article>
+  </section>
+
+  <section class="ai-grid ai-profile-grid">
+    <article class="panel ai-business-panel">
+      <div class="panel-head">
+        <div>
+          <h3>Business profile</h3>
+          <p>Used to localize prompts and identify name variations. Profile data is tenant-scoped.</p>
+        </div>
+        <i-lucide name="building-2" [size]="19"></i-lucide>
+      </div>
+
+      <div class="ai-form-grid">
+        <label>
+          Business name
+          <input [ngModel]="businessName()" (ngModelChange)="businessName.set($event)" name="aiBusinessName" maxlength="160">
+        </label>
+        <label>
+          Industry category
+          <input [ngModel]="industryCategory()" (ngModelChange)="industryCategory.set($event)" name="aiIndustry" maxlength="120" placeholder="e.g. Restaurant">
+        </label>
+        <label class="ai-form-wide">
+          Website URL
+          <input [ngModel]="websiteUrl()" (ngModelChange)="websiteUrl.set($event)" name="aiWebsiteUrl" maxlength="2048" placeholder="https://example.com">
+        </label>
+        <label>
+          City
+          <input [ngModel]="city()" (ngModelChange)="city.set($event)" name="aiCity" maxlength="120">
+        </label>
+        <label>
+          Neighborhood
+          <input [ngModel]="neighborhood()" (ngModelChange)="neighborhood.set($event)" name="aiNeighborhood" maxlength="120">
+        </label>
+        <label class="ai-form-wide">
+          Business aliases
+          <input [ngModel]="aliasesText()" (ngModelChange)="aliasesText.set($event)" name="aiAliases" placeholder="Comma-separated known names">
+        </label>
+        <label class="ai-form-wide">
+          Competitors
+          <input [ngModel]="competitorsText()" (ngModelChange)="competitorsText.set($event)" name="aiCompetitors" placeholder="Comma-separated competitor names">
+        </label>
+      </div>
+      <div class="ai-referral-snippet" *ngIf="publicBusinessId()">
+        <div>
+          <strong>AI referral tracking snippet</strong>
+          <small>Install on your website to count visits from supported AI referrers. It sends only the landing path and referrer host.</small>
+        </div>
+        <textarea [value]="referralSnippet()" readonly rows="4" aria-label="AI referral tracking code"></textarea>
+        <button class="button ghost" type="button" (click)="copyReferralSnippet()">Copy tracking snippet</button>
+      </div>
+      <div class="ai-panel-actions">
+        <small>Use names you can substantiate; aliases affect mention matching.</small>
+        <button class="button primary" type="button" (click)="saveBusiness()" [disabled]="savingBusiness()">
+          {{ savingBusiness() ? 'Saving…' : 'Save business profile' }}
+        </button>
+      </div>
+    </article>
+
+    <article class="panel ai-share-panel">
+      <div class="panel-head">
+        <div>
+          <h3>Observed share of voice</h3>
+          <p>Your business-name mentions as a share of all tracked business and competitor mentions.</p>
+        </div>
+        <i-lucide name="chart-no-axes-column-increasing" [size]="19"></i-lucide>
+      </div>
+      <div class="ai-empty" *ngIf="dashboard()?.shareOfVoice === null || dashboard()?.shareOfVoice === undefined">
+        <i-lucide name="scan-search" [size]="24"></i-lucide>
+        <strong>No prompt-run observations yet</strong>
+        <span>Generate and run prompts after saving a business profile and configuring an AI provider.</span>
+      </div>
+      <div class="ai-share-list" *ngIf="dashboard()?.shareOfVoice !== null && dashboard()?.shareOfVoice !== undefined">
+        <div class="ai-share-label">
+          <strong>{{ dashboard()?.shareOfVoice | number:'1.0-1' }}%</strong>
+          <span>of stored target and competitor mentions</span>
+        </div>
+        <div class="ai-share-track" aria-hidden="true">
+          <span [style.width.%]="dashboard()?.shareOfVoice ?? 0"></span>
+        </div>
+      </div>
+      <p class="ai-data-footnote">{{ dashboard()?.sourceNotes?.join(' ') }}</p>
+    </article>
+  </section>
+
+  <section class="ai-grid ai-insight-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Sentiment analysis</h3>
+          <p>Not currently measured; sentiment is not inferred from mention counts.</p>
+        </div>
+        <i-lucide name="messages-square" [size]="19"></i-lucide>
+      </div>
+      <div class="ai-empty compact" *ngIf="dashboard()?.sentiment === null || dashboard()?.sentiment === undefined">
+        <strong>Not measured</strong>
+        <span>No sentiment results are reported until a supported analysis is available.</span>
+      </div>
+      <div class="ai-empty compact" *ngIf="dashboard()?.sentiment !== null && dashboard()?.sentiment !== undefined">
+        <strong>Observed sentiment score</strong>
+        <span>{{ dashboard()?.sentiment | number:'1.0-2' }}</span>
+      </div>
+    </article>
+
+    <article class="panel ai-citation-panel">
+      <div class="panel-head">
+        <div>
+          <h3>Citation gap signals</h3>
+          <p>Sources co-occurring in responses mentioning competitors more often than your business.</p>
+        </div>
+        <i-lucide name="quote" [size]="19"></i-lucide>
+      </div>
+      <div class="ai-table-scroll" *ngIf="dashboard()?.citationGaps?.length; else noCitationGapSignals">
+        <table>
+          <thead><tr><th>DOMAIN</th><th>SOURCE TYPE</th><th>TARGET MENTION</th><th>COMPETITOR MENTION</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let citation of dashboard()?.citationGaps">
+              <td><strong>{{ citation.domain }}</strong></td>
+              <td>{{ citation.category }}</td>
+              <td>{{ citation.targetCitations }}</td>
+              <td>{{ citation.competitorCitations }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noCitationGapSignals>
+        <div class="ai-empty compact">
+          <strong>{{ dashboard()?.citations ?? 0 }} citations stored</strong>
+          <span>No co-occurrence gap signals are available in the stored responses.</span>
+        </div>
+      </ng-template>
+      <small class="ai-disclaimer">These are response-level co-occurrences, not proof that a domain endorses a business or causes visibility.</small>
+    </article>
+
+    <article class="panel ai-referral-panel">
+      <div class="panel-head">
+        <div>
+          <h3>AI referral traffic</h3>
+          <p>Visits logged by the first-party referral beacon; not AI citation counts.</p>
+        </div>
+        <i-lucide name="mouse-pointer-2" [size]="19"></i-lucide>
+      </div>
+      <div class="ai-referral-chart" *ngIf="referralDays().length; else noReferralData">
+        <div class="ai-referral-column" *ngFor="let day of referralDays()">
+          <strong>{{ day.visits }}</strong>
+          <span [style.height.%]="referralBarHeight(day.visits)"></span>
+          <small>{{ day.date | date:'MMM d' }}</small>
+        </div>
+      </div>
+      <ng-template #noReferralData>
+        <div class="ai-empty compact">
+          <strong>No referral visits recorded</strong>
+          <span>Traffic appears after the beacon is installed and AI-referred visitors arrive.</span>
+        </div>
+      </ng-template>
+    </article>
+  </section>
+
+  <section class="panel ai-prompt-lab">
+    <div class="panel-head ai-prompt-heading">
+      <div>
+        <p class="eyebrow">CONTROLLED OBSERVATION</p>
+        <h3>Prompt library &amp; runs</h3>
+        <p>Review and select prompts before a provider run. Runs may cost money and can vary between attempts.</p>
+      </div>
+        <label class="ai-repeat-control">
+          Repeats
+          <select [ngModel]="repeatCount()" (ngModelChange)="repeatCount.set(+$event)" name="aiRepeatCount">
+            <option [ngValue]="1">1 run</option>
+            <option [ngValue]="2">2 runs</option>
+            <option [ngValue]="3">3 runs</option>
+          </select>
+        </label>
+      <button class="button primary" type="button" (click)="runSelectedPrompts()" [disabled]="runningPrompts() || selectedPromptIds().length === 0">
+        <i-lucide name="play" [size]="15"></i-lucide>
+        {{ runningPrompts() ? 'Running…' : 'Run selected prompts' }}
+      </button>
+    </div>
+
+    <div class="ai-provider-list">
+      <span *ngFor="let provider of providers()" [class.available]="provider.available" [title]="provider.message">
+        <i-lucide [name]="provider.available ? 'check-circle-2' : 'circle-help'" [size]="14"></i-lucide>
+        {{ provider.name }} · {{ providerStatusText(provider) }}
+      </span>
+      <small>{{ providerStateText() }}</small>
+    </div>
+
+    <div class="ai-prompt-tools">
+      <div class="ai-generator">
+        <label>
+          Generate localized prompt set
+          <select [ngModel]="generatorIntent()" (ngModelChange)="generatorIntent.set($event)" name="aiGeneratorIntent">
+            <option value="all">All prompt intents</option>
+            <option *ngFor="let intent of promptIntents" [value]="intent.value">{{ intent.label }}</option>
+          </select>
+        </label>
+        <button class="button ghost" type="button" (click)="generatePrompts()" [disabled]="generatingPrompts()">
+          {{ generatingPrompts() ? 'Generating…' : 'Generate prompts' }}
+        </button>
+      </div>
+      <div class="ai-custom-prompt">
+        <label>
+          Add a custom customer question
+          <textarea [ngModel]="customPromptText()" (ngModelChange)="customPromptText.set($event)" name="aiCustomPrompt" rows="2" maxlength="1000" placeholder="Write a realistic question someone in your target location might ask."></textarea>
+        </label>
+        <label>
+          Intent
+          <select [ngModel]="promptIntent()" (ngModelChange)="promptIntent.set($event)" name="aiPromptIntent">
+            <option *ngFor="let intent of promptIntents" [value]="intent.value">{{ intent.label }}</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <button class="button ghost" type="button" (click)="addCustomPrompt()">Add prompt</button>
+      </div>
+    </div>
+
+    <div class="ai-prompt-list" *ngIf="prompts().length; else emptyPrompts">
+      <label class="ai-prompt-item" *ngFor="let prompt of prompts()">
+        <input type="checkbox" [checked]="selectedPromptIds().includes(prompt.id)" (change)="togglePrompt(prompt.id)">
+        <span>
+          <strong>{{ prompt.text }}</strong>
+          <small>{{ prompt.intent.replace('_', ' ') }}</small>
+        </span>
+      </label>
+    </div>
+    <ng-template #emptyPrompts>
+      <div class="ai-empty compact">
+        <strong>No prompts saved yet</strong>
+        <span>Save a business profile, then generate localized prompts to begin.</span>
+      </div>
+    </ng-template>
+    <div class="ai-run-history" *ngIf="recentRuns().length">
+      <h4>Latest run outcomes</h4>
+      <div class="ai-run-row" *ngFor="let run of recentRuns()">
+        <div>
+          <strong>{{ run.provider }}</strong>
+          <span>{{ run.status }} · {{ run.createdAt | date:'short' }}</span>
+          <small *ngIf="run.errorMessage">{{ run.errorMessage }}</small>
+        </div>
+        <div class="ai-run-actions" *ngIf="run.status === 'completed'">
+          <button
+            class="button ghost"
+            type="button"
+            (click)="viewRun(run)">
+            View response &amp; citations
+          </button>
+          <button
+            class="button ghost"
+            type="button"
+            title="Adds a draft only when the stored answer has no observed business mention."
+            (click)="queueRunReview(run, 'visibility')"
+            [disabled]="queueingReviewRun() !== ''">
+            Queue mention review
+          </button>
+          <button
+            class="button ghost"
+            type="button"
+            title="Adds a draft only when the stored answer has no citation."
+            (click)="queueRunReview(run, 'citation')"
+            [disabled]="queueingReviewRun() !== ''">
+            Queue citation review
+          </button>
+        </div>
+      </div>
+      <article class="ai-run-detail" *ngIf="selectedRunDetail() as detail">
+        <div class="ai-run-detail-heading">
+          <div>
+            <strong>{{ detail.provider }} response</strong>
+            <small>{{ detail.prompt }}</small>
+          </div>
+          <button class="button ghost" type="button" (click)="selectedRunDetail.set(null)">Close</button>
+        </div>
+        <p>{{ detail.answer || detail.errorMessage || 'No response text was stored.' }}</p>
+        <div class="ai-run-citations" *ngIf="detail.citations.length">
+          <strong>Provider citations</strong>
+          <a *ngFor="let citation of detail.citations" [href]="citation.url" target="_blank" rel="noopener noreferrer">
+            {{ citation.title || citation.url }}
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel ai-snippet-workshop">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">FIRST-PARTY SEARCH DATA</p>
+        <h3>Search snippet workshop</h3>
+        <p>Choose a page with existing Search Console query data, then draft and review a title and description.</p>
+      </div>
+      <i-lucide name="text-search" [size]="19"></i-lucide>
+    </div>
+    <div *ngIf="snippetRouteOptions().length; else noGscQueries" class="ai-snippet-layout">
+      <div class="ai-snippet-editor">
+        <label>
+          Observed page
+          <select [ngModel]="selectedSnippetUrl()" (ngModelChange)="selectSnippetRoute($event)" name="snippetPage">
+            <option *ngFor="let option of snippetRouteOptions()" [value]="option.page.url">
+              {{ option.page.title || option.page.url }} · {{ option.page.impressions | number }} impressions
+            </option>
+          </select>
+        </label>
+        <label>
+          Proposed title
+          <input [ngModel]="proposedTitle()" (ngModelChange)="proposedTitle.set($event)" name="snippetTitle" maxlength="300">
+        </label>
+        <small>{{ proposedTitle().length }} characters · Draft only; not applied to your site.</small>
+        <label>
+          Proposed meta description
+          <textarea [ngModel]="proposedDescription()" (ngModelChange)="proposedDescription.set($event)" name="snippetDescription" rows="4" maxlength="1000"></textarea>
+        </label>
+        <small>{{ proposedDescription().length }} characters · Google may generate a different result snippet.</small>
+        <div class="ai-query-tags">
+          <span>Observed queries</span>
+          <small *ngFor="let query of selectedSnippet()?.queries ?? []">{{ query }}</small>
+        </div>
+      </div>
+      <div class="ai-serp-preview">
+        <span class="ai-preview-label">APPROXIMATE SEARCH RESULT PREVIEW</span>
+        <small>{{ selectedSnippet()?.page?.url }}</small>
+        <strong>{{ proposedTitle() || 'Your proposed page title' }}</strong>
+        <p>{{ proposedDescription() || 'Your proposed meta description will appear here. Search engines may rewrite titles and snippets.' }}</p>
+        <span>Preview only · not a ranking forecast</span>
+      </div>
+    </div>
+    <ng-template #noGscQueries>
+      <div class="ai-empty compact">
+        <strong>No route-level GSC query data available</strong>
+        <span>Connect Search Console and sync query/page data before using this evidence-backed preview.</span>
+      </div>
+    </ng-template>
+  </section>
+</section>

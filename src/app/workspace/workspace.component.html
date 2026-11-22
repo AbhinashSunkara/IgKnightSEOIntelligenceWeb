@@ -30,9 +30,21 @@
       <i-lucide name="arrow-up-right" [size]="16"></i-lucide>
     </button>
 
+    <div class="workspace-mode-switcher" aria-label="Workspace mode">
+      <a routerLink="/dashboard" [class.active]="!isAiVisibilityMode()" aria-label="Switch to Website and GSC Intelligence" title="Website &amp; GSC Intelligence">
+        <i-lucide name="globe-2" [size]="15"></i-lucide>
+        <span>Website &amp; GSC</span>
+      </a>
+      <a routerLink="/ai-visibility" [class.active]="isAiVisibilityMode()" aria-label="Switch to AI Search Visibility" title="AI Search Visibility">
+        <i-lucide name="sparkles" [size]="15"></i-lucide>
+        <span>AI Search</span>
+      </a>
+    </div>
+
     <nav>
       <a
         *ngFor="let item of nav"
+        [hidden]="isAiVisibilityMode() ? item[0] !== 'ai-visibility' : item[0] === 'ai-visibility'"
         [routerLink]="'/' + item[0]"
         routerLinkActive="active">
 
@@ -89,17 +101,19 @@
         <h1>
           {{ view() === 'dashboard'
             ? 'Organic growth workspace'
-            : (view() === 'account-settings' ? 'Account settings' : (view() | titlecase).replace('-', ' ')) }}
+            : (view() === 'account-settings'
+              ? 'Account settings'
+              : (view() === 'ai-visibility' ? 'AI Search Visibility' : (view() | titlecase).replace('-', ' '))) }}
         </h1>
       </div>
 
       <div class="header-actions">
-        <span class="fresh" *ngIf="(billingAccess() === true || view() === 'billing') && view() !== 'account-settings'">
+        <span class="fresh" *ngIf="(billingAccess() === true || view() === 'billing') && view() !== 'account-settings' && view() !== 'ai-visibility'">
           <i-lucide name="database" [size]="15"></i-lucide>
           {{ view() === 'dashboard' && !backendDashboard()?.hasData ? 'No verified report' : searchDataSource() }}
         </span>
 
-        <button *ngIf="billingAccess() === true && view() !== 'account-settings' && view() !== 'billing'" class="button ghost" (click)="refreshSearchData()">
+        <button *ngIf="billingAccess() === true && view() !== 'account-settings' && view() !== 'billing' && view() !== 'ai-visibility'" class="button ghost" (click)="refreshSearchData()">
           <i-lucide name="refresh-cw" [size]="16"></i-lucide>
           Refresh data
         </button>
@@ -279,6 +293,10 @@
 
     @defer (when view() === 'outreach') {
   <app-workspace-outreach [vm]="this"></app-workspace-outreach>
+}
+
+    @defer (when view() === 'ai-visibility') {
+  <app-workspace-ai-visibility></app-workspace-ai-visibility>
 }
 
     </ng-container>

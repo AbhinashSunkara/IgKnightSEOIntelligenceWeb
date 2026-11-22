@@ -67,6 +67,7 @@ import { WorkspaceBacklinksComponent } from './features/backlinks/workspace-back
 import { WorkspaceGeoStudioComponent } from './features/geo-studio/workspace-geo-studio.component';
 import { WorkspaceOptimizationQueueComponent } from './features/optimization-queue/workspace-optimization-queue.component';
 import { WorkspaceOutreachComponent } from './features/outreach/workspace-outreach.component';
+import { WorkspaceAiVisibilityComponent } from './features/ai-visibility/workspace-ai-visibility.component';
 
 interface RazorpayCheckoutResponse {
   razorpay_subscription_id: string;
@@ -147,7 +148,8 @@ function keywordTopicTokens(value: string): Set<string> {
     WorkspaceBacklinksComponent,
     WorkspaceGeoStudioComponent,
     WorkspaceOptimizationQueueComponent,
-    WorkspaceOutreachComponent
+    WorkspaceOutreachComponent,
+    WorkspaceAiVisibilityComponent
   ],
   templateUrl: './workspace.component.html',
   encapsulation: ViewEncapsulation.None,
@@ -156,6 +158,7 @@ function keywordTopicTokens(value: string): Set<string> {
     './styles/workspace.automation.css',
     './styles/workspace.dashboard.css',
     './styles/workspace.keyword-research.css',
+    './styles/workspace.search-intelligence-v2.css',
     './styles/workspace.billing.css',
     './styles/workspace.typography.css',
     './styles/workspace.navigation.css'
@@ -561,8 +564,13 @@ export class WorkspaceComponent {
     ['backlinks', 'link-2', 'Backlinks', 'backlinks.analysis'],
     ['geo-studio', 'sparkles', 'GEO studio', 'geo.studio'],
     ['optimization-queue', 'list-checks', 'Optimization queue', 'optimization.workflows'],
-    ['outreach', 'send', 'Outreach', 'outreach']
+    ['outreach', 'send', 'Outreach', 'outreach'],
+    ['ai-visibility', 'scan-search', 'AI Search Visibility', 'geo.studio']
   ] as const;
+
+  isAiVisibilityMode(): boolean {
+    return this.view() === 'ai-visibility';
+  }
 
   // =====================================================
   // SEARCH DATA
@@ -1702,6 +1710,39 @@ export class WorkspaceComponent {
         this.queueMessage.set('');
       }
     });
+  }
+
+  addAiAuditFindingToQueue(findingId: number): void {
+    if (this.queueBusy()) {
+      return;
+    }
+
+    this.queueBusy.set(true);
+    this.queueError.set('');
+    this.queueMessage.set('Adding the AI-readiness finding to the Optimization Queue…');
+    this.api.createAiVisibilityReviewActionFromFinding(findingId)
+      .pipe(
+        switchMap(reviewAction =>
+          this.api.createOptimizationActionFromAiVisibilityReview(reviewAction.id)
+        ),
+        finalize(() => this.queueBusy.set(false))
+      )
+      .subscribe({
+        next: action => {
+          this.queueMessage.set(
+            `Saved “${action.title}” as a draft in the Optimization Queue. Submit it there for human review.`
+          );
+          this.refreshOptimizationQueue();
+        },
+        error: error => {
+          this.queueMessage.set('');
+          this.queueError.set(
+            error?.error?.detail ??
+            error?.error?.error ??
+            'Could not add the AI-readiness finding to the Optimization Queue.'
+          );
+        }
+      });
   }
 
   addIndexCoverageRecommendation(route: IndexCoverageRoute): void {

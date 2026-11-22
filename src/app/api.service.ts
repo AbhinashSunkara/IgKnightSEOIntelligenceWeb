@@ -306,6 +306,8 @@ export interface CrawledRoute {
   sitemapIncluded: boolean;
   checkedAt: string | null;
   checkState: 'Checked' | 'NotChecked' | 'RobotsBlocked' | 'FetchFailed';
+  structuredDataTypes?: string[] | null;
+  visibleWordCount?: number;
 }
 
 export interface GoogleUrlInspection {
@@ -423,6 +425,21 @@ export interface SeoRecommendation {
   recommendedAction: string;
   source: string;
   createdAt: string;
+}
+
+export interface AiVisibilityReviewAction {
+  id: string;
+  sourceType: string;
+  sourceKey: string;
+  routeUrl: string;
+  title: string;
+  evidence: string;
+  recommendedAction: string;
+  confidence: string;
+  status: string;
+  reviewNote: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CannibalizationCandidate {
@@ -625,9 +642,10 @@ export interface OptimizationActionEvent {
 
 export interface OptimizationAction {
   id: number;
-  recommendationId: number;
-  crawlRunId: number;
-  searchImportBatchId: number;
+  recommendationId: number | null;
+  crawlRunId: number | null;
+  searchImportBatchId: number | null;
+  aiVisibilityReviewActionId: string | null;
   routeUrl: string;
   code: string;
   title: string;
@@ -719,6 +737,184 @@ export interface ImpressionGoal {
   progressPercentage: number;
   remainingImpressions: number;
   measuredAt?: string;
+}
+
+export type AiPromptIntent =
+  | 'best'
+  | 'near_me'
+  | 'cheap'
+  | 'open_now'
+  | 'vs_competitor'
+  | 'use_case'
+  | 'custom';
+
+export interface AiBusinessProfile {
+  id?: string;
+  publicId?: string;
+  businessName: string;
+  aliases: string[];
+  websiteUrl: string | null;
+  industryCategory: string | null;
+  city: string | null;
+  neighborhood: string | null;
+  competitors: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AiVisibilityPrompt {
+  id: string;
+  text: string;
+  intent: AiPromptIntent;
+  isGenerated: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AiVisibilityRunRequest {
+  promptIds: string[];
+  providers: string[];
+  repeatCount: number;
+}
+
+export interface AiVisibilityPromptRun {
+  id: string;
+  promptId: string;
+  provider: string;
+  status: string;
+  errorCode: string | null;
+  errorMessage: string | null;
+  scheduleWindowStart: string;
+  createdAt: string;
+}
+
+export interface AiVisibilityRunDetail {
+  id: string;
+  promptId: string;
+  prompt: string;
+  provider: string;
+  status: string;
+  errorCode: string | null;
+  errorMessage: string | null;
+  answer: string | null;
+  citations: {
+    url: string;
+    title: string | null;
+    snippet: string | null;
+  }[];
+  createdAt: string;
+}
+
+export interface AiVisibilityRunResult {
+  status: string;
+  requestedRepeatCount: number;
+  runs: AiVisibilityPromptRun[];
+  note: string;
+}
+
+export interface AiVisibilityDashboard {
+  observedVisibility: number | null;
+  averageRank: number | null;
+  shareOfVoice: number | null;
+  sentiment: number | null;
+  citations: number;
+  citationGaps: {
+    domain: string;
+    category: string;
+    targetCitations: number;
+    competitorCitations: number;
+  }[];
+  runCount: number;
+  completedRuns: number;
+  failedRuns: number;
+  lastRunAt: string | null;
+  referralTrend: {
+    date: string;
+    referrerHost: string;
+    count: number;
+  }[];
+  sourceNotes: string[];
+}
+
+export interface AiVisibilityProvider {
+  provider: string;
+  name: string;
+  status: string;
+  available: boolean;
+  credentialsConfigured: boolean;
+  configurationKey: string;
+  message: string;
+}
+
+export interface AiVisibilityPromptGeneration {
+  intent?: AiPromptIntent;
+  count?: number;
+}
+
+export interface PublicAiVisibilityCheckRequest {
+  businessName: string;
+  websiteUrl: string;
+  industryCategory: string;
+  city: string;
+  neighborhood: string;
+}
+
+export interface PublicAiVisibilityCheckObservation {
+  provider: string;
+  prompt: string;
+  mentionedTarget: boolean | null;
+  citations: string[];
+  answer: string;
+  answerTruncated: boolean;
+}
+
+export interface PublicAiVisibilityCheckResponse {
+  status: 'completed' | 'partial' | 'unavailable';
+  message: string;
+  observations: PublicAiVisibilityCheckObservation[];
+}
+
+export interface SearchOpportunityDigestItem {
+  recommendationId: number | null;
+  pageUrl: string | null;
+  title: string;
+  priority: string;
+  confidence: string;
+  source: string;
+  rationale: string;
+  evidence: string[];
+  recommendedAction: string;
+  observedAt: string | null;
+}
+
+export interface SearchOpportunityDigest {
+  items: SearchOpportunityDigestItem[];
+  hasSearchData: boolean;
+  hasCrawlData: boolean;
+  evidenceNote: string;
+}
+
+export interface BrandedQueryBucket {
+  category: 'Branded' | 'Non-branded';
+  queryCount: number;
+  clicks: number;
+  impressions: number;
+  topQueries: string[];
+}
+
+export interface BrandedQueryClassification {
+  brandName: string;
+  source: string | null;
+  importedAt: string | null;
+  buckets: BrandedQueryBucket[];
+  note: string;
+}
+
+export interface ContentDeclineWatchlist {
+  before: SearchMeasurementSnapshot | null;
+  after: SearchMeasurementSnapshot | null;
+  decliningPages: SearchMeasurementPageChange[];
+  note: string;
 }
 
 // =====================================================
@@ -897,6 +1093,24 @@ export class ApiService {
     );
   }
 
+  searchOpportunityDigest(): Observable<SearchOpportunityDigest> {
+    return this.http.get<SearchOpportunityDigest>(
+      `${this.baseUrl}/search-intelligence/opportunity-digest`
+    );
+  }
+
+  brandedQueryClassification(): Observable<BrandedQueryClassification> {
+    return this.http.get<BrandedQueryClassification>(
+      `${this.baseUrl}/search-intelligence/branded-queries`
+    );
+  }
+
+  contentDeclineWatchlist(): Observable<ContentDeclineWatchlist> {
+    return this.http.get<ContentDeclineWatchlist>(
+      `${this.baseUrl}/search-intelligence/content-declines`
+    );
+  }
+
   seoAnalysis(): Observable<SeoAnalysis> {
     return this.http.get<SeoAnalysis>(
       `${this.baseUrl}/analysis`
@@ -936,6 +1150,117 @@ export class ApiService {
     return this.http.post<BillingSubscription>(
       `${this.baseUrl}/billing/cancel-at-period-end`,
       {}
+    );
+  }
+
+  aiVisibilityBusiness(): Observable<AiBusinessProfile | null> {
+    return this.http.get<AiBusinessProfile | null>(
+      `${this.baseUrl}/ai-visibility/business`
+    );
+  }
+
+  saveAiVisibilityBusiness(
+    business: AiBusinessProfile
+  ): Observable<AiBusinessProfile> {
+    return this.http.put<AiBusinessProfile>(
+      `${this.baseUrl}/ai-visibility/business`,
+      business
+    );
+  }
+
+  aiVisibilityDashboard(): Observable<AiVisibilityDashboard> {
+    return this.http.get<AiVisibilityDashboard>(
+      `${this.baseUrl}/ai-visibility/dashboard`
+    );
+  }
+
+  aiVisibilityProviders(): Observable<AiVisibilityProvider[]> {
+    return this.http.get<AiVisibilityProvider[]>(
+      `${this.baseUrl}/ai-visibility/providers`
+    );
+  }
+
+  aiReferralBeaconSnippet(publicBusinessId: string): string {
+    const endpoint = `${this.baseUrl.replace(/\/+$/, '')}/public/ai-referral-ping`;
+    const encodedEndpoint = JSON.stringify(endpoint);
+    const encodedBusinessId = JSON.stringify(publicBusinessId);
+    return `<script>(function(){var r=document.referrer;if(!r)return;var u;try{u=new URL(r)}catch(e){return}var h=u.hostname.toLowerCase();var a=['chatgpt.com','perplexity.ai','gemini.google.com','copilot.microsoft.com'];if(!a.some(function(d){return h===d||h.endsWith('.'+d)}))return;var b=JSON.stringify({publicBusinessId:${encodedBusinessId},referrerUrl:u.origin,landingPath:location.pathname});navigator.sendBeacon(${encodedEndpoint},new Blob([b],{type:'text/plain'}))})();</script>`;
+  }
+
+  aiVisibilityPrompts(): Observable<AiVisibilityPrompt[]> {
+    return this.http.get<AiVisibilityPrompt[]>(
+      `${this.baseUrl}/ai-visibility/prompts`
+    );
+  }
+
+  generateAiVisibilityPrompts(
+    request: AiVisibilityPromptGeneration
+  ): Observable<AiVisibilityPrompt[]> {
+    return this.http.post<AiVisibilityPrompt[]>(
+      `${this.baseUrl}/ai-visibility/prompts/generate`,
+      request
+    );
+  }
+
+  addAiVisibilityPrompt(request: {
+    text: string;
+    intent: AiPromptIntent;
+  }): Observable<AiVisibilityPrompt> {
+    return this.http.post<AiVisibilityPrompt>(
+      `${this.baseUrl}/ai-visibility/prompts`,
+      request
+    );
+  }
+
+  runAiVisibilityPrompts(
+    request: AiVisibilityRunRequest
+  ): Observable<AiVisibilityRunResult> {
+    return this.http.post<AiVisibilityRunResult>(
+      `${this.baseUrl}/ai-visibility/runs`,
+      request
+    );
+  }
+
+  aiVisibilityRunDetail(runId: string): Observable<AiVisibilityRunDetail> {
+    return this.http.get<AiVisibilityRunDetail>(
+      `${this.baseUrl}/ai-visibility/runs/${runId}`
+    );
+  }
+
+  createAiVisibilityReviewActionFromRun(
+    promptRunId: string,
+    kind: 'visibility' | 'citation'
+  ): Observable<AiVisibilityReviewAction> {
+    return this.http.post<AiVisibilityReviewAction>(
+      `${this.baseUrl}/ai-visibility/review-actions/from-run`,
+      { promptRunId, kind }
+    );
+  }
+
+  createAiVisibilityReviewActionFromFinding(
+    findingId: number
+  ): Observable<AiVisibilityReviewAction> {
+    return this.http.post<AiVisibilityReviewAction>(
+      `${this.baseUrl}/ai-visibility/review-actions/from-crawl-finding/${findingId}`,
+      {}
+    );
+  }
+
+  createOptimizationActionFromAiVisibilityReview(
+    reviewActionId: string
+  ): Observable<OptimizationAction> {
+    return this.http.post<OptimizationAction>(
+      `${this.baseUrl}/optimization-actions/from-ai-visibility-review/${reviewActionId}`,
+      {}
+    );
+  }
+
+  publicAiVisibilityCheck(
+    request: PublicAiVisibilityCheckRequest
+  ): Observable<PublicAiVisibilityCheckResponse> {
+    return this.http.post<PublicAiVisibilityCheckResponse>(
+      `${this.baseUrl}/public/ai-visibility-check`,
+      request
     );
   }
 

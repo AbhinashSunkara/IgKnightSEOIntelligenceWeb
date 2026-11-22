@@ -18,6 +18,105 @@
         </button>
       </div>
 
+      <p class="search-v2-error" *ngIf="v2Error()" role="alert">{{ v2Error() }}</p>
+
+      <section class="search-v2-grid" aria-label="Search intelligence digest">
+        <article class="panel search-digest-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Search Opportunity Digest</h3>
+              <p>Prioritized findings from available GSC and crawl evidence.</p>
+            </div>
+            <button type="button" class="icon-button" (click)="loadV2Insights()" [disabled]="v2Loading()" aria-label="Refresh search insights">
+              <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+            </button>
+          </div>
+          <small class="search-v2-evidence-note">{{ digest()?.evidenceNote }}</small>
+          <div class="search-digest-list" *ngIf="digest()?.items?.length; else noSearchDigest">
+            <article class="search-digest-item" *ngFor="let item of digest()?.items | slice:0:8">
+              <div class="search-digest-item-heading">
+                <span class="search-priority" [ngClass]="item.priority.toLowerCase()">{{ item.priority }}</span>
+                <small>{{ item.source }}<span *ngIf="item.confidence"> · {{ item.confidence }} confidence</span></small>
+              </div>
+              <strong>{{ item.title }}</strong>
+              <small class="search-digest-url" *ngIf="item.pageUrl">{{ item.pageUrl }}</small>
+              <p>{{ item.rationale }}</p>
+              <ul *ngIf="item.evidence.length">
+                <li *ngFor="let evidence of item.evidence | slice:0:2">{{ evidence }}</li>
+              </ul>
+              <div class="search-digest-action">
+                <span>{{ item.recommendedAction }}</span>
+                <button
+                  *ngIf="item.recommendationId as recommendationId"
+                  type="button"
+                  class="button ghost"
+                  (click)="vm.addRecommendationToQueue(recommendationId)">
+                  <i-lucide name="list-plus" [size]="14"></i-lucide>
+                  Add to queue
+                </button>
+              </div>
+            </article>
+          </div>
+          <ng-template #noSearchDigest>
+            <div class="search-v2-empty">
+              <strong>{{ v2Loading() ? 'Loading evidence…' : 'No digest items yet' }}</strong>
+              <span>Run a crawl and connect or import Google Search Console data to generate evidence-based recommendations.</span>
+            </div>
+          </ng-template>
+        </article>
+
+        <div class="search-v2-side">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Branded vs. non-branded</h3>
+                <p>Heuristic classification of first-party Search Console queries.</p>
+              </div>
+              <i-lucide name="tags" [size]="17"></i-lucide>
+            </div>
+            <div class="search-brand-buckets" *ngIf="brandedQueries()?.buckets?.length; else noBrandBuckets">
+              <div *ngFor="let bucket of brandedQueries()?.buckets">
+                <span>{{ bucket.category }}</span>
+                <strong>{{ bucket.impressions | number }} impressions</strong>
+                <small>{{ bucket.queryCount }} queries · {{ bucket.clicks | number }} clicks</small>
+                <ul *ngIf="bucket.topQueries.length">
+                  <li *ngFor="let query of bucket.topQueries | slice:0:3">{{ query }}</li>
+                </ul>
+              </div>
+            </div>
+            <ng-template #noBrandBuckets>
+              <div class="search-v2-empty compact">
+                <span>{{ brandedQueries()?.note || 'No query classification data is available.' }}</span>
+              </div>
+            </ng-template>
+            <small class="search-v2-evidence-note">{{ brandedQueries()?.note }}</small>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Content decline watchlist</h3>
+                <p>Like-length, non-overlapping Search Console periods.</p>
+              </div>
+              <i-lucide name="trending-down" [size]="17"></i-lucide>
+            </div>
+            <div class="search-decline-list" *ngIf="declineWatchlist()?.decliningPages?.length; else noDeclines">
+              <div *ngFor="let page of declineWatchlist()?.decliningPages | slice:0:6">
+                <a [href]="page.url" target="_blank" rel="noopener noreferrer">{{ page.url }}</a>
+                <strong>{{ page.impressionsChangePercent | number:'1.0-1' }}%</strong>
+                <small>{{ page.before.impressions | number }} → {{ page.after.impressions | number }} impressions</small>
+              </div>
+            </div>
+            <ng-template #noDeclines>
+              <div class="search-v2-empty compact">
+                <span>{{ declineWatchlist()?.note || 'No comparable snapshots are available.' }}</span>
+              </div>
+            </ng-template>
+            <small class="search-v2-evidence-note">{{ declineWatchlist()?.note }}</small>
+          </article>
+        </div>
+      </section>
+
       <div class="filters">
         <span>{{ vm.opportunities().length }} opportunities</span>
         <span>{{ vm.backendOpportunities()?.length ?? vm.seo.realQueries().length }} real-data records</span>

@@ -8,6 +8,7 @@
         <nav aria-label="Main navigation">
           <a routerLink="/" fragment="platform">Platform</a>
           <a routerLink="/" fragment="how-it-works">How it works</a>
+          <a routerLink="/" fragment="ai-visibility-check">AI visibility check</a>
           <a routerLink="/" fragment="pricing">Pricing</a>
         </nav>
         <div class="header-actions">
@@ -166,6 +167,66 @@
           <div><span>01</span><p><b>Connect or import</b><small>Bring in Search Console data you’re authorized to use.</small></p></div>
           <div><span>02</span><p><b>Discover and diagnose</b><small>Explore queries, crawl routes, and identify evidence-backed opportunities.</small></p></div>
           <div><span>03</span><p><b>Review and measure</b><small>Prepare changes for review, then compare observed performance over time.</small></p></div>
+        </div>
+      </section>
+
+      <section id="ai-visibility-check" class="public-ai-check" aria-labelledby="public-ai-check-title">
+        <div class="public-ai-check-intro">
+          <p class="eyebrow">FREE · POINT-IN-TIME CHECK</p>
+          <h2 id="public-ai-check-title">See what configured AI search tools say about your business.</h2>
+          <p>Run a small set of localized questions and review the observed answer and citations. This is not a ranking report or a promise of future visibility.</p>
+          <small>Provider access may be unavailable. A live check uses up to three provider calls, consumes the platform’s provider quota, and is rate-limited and cached. Results are sampled observations, not rankings.</small>
+        </div>
+
+        <form class="public-ai-check-form" (ngSubmit)="runPublicAiVisibilityCheck()">
+          <label>
+            Business name
+            <input [(ngModel)]="publicAiCheckForm.businessName" name="publicAiBusinessName" maxlength="160" required>
+          </label>
+          <label>
+            Website URL
+            <input [(ngModel)]="publicAiCheckForm.websiteUrl" name="publicAiWebsiteUrl" type="url" maxlength="2048" placeholder="https://example.com" required>
+          </label>
+          <label>
+            Industry
+            <input [(ngModel)]="publicAiCheckForm.industryCategory" name="publicAiIndustry" maxlength="120" placeholder="e.g. Hotel">
+          </label>
+          <label>
+            City
+            <input [(ngModel)]="publicAiCheckForm.city" name="publicAiCity" maxlength="120" required>
+          </label>
+          <label class="public-ai-neighborhood">
+            Neighborhood (optional)
+            <input [(ngModel)]="publicAiCheckForm.neighborhood" name="publicAiNeighborhood" maxlength="120">
+          </label>
+          <button class="button button-orange" type="submit" [disabled]="publicAiCheckBusy">
+            {{ publicAiCheckBusy ? 'Checking…' : 'Check AI visibility' }}
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="public-ai-check-error" *ngIf="publicAiCheckError" role="alert">{{ publicAiCheckError }}</p>
+        <div class="public-ai-check-result" *ngIf="publicAiCheckResult as result" aria-live="polite">
+          <div class="public-ai-result-heading">
+            <strong>{{ result.status === 'completed' ? 'Observed sample responses' : result.status === 'partial' ? 'Partial sample observations' : 'Check unavailable' }}</strong>
+            <span>{{ result.message }}</span>
+          </div>
+          <article *ngFor="let observation of result.observations">
+            <div>
+              <strong>{{ observation.provider }}</strong>
+              <small>{{ observation.prompt }}</small>
+            </div>
+            <p>{{ observation.answer }}</p>
+            <small *ngIf="observation.answerTruncated">Displayed answer was shortened for this preview.</small>
+            <span [class.mentioned]="observation.mentionedTarget === true">
+              {{ observation.mentionedTarget === true ? 'Business mentioned' : observation.mentionedTarget === false ? 'Not observed in this answer' : 'Mention status unavailable' }}
+            </span>
+            <ul *ngIf="observation.citations.length">
+              <li *ngFor="let citation of observation.citations">
+                <a [href]="citation" target="_blank" rel="noopener noreferrer">{{ citation }}</a>
+              </li>
+            </ul>
+          </article>
         </div>
       </section>
 

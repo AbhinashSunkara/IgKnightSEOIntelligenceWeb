@@ -83,13 +83,14 @@ export class PublicInfoComponent {
       id: 'opportunities',
       number: '05',
       title: 'Opportunities',
-      purpose: 'Prioritize queries and pages already appearing in your first-party performance data.',
+      purpose: 'Review the Search Opportunity Digest, query/page opportunities, brand-query split, and observed content declines.',
       steps: [
-        'Review the query, ranking page, impressions, clicks, CTR, and average position where those observations are available.',
-        'Use the score as a sorting aid, then inspect the page and search intent yourself.',
-        'Open a relevant item in GEO Studio or create a reviewable action when the recommendation fits your site.'
+        'Read each digest item’s source and evidence; Search Console and crawl observations are labeled separately.',
+        'Use the branded/non-branded split as a name-matching heuristic and inspect the query samples for ambiguous terms.',
+        'Review decline candidates only when the displayed Search Console periods are comparable, then inspect the affected page.',
+        'Use the score as a sorting aid, then inspect the page and search intent yourself. Create a reviewable action only when the recommendation fits your site.'
       ],
-      note: 'Opportunity scores are heuristics based on reported data. They are not search volume, keyword difficulty, traffic forecasts, or guaranteed ranking gains.'
+      note: 'Opportunity scores are heuristics based on reported data. Brand matching may miss aliases or classify ambiguous terms incorrectly. A decline is an observed difference, not proof of cause. None of these metrics are search volume, keyword difficulty, traffic forecasts, or guaranteed ranking gains.'
     },
     {
       id: 'keyword-research',
@@ -142,8 +143,22 @@ export class PublicInfoComponent {
       note: 'Readiness checks do not measure AI citations or guarantee that a search or answer system will crawl, select, or cite your content.'
     },
     {
-      id: 'optimization-queue',
+      id: 'ai-visibility',
       number: '10',
+      title: 'AI Search Visibility',
+      purpose: 'Run localized, reviewable prompt observations with configured Gemini or OpenAI web search and record first-party AI referral visits.',
+      steps: [
+        'Switch to AI Search in the workspace and save your business name, website, category, location, aliases, and competitors.',
+        'Generate prompts or add your own. Review the wording and select prompts before starting provider runs; repeated runs may incur provider costs.',
+        'Interpret mention share and citations as observations from completed runs. Rank and sentiment are not currently inferred. Citation-gap signals mean source co-occurrence with mentions, not endorsement.',
+        'Use the GSC-backed snippet workshop to draft titles and descriptions without applying changes. Print report creates a browser print/PDF snapshot.',
+        'The public visibility check makes up to three provider calls when configured, uses shared provider quota, and is rate-limited and cached. GA4 source sync is not included.'
+      ],
+      note: 'AI responses vary by provider, model, time, location, and prompt. Samples are not representative rankings, guaranteed citations, or forecasts. Provider access, pricing, caching, response coverage, and freshness affect the results; no metrics are fabricated when data is unavailable.'
+    },
+    {
+      id: 'optimization-queue',
+      number: '11',
       title: 'Optimization queue',
       purpose: 'Keep supported route recommendations and proposed content work in a human-reviewed workflow.',
       steps: [
@@ -155,7 +170,7 @@ export class PublicInfoComponent {
     },
     {
       id: 'outreach',
-      number: '11',
+      number: '12',
       title: 'Outreach',
       purpose: 'Organize publications you personally researched, the evidence for relevance, and a draft you can adapt.',
       steps: [
@@ -167,7 +182,7 @@ export class PublicInfoComponent {
     },
     {
       id: 'billing',
-      number: '12',
+      number: '13',
       title: 'Billing & subscriptions',
       purpose: 'Review the monthly plan, payment status, and renewal controls for your account.',
       steps: [
@@ -274,6 +289,7 @@ export class PublicInfoComponent {
         'Account information used by the separate Login API, such as email address, username, password credentials, and verification status. Password credentials are handled by that identity service, not by this SEO workspace API.',
         'Temporary browser sign-in and refresh tokens stored in session storage while you use the application.',
         'Workspace details such as your brand name, website and sitemap URLs, imported reports, Search Console measurements, crawl observations, findings, recommendations, and review workflow records.',
+        'If you use AI Search Visibility, its business profile, saved prompts, provider/model run responses and citations, extracted mention observations, and referral-event aggregates.',
         'Google account tokens and selected property information when you authorize the Google integration. The backend protects stored Google tokens using its configured data-protection system.',
         'Outreach records that you create, which may include organization URLs, research notes, optional contact names or email addresses, pipeline stages, and draft messages.',
         'Subscription records such as selected currency, Razorpay subscription and payment references, verification time, subscription status, and billing-period dates. Card and bank credentials are entered with Razorpay and are not stored by this application.',
@@ -300,6 +316,7 @@ export class PublicInfoComponent {
       title: 'Providers and sharing',
       paragraphs: [
         'When enabled, the application communicates with the Login API, Google Search Console, and optionally the configured Open Page Rank provider. For subscriptions, Razorpay receives the information necessary to create and process the recurring payment; its checkout, privacy notice, and terms apply to payment processing.',
+        'AI prompt text and business/location details are sent to the AI providers configured by the operator when you request a run. Provider terms, data handling, availability, usage limits, and possible charges apply. Do not include personal or confidential information in prompts.',
         'The Service does not describe Search Console data as a competitor backlink database, nor does it represent unconfigured paid SEO providers as active. Public page fetching and crawls send requests to the URLs you ask the Service to inspect.',
         'The operator should document any additional hosting, email, logging, analytics, support, or subprocessors actually enabled in its deployment. This notice does not assert that unconfigured services are used.'
       ]

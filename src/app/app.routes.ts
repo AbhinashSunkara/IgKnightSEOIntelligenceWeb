@@ -220,6 +220,19 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'ai-visibility',
+    component: WorkspaceComponent,
+    canActivate: [authGuard],
+    data: {
+      view: 'ai-visibility',
+      seo: {
+        title: 'AI Search Visibility | IgKnight',
+        description: 'Review observed brand mentions, citations, and AI referral visits from configured prompt runs.',
+        robots: 'noindex, nofollow'
+      }
+    }
+  },
+  {
     path: 'search-measurements',
     component: WorkspaceComponent,
     canActivate: [authGuard],
