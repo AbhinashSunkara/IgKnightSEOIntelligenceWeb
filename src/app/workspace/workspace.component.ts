@@ -300,11 +300,11 @@ export class WorkspaceComponent {
     });
   });
   readonly visibleIndexCoverageRoutes = computed(() => {
-    const start = this.indexCoveragePage() * 50;
-    return this.filteredIndexCoverageRoutes().slice(start, start + 50);
+    const start = this.indexCoveragePage() * 25;
+    return this.filteredIndexCoverageRoutes().slice(start, start + 25);
   });
   readonly indexCoveragePageCount = computed(() =>
-    Math.max(1, Math.ceil(this.filteredIndexCoverageRoutes().length / 50))
+    Math.max(1, Math.ceil(this.filteredIndexCoverageRoutes().length / 25))
   );
   readonly googleInspectionCount = computed(() =>
     (this.indexCoverage()?.routes ?? []).filter(route =>

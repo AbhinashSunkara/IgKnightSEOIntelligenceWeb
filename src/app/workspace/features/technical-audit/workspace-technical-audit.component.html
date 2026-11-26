@@ -1,12 +1,11 @@
-<section *ngIf="vm.view() === 'technical-audit'" class="page">
+<section *ngIf="vm.view() === 'technical-audit'" class="page technical-audit-page">
 
       <div class="section-heading row">
         <div>
           <p class="eyebrow">CRAWL AND INDEXABILITY</p>
-          <h2>Technical SEO analysis</h2>
+          <h2>Find and prioritize site issues</h2>
           <p>
-            Review observed status, indexing directives, metadata,
-            sitemap coverage, and internal links from a bounded crawl.
+            Run a quick crawl, review the most important findings, and decide what to investigate next.
           </p>
         </div>
 
@@ -33,29 +32,35 @@
           <input [(ngModel)]="vm.crawlUrl" name="crawlUrl">
         </label>
 
-        <div class="deep-crawl-controls">
-          <div>
-            <strong>Need broader coverage?</strong>
-            <p>Queue a 250- or 500-route crawl in the local background worker.</p>
+        <details class="audit-disclosure">
+          <summary>
+            <span>Need to check more pages?</span>
+            <small>Advanced crawl options</small>
+          </summary>
+          <div class="deep-crawl-controls">
+            <div>
+              <strong>Run a broader crawl</strong>
+              <p>Choose 250 or 500 routes. This runs in the background and may take longer.</p>
+            </div>
+            <label>
+              Routes to check
+              <select
+                [ngModel]="vm.deepCrawlLimit()"
+                (ngModelChange)="vm.deepCrawlLimit.set(+$event === 500 ? 500 : 250)"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="vm.deepCrawling() || vm.crawling()">
+                <option [ngValue]="250">250 routes</option>
+                <option [ngValue]="500">500 routes</option>
+              </select>
+            </label>
+            <button
+              class="button ghost"
+              (click)="vm.queueDeepCrawl()"
+              [disabled]="vm.crawling() || vm.deepCrawling()">
+              {{ vm.deepCrawling() ? 'Deep crawl queued / running…' : 'Queue deep crawl' }}
+            </button>
           </div>
-          <label>
-            Routes to check
-            <select
-              [ngModel]="vm.deepCrawlLimit()"
-              (ngModelChange)="vm.deepCrawlLimit.set(+$event === 500 ? 500 : 250)"
-              [ngModelOptions]="{ standalone: true }"
-              [disabled]="vm.deepCrawling() || vm.crawling()">
-              <option [ngValue]="250">250 routes</option>
-              <option [ngValue]="500">500 routes</option>
-            </select>
-          </label>
-          <button
-            class="button ghost"
-            (click)="vm.queueDeepCrawl()"
-            [disabled]="vm.crawling() || vm.deepCrawling()">
-            {{ vm.deepCrawling() ? 'Deep crawl queued / running…' : 'Queue deep crawl' }}
-          </button>
-        </div>
+        </details>
 
         <p class="info" *ngIf="vm.crawlMessage()">
           {{ vm.crawlMessage() }}
@@ -65,40 +70,59 @@
           {{ vm.crawlError() }}
         </p>
 
-        <div class="crawl-rules">
-          <span>Up to 500 URLs discovered</span>
-          <span>50-route instant crawl</span>
-          <span>250–500-route async deep crawl</span>
-          <span>Robots.txt respected</span>
-          <span>Public website host only</span>
-          <span>Review-only recommendations</span>
-        </div>
+        <details class="audit-disclosure">
+          <summary>
+            <span>What does this audit check?</span>
+            <small>Coverage and guidance</small>
+          </summary>
+          <div class="audit-disclosure-content">
+            <div class="crawl-rules">
+              <span>Up to 500 URLs discovered</span>
+              <span>50-route quick crawl</span>
+              <span>Robots.txt respected</span>
+              <span>Review-only recommendations</span>
+            </div>
+            <div class="audit-usage-guide">
+              <strong>How to use these results</strong>
+              <ol>
+                <li>Start with critical and high-severity findings.</li>
+                <li>Check the affected page and evidence before changing your site.</li>
+                <li>Add supported suggestions to the Optimization Queue for review.</li>
+                <li>Run another crawl after publishing a change.</li>
+              </ol>
+              Findings are review prompts, not automatic fixes or proof of Google indexing or ranking.
+            </div>
+          </div>
+        </details>
 
-        <div class="audit-usage-guide">
-          <strong>How to use these results</strong>
-          <ol>
-            <li>Run a crawl, then review high-severity findings and their URL-specific evidence first.</li>
-            <li>Open the affected page and confirm the issue before changing your website.</li>
-            <li>Use <b>Route-level recommendations</b> below to add supported suggestions to the Optimization Queue for review.</li>
-            <li>After a change is published through your normal website workflow, run another crawl to see whether the observation changed.</li>
-          </ol>
-          Findings are checks and review prompts, not automatic fixes or proof of Google indexing or ranking.
-        </div>
+      </article>
 
+      <article class="panel audit-welcome" *ngIf="!vm.crawlSnapshot()">
+        <div>
+          <strong>Your audit report will appear here</strong>
+          <p>Start with a quick crawl. It checks up to 50 pages and only reports observations for you to review—nothing on your site is changed.</p>
+        </div>
       </article>
 
       <div class="audit-grid" *ngIf="vm.crawlSnapshot() as crawl">
 
         <article class="panel audit-score">
-          <span>CRAWL STATUS</span>
-          <b>{{ crawl.run.status }}</b>
-          <p>
-            {{ crawl.run.routesChecked }} routes checked ·
-            {{ crawl.run.routesDiscovered }} discovered ·
-            {{ crawl.run.findingsCount }} issues observed ·
-            limit {{ crawl.run.maxCheckedRoutes }} checked routes.
-            No synthetic health score is used.
-          </p>
+          <span class="audit-status-label">LATEST CRAWL</span>
+          <div class="audit-run-summary">
+            <div>
+              <small>Status</small>
+              <b>{{ crawl.run.status }}</b>
+            </div>
+            <div>
+              <small>Pages checked</small>
+              <b>{{ crawl.run.routesChecked }} / {{ crawl.run.routesDiscovered }}</b>
+            </div>
+            <div>
+              <small>Open issues</small>
+              <b>{{ vm.openAuditFindingCount() }}</b>
+            </div>
+          </div>
+          <p>Checks are based on the pages included in this crawl; no synthetic health score is used.</p>
           <p class="error" *ngIf="crawl.run.errorMessage">{{ crawl.run.errorMessage }}</p>
         </article>
 
@@ -133,44 +157,73 @@
             </div>
           </div>
           <ul class="crawl-status-changes" *ngIf="comparison.httpChanges.length">
-            <li *ngFor="let change of comparison.httpChanges">
+            <li *ngFor="let change of displayedHttpChanges(comparison.httpChanges)">
               <a [href]="change.url" target="_blank" rel="noopener noreferrer">{{ change.url }}</a>
               <span>{{ change.changeType }}: HTTP {{ change.previousStatus }} &rarr; {{ change.currentStatus }}</span>
             </li>
           </ul>
+          <button
+            *ngIf="displayedHttpChanges(comparison.httpChanges).length < comparison.httpChanges.length"
+            class="button ghost audit-load-more"
+            type="button"
+            (click)="showMoreHttpChanges()">
+            Show more route changes
+          </button>
           <small class="crawl-comparison-note">{{ comparison.coverageNote }}</small>
         </article>
 
-        <article class="panel">
+        <article class="panel audit-findings-panel">
           <div class="audit-findings-heading">
             <div>
               <h3>Issues to review <span>{{ vm.openAuditFindingCount() }} open</span></h3>
-              <p>Open findings may include routes not checked in this latest run; use each issue’s last-observed time and the crawl coverage to judge freshness.</p>
+              <p>Start with critical and high issues. Open a finding for its evidence and suggested next step.</p>
             </div>
-            <span class="audit-results-count">{{ vm.visibleAuditFindings().length }} shown</span>
+            <span class="audit-results-count">
+              Showing {{ displayedFindings().length }} of {{ vm.visibleAuditFindings().length }}
+            </span>
           </div>
 
           <div class="audit-severity-summary">
-            <div class="severity-critical">
+            <button
+              type="button"
+              class="severity-critical"
+              [class.selected]="vm.auditFindingSeverity() === 'Critical'"
+              [attr.aria-pressed]="vm.auditFindingSeverity() === 'Critical'"
+              (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'Critical' ? 'All' : 'Critical')">
               <span>Critical</span>
               <strong>{{ vm.auditFindingSeverityCounts().Critical }}</strong>
               <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('Critical')"></i></span>
-            </div>
-            <div class="severity-high">
+            </button>
+            <button
+              type="button"
+              class="severity-high"
+              [class.selected]="vm.auditFindingSeverity() === 'High'"
+              [attr.aria-pressed]="vm.auditFindingSeverity() === 'High'"
+              (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'High' ? 'All' : 'High')">
               <span>High</span>
               <strong>{{ vm.auditFindingSeverityCounts().High }}</strong>
               <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('High')"></i></span>
-            </div>
-            <div class="severity-medium">
+            </button>
+            <button
+              type="button"
+              class="severity-medium"
+              [class.selected]="vm.auditFindingSeverity() === 'Medium'"
+              [attr.aria-pressed]="vm.auditFindingSeverity() === 'Medium'"
+              (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'Medium' ? 'All' : 'Medium')">
               <span>Medium</span>
               <strong>{{ vm.auditFindingSeverityCounts().Medium }}</strong>
               <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('Medium')"></i></span>
-            </div>
-            <div class="severity-low">
+            </button>
+            <button
+              type="button"
+              class="severity-low"
+              [class.selected]="vm.auditFindingSeverity() === 'Low'"
+              [attr.aria-pressed]="vm.auditFindingSeverity() === 'Low'"
+              (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'Low' ? 'All' : 'Low')">
               <span>Low</span>
               <strong>{{ vm.auditFindingSeverityCounts().Low }}</strong>
               <span class="severity-bar"><i [style.width.%]="vm.auditFindingSeverityBarWidth('Low')"></i></span>
-            </div>
+            </button>
           </div>
 
           <div class="audit-finding-filters">
@@ -213,7 +266,7 @@
               </p>
             </div>
 
-            <div class="finding" *ngFor="let finding of vm.visibleAuditFindings()">
+            <div class="finding" *ngFor="let finding of displayedFindings()">
               <div class="finding-head">
                 <strong>{{ finding.title }}</strong>
                 <span
@@ -226,9 +279,12 @@
                   {{ finding.status }} · {{ finding.severity }}
                 </span>
               </div>
-              <p><b>Route:</b> {{ finding.routeUrl }}</p>
-              <p><b>Evidence:</b> {{ finding.evidence }}</p>
-              <p><b>Suggested review:</b> {{ finding.recommendedAction }}</p>
+              <p class="finding-route"><b>Affected page:</b> {{ finding.routeUrl }}</p>
+              <details class="finding-details">
+                <summary>View evidence and next step</summary>
+                <p><b>Evidence:</b> {{ finding.evidence }}</p>
+                <p><b>Suggested review:</b> {{ finding.recommendedAction }}</p>
+              </details>
               <button
                 *ngIf="finding.code === 'missing-relevant-schema' || finding.code === 'possible-thin-text-only-page'"
                 class="button ghost"
@@ -243,12 +299,24 @@
               </small>
             </div>
           </div>
+          <button
+            *ngIf="displayedFindings().length < vm.visibleAuditFindings().length"
+            class="button ghost audit-load-more"
+            type="button"
+            (click)="showMoreFindings()">
+            Show more issues
+          </button>
 
         </article>
 
       </div>
 
-      <article class="panel" *ngIf="vm.crawlSnapshot() as crawl">
+      <details class="audit-section-disclosure" *ngIf="vm.crawlSnapshot() as crawl">
+        <summary>
+          <span>Explore discovered routes</span>
+          <small>{{ crawl.routes.length }} URLs discovered</small>
+        </summary>
+      <article class="panel">
         <div class="panel-head">
           <div>
             <h3>Discovered route inventory</h3>
@@ -272,7 +340,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let route of vm.checkedCrawlRoutes()">
+              <tr *ngFor="let route of displayedRoutes()">
                 <td>
                   <a class="route-url-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
                     <span>{{ route.url }}</span>
@@ -315,6 +383,16 @@
             </div>
           </ng-template>
         </div>
+        <div class="audit-list-footer" *ngIf="vm.checkedCrawlRoutes().length">
+          <span>Showing {{ displayedRoutes().length }} of {{ vm.checkedCrawlRoutes().length }} checked pages</span>
+          <button
+            *ngIf="displayedRoutes().length < vm.checkedCrawlRoutes().length"
+            class="button ghost"
+            type="button"
+            (click)="showMoreRoutes()">
+            Show more pages
+          </button>
+        </div>
 
         <p class="info" *ngIf="crawl.routes.length > crawl.run.routesChecked">
           The crawl checked {{ crawl.run.routesChecked }} of {{ crawl.routes.length }} discovered URLs.
@@ -328,8 +406,14 @@
           </ul>
         </div>
       </article>
+      </details>
 
-      <article class="panel index-coverage-panel" *ngIf="vm.indexCoverage() as coverage">
+      <details class="audit-section-disclosure" *ngIf="vm.indexCoverage() as coverage">
+        <summary>
+          <span>Google index coverage</span>
+          <small>{{ coverage.inventoryCount }} URLs · optional Google checks</small>
+        </summary>
+      <article class="panel index-coverage-panel">
         <div class="panel-head index-coverage-heading">
           <div>
             <h3>URL discovery &amp; Google index coverage</h3>
@@ -535,7 +619,7 @@
           </ng-template>
         </div>
 
-        <div class="index-coverage-pagination" *ngIf="vm.filteredIndexCoverageRoutes().length > 50">
+        <div class="index-coverage-pagination" *ngIf="vm.filteredIndexCoverageRoutes().length > 25">
           <button
             class="button secondary"
             (click)="vm.indexCoveragePage.set(vm.indexCoveragePage() - 1)"
@@ -547,16 +631,22 @@
             [disabled]="vm.indexCoveragePage() + 1 >= vm.indexCoveragePageCount()">Next</button>
         </div>
       </article>
+      </details>
 
-      <article class="panel crawl-history" *ngIf="vm.crawlHistory().length">
+      <details class="audit-section-disclosure" *ngIf="vm.crawlHistory().length">
+        <summary>
+          <span>Previous crawl runs</span>
+          <small>{{ vm.crawlHistory().length }} saved runs</small>
+        </summary>
+      <article class="panel crawl-history">
         <div class="panel-head">
           <div>
             <h3>Crawl history</h3>
             <p>Retained local crawl runs for this workspace.</p>
           </div>
-          <span>Latest {{ vm.crawlHistory().length }} runs</span>
+          <span>Showing {{ displayedHistory().length }} of {{ vm.crawlHistory().length }} runs</span>
         </div>
-        <div class="history-row" *ngFor="let run of vm.crawlHistory()">
+        <div class="history-row" *ngFor="let run of displayedHistory()">
           <div>
             <strong>{{ run.status }}</strong>
             <small>{{ run.startedAt | date:'medium' }} · {{ run.websiteUrl }}</small>
@@ -564,6 +654,14 @@
           <span>{{ run.routesChecked }} routes</span>
           <span>{{ run.findingsCount }} findings</span>
         </div>
+        <button
+          *ngIf="displayedHistory().length < vm.crawlHistory().length"
+          class="button ghost audit-load-more"
+          type="button"
+          (click)="showMoreHistory()">
+          Show older crawls
+        </button>
       </article>
+      </details>
 
     </section>

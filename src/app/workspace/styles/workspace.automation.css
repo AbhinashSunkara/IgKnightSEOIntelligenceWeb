@@ -380,6 +380,52 @@
 .shell .outreach-delete{margin-left:auto;border:0;background:none;color:#a24a3d;font-size:9px;font-weight:700;cursor:pointer}
 .shell .outreach-empty{padding:34px 18px}
 .shell .outreach-empty p{max-width:380px}
+.shell .technical-audit-page .audit-disclosure{border:1px solid #e6eaf0;border-radius:9px;background:#fafbfd}
+.shell .technical-audit-page .audit-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;color:#394960;font-size:11px;font-weight:700;cursor:pointer;list-style:none}
+.shell .technical-audit-page .audit-disclosure>summary::-webkit-details-marker{display:none}
+.shell .technical-audit-page .audit-disclosure>summary::after{color:#8a95a6;content:"+";font-size:17px;font-weight:400}
+.shell .technical-audit-page .audit-disclosure[open]>summary::after{content:"−"}
+.shell .technical-audit-page .audit-disclosure>summary small{color:#8792a4;font-size:10px;font-weight:500}
+.shell .technical-audit-page .audit-disclosure>summary:focus-visible,.shell .technical-audit-page .finding-details>summary:focus-visible{outline:2px solid #c45415;outline-offset:2px}
+.shell .technical-audit-page .audit-disclosure-content{display:grid;gap:10px;padding:0 12px 12px}
+.shell .technical-audit-page .audit-section-disclosure{margin-top:12px;overflow:hidden;border:1px solid #e6e9f0;border-radius:11px;background:#fff;box-shadow:0 2px 5px #17203305}
+.shell .technical-audit-page .audit-section-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;color:#293950;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+.shell .technical-audit-page .audit-section-disclosure>summary::-webkit-details-marker{display:none}
+.shell .technical-audit-page .audit-section-disclosure>summary::after{color:#8a95a6;content:"+";font-size:18px;font-weight:400}
+.shell .technical-audit-page .audit-section-disclosure[open]>summary::after{content:"−"}
+.shell .technical-audit-page .audit-section-disclosure>summary small{margin-left:auto;color:#8792a4;font-size:10px;font-weight:500}
+.shell .technical-audit-page .audit-section-disclosure>article.panel{margin:0;padding:0 18px 18px;border:0;border-radius:0;box-shadow:none}
+.shell .technical-audit-page .audit-section-disclosure>summary:focus-visible{outline:2px solid #c45415;outline-offset:-3px}
+.shell .technical-audit-page .audit-usage-guide{margin:0}
+.shell .technical-audit-page .audit-grid>.audit-findings-panel{grid-column:1/-1}
+.shell .technical-audit-page .audit-score{display:grid;gap:12px}
+.shell .technical-audit-page .audit-status-label,.shell .technical-audit-page .audit-run-summary small{color:#8490a4;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.6px}
+.shell .technical-audit-page .audit-run-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shell .technical-audit-page .audit-run-summary>div{display:grid;gap:6px;min-width:0;padding:10px;border:1px solid #edf0f5;border-radius:8px;background:#fafbfd}
+.shell .technical-audit-page .audit-run-summary b{margin:0;overflow-wrap:anywhere;color:#28384f;font-size:16px}
+.shell .technical-audit-page .audit-welcome{margin-top:14px;border-style:dashed;background:#fafbfd}
+.shell .technical-audit-page .audit-welcome strong{color:#33445c;font-size:13px}
+.shell .technical-audit-page .audit-welcome p{max-width:620px;margin-top:5px}
+.shell .technical-audit-page .audit-severity-summary>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;width:100%;padding:9px 10px;border:1px solid #e8edf3;border-radius:8px;background:#fbfcfe;text-align:left;font-family:inherit;cursor:pointer}
+.shell .technical-audit-page .audit-severity-summary>button:hover,.shell .technical-audit-page .audit-severity-summary>button.selected{border-color:#d5a180;box-shadow:0 0 0 2px #c4541512}
+.shell .technical-audit-page .audit-severity-summary>button:focus-visible{outline:2px solid #c45415;outline-offset:2px}
+.shell .technical-audit-page .audit-severity-summary>button.severity-critical{border-color:#f3d7d3;background:#fff8f7}
+.shell .technical-audit-page .audit-findings-list{max-height:none;overflow:visible;padding-right:0}
+.shell .technical-audit-page .finding-details{margin-top:8px;padding:8px 10px;border:1px solid #edf0f5;border-radius:7px;background:#fafbfd}
+.shell .technical-audit-page .finding-details>summary{color:#53647b;font-size:10px;font-weight:700;cursor:pointer}
+.shell .technical-audit-page .finding-details p{margin-top:8px!important}
+.shell .technical-audit-page .finding-route{overflow-wrap:anywhere}
+.shell .technical-audit-page .audit-load-more,.shell .technical-audit-page .audit-list-footer{margin-top:12px}
+.shell .technical-audit-page .audit-list-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#788397;font-size:10px}
+.shell .technical-audit-page .audit-grid{align-items:start}
+.shell.dark-surface .technical-audit-page .audit-disclosure,.shell.dark-surface .technical-audit-page .audit-run-summary>div,.shell.dark-surface .technical-audit-page .finding-details,.shell.dark-surface .technical-audit-page .audit-section-disclosure,.shell.dark-surface .technical-audit-page .audit-welcome{border-color:#2b384d;background:#111827}
+.shell.dark-surface .technical-audit-page .audit-disclosure>summary,.shell.dark-surface .technical-audit-page .audit-run-summary b,.shell.dark-surface .technical-audit-page .finding-details>summary{color:#d8e1ee}
+.shell.dark-surface .technical-audit-page .audit-disclosure>summary small,.shell.dark-surface .technical-audit-page .audit-list-footer{color:#aab4c5}
+.shell.dark-surface .technical-audit-page .audit-severity-summary>button{border-color:#2b384d;background:#111827}
+.shell.dark-surface .technical-audit-page .audit-section-disclosure>summary{color:#d8e1ee}
+.shell.dark-surface .technical-audit-page .audit-section-disclosure>summary small{color:#aab4c5}
+.shell.dark-surface .technical-audit-page .audit-welcome strong{color:#d8e1ee}
+@media(max-width:700px){.shell .technical-audit-page .audit-grid>.audit-findings-panel{grid-column:auto}.shell .technical-audit-page .audit-run-summary{grid-template-columns:1fr}.shell .technical-audit-page .audit-list-footer{align-items:flex-start;flex-direction:column}}
 @media(max-width:1000px){.shell .outreach-columns{grid-template-columns:minmax(0,1fr)}.shell .outreach-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.shell .outreach-heading{align-items:flex-start;flex-direction:column}.shell .outreach-heading>.button{width:100%}.shell .outreach-contact-grid{grid-template-columns:minmax(0,1fr)}.shell .outreach-prospect-top{flex-wrap:wrap}.shell .outreach-prospect-top .button{font-size:10px}.shell .outreach-summary strong{font-size:20px}}
 @media(max-width:700px){
