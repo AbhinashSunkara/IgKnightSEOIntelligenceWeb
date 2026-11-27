@@ -12,8 +12,8 @@ export const routes: Routes = [
     component: HomeComponent,
     data: {
       seo: {
-        title: 'SEO Software & GEO Intelligence Platform | IgKnight',
-        description: 'Explore affordable SEO software for Search Console insights, technical site audits, keyword opportunities, and GEO readiness—grounded in your data.',
+        title: 'SEO Software & GEO Platform for Search Growth | IgKnight',
+        description: 'SEO intelligence from The IgKnight technology-learning platform: Search Console insights, keyword research, technical SEO audits, and AI search visibility checks.',
         robots: 'index, follow'
       }
     }
@@ -59,8 +59,8 @@ export const routes: Routes = [
     data: {
       page: 'guide',
       seo: {
-        title: 'SEO & Search Console Product Guide | IgKnight',
-        description: 'Learn how to use IgKnight for Google Search Console analysis, technical SEO audits, keyword opportunities, and reviewable improvements.',
+        title: 'SEO & GEO Optimization Guide | IgKnight',
+        description: 'Learn to use IgKnight for Google Search Console analysis, keyword opportunities, technical SEO audits, AI search visibility, and reviewable optimization workflows.',
         robots: 'index, follow'
       }
     }
