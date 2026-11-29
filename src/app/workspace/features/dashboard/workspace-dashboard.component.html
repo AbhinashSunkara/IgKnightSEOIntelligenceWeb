@@ -82,6 +82,8 @@
         </div>
       </article>
 
+      <app-search-analytics *ngIf="vm.backendDashboard()?.hasData"></app-search-analytics>
+
       <div class="dashboard-main-grid">
         <article class="panel dashboard-performance">
           <div class="dashboard-panel-heading">
