@@ -2,8 +2,10 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import {
   SiteHealth,
+  SiteHealthActionResult,
   SiteHealthIssueGroup,
   SiteHealthService
 } from '../../../site-health.service';
@@ -24,13 +26,19 @@ interface StatusSegment {
   percent: number;
 }
 
+interface QueueResult {
+  ok: boolean;
+  message: string;
+}
+
 const COLLAPSED_ISSUE_LIMIT = 5;
 const SCORE_RING_RADIUS = 52;
+const MAX_QUEUED_PAGES = 50;
 
 @Component({
   selector: 'app-site-health',
   standalone: true,
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   template: `
     <section class="page site-health">
       <article class="panel">
@@ -133,6 +141,18 @@ const SCORE_RING_RADIUS = 52;
                           }
                         </ul>
                       }
+                      <div class="sh-actions">
+                        <button type="button" class="button primary" (click)="queueIssue(issue)"
+                          [disabled]="queueingCode() !== null">
+                          {{ queueingCode() === issue.code ? 'Adding…' : 'Add to Optimization Queue' }}
+                        </button>
+                        @if (queueResults()[issue.code]; as result) {
+                          <span class="sh-queue-result" [class.sh-queue-error]="!result.ok" role="status">{{ result.message }}</span>
+                          @if (result.ok) {
+                            <a routerLink="/optimization-queue">Open queue</a>
+                          }
+                        }
+                      </div>
                     </div>
                   </details>
                 }
@@ -196,6 +216,9 @@ const SCORE_RING_RADIUS = 52;
     .sh-pages { font-size: 0.85rem; opacity: 0.75; }
     .sh-issue-body { padding: 0 14px 12px; }
     .sh-urls { margin: 4px 0 0; padding-left: 18px; font-size: 0.85rem; word-break: break-all; }
+    .sh-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .sh-queue-result { font-size: 0.85rem; }
+    .sh-queue-error { color: #d64545; }
     .sh-more { margin-top: 4px; }
     .sh-note { margin-top: 24px; font-size: 0.82rem; opacity: 0.7; }
     @media (max-width: 640px) {
@@ -212,6 +235,8 @@ export class SiteHealthComponent implements OnInit {
   readonly report = signal<SiteHealth | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly queueingCode = signal<string | null>(null);
+  readonly queueResults = signal<Readonly<Record<string, QueueResult>>>({});
 
   readonly scoreColor = computed(() => {
     const score = this.report()?.healthScore ?? 0;
@@ -289,6 +314,7 @@ export class SiteHealthComponent implements OnInit {
       .subscribe({
         next: report => {
           this.report.set(report);
+          this.queueResults.set({});
           this.loading.set(false);
         },
         error: (error: unknown) => {
@@ -309,6 +335,59 @@ export class SiteHealthComponent implements OnInit {
 
       return next;
     });
+  }
+
+  queueIssue(issue: SiteHealthIssueGroup): void {
+    if (this.queueingCode() !== null) {
+      return;
+    }
+
+    this.queueingCode.set(issue.code);
+    this.service.queueIssue(issue.code)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: result => {
+          this.setQueueResult(issue.code, { ok: true, message: this.describeQueueResult(result) });
+          this.queueingCode.set(null);
+        },
+        error: (error: unknown) => {
+          this.setQueueResult(issue.code, { ok: false, message: this.describeQueueError(error) });
+          this.queueingCode.set(null);
+        }
+      });
+  }
+
+  private setQueueResult(code: string, result: QueueResult): void {
+    this.queueResults.update(current => ({ ...current, [code]: result }));
+  }
+
+  private describeQueueResult(result: SiteHealthActionResult): string {
+    if (result.created === 0) {
+      return result.alreadyQueued === 1
+        ? 'This page is already in the Optimization Queue.'
+        : `All ${result.alreadyQueued} affected pages are already in the Optimization Queue.`;
+    }
+
+    const added = `Added ${result.created} ${result.created === 1 ? 'page' : 'pages'} as drafts for review`;
+    const skipped = result.alreadyQueued > 0 ? `; ${result.alreadyQueued} already queued` : '';
+    const more = result.moreAvailable
+      ? `. Only the first ${MAX_QUEUED_PAGES} pages were added, so queue this issue again for the rest.`
+      : '.';
+    return added + skipped + more;
+  }
+
+  private describeQueueError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 403) {
+        return 'The Optimization Queue is not included in your current plan.';
+      }
+
+      if (error.status === 404) {
+        return 'No open findings match this issue any more. Refresh the report.';
+      }
+    }
+
+    return 'This issue could not be added to the queue. Try again in a moment.';
   }
 
   private describeError(error: unknown): string {
