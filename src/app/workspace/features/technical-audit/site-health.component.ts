@@ -6,8 +6,10 @@ import { RouterLink } from '@angular/router';
 import {
   SiteHealth,
   SiteHealthActionResult,
+  SiteHealthHistory,
   SiteHealthIssueGroup,
-  SiteHealthService
+  SiteHealthService,
+  SiteHealthTrendPoint
 } from '../../../site-health.service';
 
 interface IssueSection {
@@ -31,9 +33,27 @@ interface QueueResult {
   message: string;
 }
 
+interface TrendCoordinate {
+  x: number;
+  y: number;
+  point: SiteHealthTrendPoint;
+}
+
+interface TrendChart {
+  width: number;
+  height: number;
+  line: string;
+  coordinates: TrendCoordinate[];
+  change: number | null;
+  summary: string;
+}
+
 const COLLAPSED_ISSUE_LIMIT = 5;
 const SCORE_RING_RADIUS = 52;
 const MAX_QUEUED_PAGES = 50;
+const TREND_WIDTH = 300;
+const TREND_HEIGHT = 90;
+const TREND_PADDING = 12;
 
 @Component({
   selector: 'app-site-health',
@@ -101,6 +121,31 @@ const MAX_QUEUED_PAGES = 50;
                 }
               </div>
             </div>
+
+            @if (trend(); as t) {
+              <div class="sh-trend">
+                <h3>
+                  Health trend <span class="sh-muted">(last {{ t.coordinates.length }} crawls)</span>
+                  @if (t.change !== null) {
+                    <span class="sh-chip" [class]="t.change >= 0 ? 'tone-ok' : 'tone-error'">
+                      {{ t.change > 0 ? '+' : '' }}{{ t.change }} since the previous crawl
+                    </span>
+                  }
+                </h3>
+                <svg class="sh-trend-chart" [attr.viewBox]="'0 0 ' + t.width + ' ' + t.height"
+                  role="img" [attr.aria-label]="t.summary">
+                  <line class="sh-trend-grid" x1="12" [attr.x2]="t.width - 12" y1="12" y2="12"></line>
+                  <line class="sh-trend-grid" x1="12" [attr.x2]="t.width - 12" [attr.y1]="t.height - 12" [attr.y2]="t.height - 12"></line>
+                  <polyline class="sh-trend-line" fill="none" [attr.points]="t.line"></polyline>
+                  @for (c of t.coordinates; track c.point.crawlRunId) {
+                    <circle class="sh-trend-dot" [attr.cx]="c.x" [attr.cy]="c.y" r="3.5">
+                      <title>{{ c.point.crawledAt | date: 'mediumDate' }}: score {{ c.point.healthScore }}</title>
+                    </circle>
+                  }
+                </svg>
+                <p class="sh-muted sh-trend-note">{{ history()?.note }}</p>
+              </div>
+            }
 
             @if (statusSegments().length) {
               <div class="sh-status">
@@ -202,6 +247,13 @@ const MAX_QUEUED_PAGES = 50;
     .sh-chip.sev-high { background: #d64545; }
     .sh-chip.sev-medium { background: #c98a00; }
     .sh-chip.sev-low { background: #5f7d95; }
+    .sh-trend { margin-top: 20px; }
+    .sh-trend h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 1rem; }
+    .sh-trend-chart { width: 100%; max-width: 520px; height: auto; display: block; }
+    .sh-trend-grid { stroke: rgba(128, 128, 128, 0.25); stroke-width: 1; stroke-dasharray: 3 3; }
+    .sh-trend-line { stroke: #4f7cff; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .sh-trend-dot { fill: #4f7cff; }
+    .sh-trend-note { font-size: 0.8rem; }
     .sh-status { margin-top: 20px; }
     .sh-status h3, .sh-section h3 { margin: 0 0 8px; font-size: 1rem; }
     .sh-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(128, 128, 128, 0.2); }
@@ -233,6 +285,7 @@ export class SiteHealthComponent implements OnInit {
   private readonly expanded = signal<ReadonlySet<string>>(new Set<string>());
 
   readonly report = signal<SiteHealth | null>(null);
+  readonly history = signal<SiteHealthHistory | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly queueingCode = signal<string | null>(null);
@@ -247,6 +300,32 @@ export class SiteHealthComponent implements OnInit {
     const circumference = 2 * Math.PI * SCORE_RING_RADIUS;
     const score = Math.min(100, Math.max(0, this.report()?.healthScore ?? 0));
     return `${(score / 100) * circumference} ${circumference}`;
+  });
+
+  readonly trend = computed<TrendChart | null>(() => {
+    const history = this.history();
+    const scored = (history?.points ?? []).filter(point => point.healthScore !== null);
+    if (scored.length < 2) {
+      return null;
+    }
+
+    const step = (TREND_WIDTH - TREND_PADDING * 2) / (scored.length - 1);
+    const coordinates = scored.map((point, index) => ({
+      x: TREND_PADDING + index * step,
+      y: TREND_PADDING + (1 - (point.healthScore ?? 0) / 100) * (TREND_HEIGHT - TREND_PADDING * 2),
+      point
+    }));
+    const first = scored[0].healthScore ?? 0;
+    const last = scored[scored.length - 1].healthScore ?? 0;
+
+    return {
+      width: TREND_WIDTH,
+      height: TREND_HEIGHT,
+      line: coordinates.map(item => `${item.x.toFixed(1)},${item.y.toFixed(1)}`).join(' '),
+      coordinates,
+      change: history?.scoreChange ?? null,
+      summary: `Site health score across the last ${scored.length} crawls, from ${first} to ${last} out of 100.`
+    };
   });
 
   readonly statusSegments = computed<StatusSegment[]>(() => {
@@ -321,6 +400,14 @@ export class SiteHealthComponent implements OnInit {
           this.error.set(this.describeError(error));
           this.loading.set(false);
         }
+      });
+
+    // The trend is a bonus: if it fails the rest of the report still works.
+    this.service.siteHealthHistory()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: history => this.history.set(history),
+        error: () => this.history.set(null)
       });
   }
 
