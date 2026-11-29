@@ -55,12 +55,33 @@ export interface SiteHealthActionResult {
   moreAvailable: boolean;
 }
 
+export interface SiteHealthTrendPoint {
+  crawlRunId: number;
+  crawledAt: string;
+  pagesChecked: number;
+  healthScore: number | null;
+  errors: number;
+  warnings: number;
+  notices: number;
+}
+
+export interface SiteHealthHistory {
+  points: SiteHealthTrendPoint[];
+  scoreChange: number | null;
+  note: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SiteHealthService {
   private readonly http = inject(HttpClient);
 
   siteHealth(): Observable<SiteHealth> {
     return this.http.get<SiteHealth>(`${environment.seoApiBaseUrl}/crawls/health`);
+  }
+
+  /** Health score and issue counts for the most recent crawls of the site. */
+  siteHealthHistory(): Observable<SiteHealthHistory> {
+    return this.http.get<SiteHealthHistory>(`${environment.seoApiBaseUrl}/crawls/health/history`);
   }
 
   /** Creates draft Optimization Queue actions for the open pages of one issue. */
