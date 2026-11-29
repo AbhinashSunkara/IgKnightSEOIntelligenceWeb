@@ -49,11 +49,25 @@ export interface SiteHealth {
   note: string;
 }
 
+export interface SiteHealthActionResult {
+  created: number;
+  alreadyQueued: number;
+  moreAvailable: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SiteHealthService {
   private readonly http = inject(HttpClient);
 
   siteHealth(): Observable<SiteHealth> {
     return this.http.get<SiteHealth>(`${environment.seoApiBaseUrl}/crawls/health`);
+  }
+
+  /** Creates draft Optimization Queue actions for the open pages of one issue. */
+  queueIssue(code: string): Observable<SiteHealthActionResult> {
+    return this.http.post<SiteHealthActionResult>(
+      `${environment.seoApiBaseUrl}/crawls/health/actions`,
+      { code }
+    );
   }
 }
