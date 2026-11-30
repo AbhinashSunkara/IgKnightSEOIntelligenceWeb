@@ -18,6 +18,7 @@ export class WorkspaceDashboardDetailsComponent implements OnInit {
 
   readonly goalTargetInput = signal('10000');
   readonly goalTargetMessage = signal('');
+  readonly routeAnalysisTab = signal<'recommendations' | 'inventory'>('recommendations');
   readonly selectedTrendDate = signal<string | null>(null);
   readonly selectedTrendDay = computed(() => {
     const days = this.vm.dashboardTrend();

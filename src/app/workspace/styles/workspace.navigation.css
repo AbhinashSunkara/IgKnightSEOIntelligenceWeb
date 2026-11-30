@@ -29,14 +29,12 @@
   letter-spacing: 1.15px;
 }
 
-.shell .sidebar > .brand .mark {
-  width: 36px;
-  height: 36px;
-  border: 1px solid #ffffff25;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #ff9852, #f36c22);
-  box-shadow: 0 5px 14px #f4762b35;
-  color: #182033;
+.shell .sidebar > .brand .brand-logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  filter: drop-shadow(0 4px 10px #0000003f);
 }
 
 .shell .sidebar > nav {
@@ -581,8 +579,12 @@
     padding-inline: 4px;
   }
 
+  .shell .sidebar .data-chip > div {
+    min-width: 0;
+  }
+
   .shell .sidebar .data-chip strong {
-    max-width: 125px;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

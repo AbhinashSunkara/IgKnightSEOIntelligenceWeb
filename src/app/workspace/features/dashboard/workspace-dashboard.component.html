@@ -403,166 +403,194 @@
 
         <p class="error" *ngIf="vm.seoAnalysisMessage()">{{ vm.seoAnalysisMessage() }}</p>
 
-        <div class="route-scroll-heading" *ngIf="vm.seoAnalysis()?.recommendations?.length">
-          <div>
-            <h3>Recommendations</h3>
-            <p>Evidence-backed actions for your crawled pages.</p>
+        <div class="route-analysis-tabs" role="group" aria-label="Route analysis sections">
+          <button type="button" class="route-analysis-tab"
+            aria-controls="route-recommendations-panel"
+            [class.active]="routeAnalysisTab() === 'recommendations'"
+            [attr.aria-pressed]="routeAnalysisTab() === 'recommendations'"
+            (click)="routeAnalysisTab.set('recommendations')">
+            <span>Recommendations</span>
+            <span class="route-analysis-tab-count">{{ vm.seoAnalysis()?.recommendations?.length || 0 }}</span>
+          </button>
+          <button type="button" class="route-analysis-tab"
+            aria-controls="route-inventory-panel"
+            [class.active]="routeAnalysisTab() === 'inventory'"
+            [attr.aria-pressed]="routeAnalysisTab() === 'inventory'"
+            (click)="routeAnalysisTab.set('inventory')">
+            <span>Inventory</span>
+            <span class="route-analysis-tab-count">{{ vm.seoAnalysis()?.routes?.length || 0 }}</span>
+          </button>
+        </div>
+
+        <div id="route-recommendations-panel" class="route-analysis-panel" [hidden]="routeAnalysisTab() !== 'recommendations'">
+          <div class="route-scroll-heading" *ngIf="vm.seoAnalysis()?.recommendations?.length">
+            <div>
+              <h3>Recommendations</h3>
+              <p>Evidence-backed actions for your crawled pages.</p>
+            </div>
+            <span>Scroll within the list to review each action</span>
           </div>
-          <span>Scroll within the list to review more</span>
-        </div>
-        <div class="route-recommendations" role="region" aria-label="Route-level recommendations"
-          tabindex="0" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
-          <article class="panel recommendation-card" *ngFor="let recommendation of vm.seoAnalysis()?.recommendations">
-            <div class="recommendation-heading">
-              <div>
-                <span class="priority-badge" [class.priority-high]="recommendation.priority === 'High'" [class.priority-medium]="recommendation.priority === 'Medium'" [class.priority-low]="recommendation.priority === 'Low'">
-                  {{ recommendation.priority }} priority
-                </span>
-                <h3>{{ recommendation.title }}</h3>
-                <a class="recommendation-route-link" [href]="recommendation.routeUrl" target="_blank" rel="noopener noreferrer">
-                  <span>{{ recommendation.routeUrl }}</span>
-                  <i-lucide name="external-link" [size]="13" aria-hidden="true"></i-lucide>
-                </a>
-              </div>
-              <span class="confidence-badge">{{ recommendation.confidence }} confidence</span>
-            </div>
-            <p>{{ recommendation.priorityRationale }}</p>
-            <ul>
-              <li *ngFor="let evidence of recommendation.evidence">{{ evidence }}</li>
-            </ul>
-            <p><b>Suggested review:</b> {{ recommendation.recommendedAction }}</p>
-            <small>Evidence source: {{ recommendation.source }} · generated {{ recommendation.createdAt | date:'medium' }}</small>
-            <div
-              class="recommendation-draft"
-              *ngIf="recommendation.code === 'search-query-review'">
-              <h4>Editable suggestion drafts</h4>
-              <p>
-                The title combines the highest-impression observed query with the crawled page title (or H1) when needed. The description uses the crawled meta description only; it is left blank when none was observed rather than guessed. Review before adding changes to the queue.
-              </p>
-              <label>
-                Proposed page title
-                <textarea
-                  [ngModel]="vm.routeRecommendationDraft(recommendation).title"
-                  (ngModelChange)="vm.routeRecommendationDraft(recommendation).title = $event"
-                  [ngModelOptions]="{ standalone: true }"
-                  maxlength="200"
-                  rows="2">
-                </textarea>
-                <small class="draft-character-count">
-                  {{ vm.routeRecommendationDraft(recommendation).title.length }} characters · around 60 is a practical title-length guide
-                </small>
-              </label>
-              <label>
-                Proposed meta description
-                <textarea
-                  [ngModel]="vm.routeRecommendationDraft(recommendation).metaDescription"
-                  (ngModelChange)="vm.routeRecommendationDraft(recommendation).metaDescription = $event"
-                  [ngModelOptions]="{ standalone: true }"
-                  maxlength="300"
-                  rows="3">
-                </textarea>
-                <small class="draft-character-count">
-                  {{ vm.routeRecommendationDraft(recommendation).metaDescription.length }} characters · around 160 is a practical description-length guide
-                </small>
-              </label>
-              <div class="serp-preview" aria-label="Approximate search result preview">
-                <div class="serp-preview-heading">
-                  <strong>Search result preview</strong>
-                  <span>Approximate · Google may rewrite snippets</span>
-                </div>
-                <div class="serp-preview-result">
-                  <span class="serp-preview-url">{{ recommendation.routeUrl }}</span>
-                  <span class="serp-preview-title">
-                    {{ vm.routeRecommendationDraft(recommendation).title || 'Your page title will appear here' }}
+          <div class="route-recommendations" role="region" aria-label="Route-level recommendations"
+            tabindex="0" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
+            <article class="panel recommendation-card" *ngFor="let recommendation of vm.seoAnalysis()?.recommendations">
+              <div class="recommendation-heading">
+                <div>
+                  <span class="priority-badge" [class.priority-high]="recommendation.priority === 'High'" [class.priority-medium]="recommendation.priority === 'Medium'" [class.priority-low]="recommendation.priority === 'Low'">
+                    {{ recommendation.priority }} priority
                   </span>
-                  <span class="serp-preview-description">
-                    {{ vm.routeRecommendationDraft(recommendation).metaDescription || 'No crawled meta description is available to preview yet.' }}
-                  </span>
+                  <h3>{{ recommendation.title }}</h3>
+                  <a class="recommendation-route-link" [href]="recommendation.routeUrl" target="_blank" rel="noopener noreferrer">
+                    <span>{{ recommendation.routeUrl }}</span>
+                    <i-lucide name="external-link" [size]="13" aria-hidden="true"></i-lucide>
+                  </a>
                 </div>
+                <span class="confidence-badge">{{ recommendation.confidence }} confidence</span>
               </div>
-              <small *ngIf="vm.routeRecommendationDraft(recommendation).observedQuery">
-                Draft basis: “{{ vm.routeRecommendationDraft(recommendation).observedQuery }}” · observed query evidence shown above.
-              </small>
-              <small *ngIf="!vm.routeRecommendationDraft(recommendation).hasObservedMetaDescription">
-                No meta description was observed in the crawl, so a description draft was left blank rather than inferred from the title or query.
-              </small>
-              <small *ngIf="!vm.routeRecommendationDraft(recommendation).observedQuery">
-                No observed query was available; the title uses the crawled page title or H1 only.
-              </small>
-            </div>
-            <button
-              class="button ghost"
-              *ngIf="recommendation.code !== 'search-query-review' && !vm.isRecommendationQueued(recommendation.id)"
-              (click)="vm.addRecommendationToQueue(recommendation.id)"
-              [disabled]="vm.queueBusy()">
-              Add to optimization queue
-            </button>
-            <button
-              class="button primary"
-              *ngIf="recommendation.code === 'search-query-review' && !vm.isRecommendationQueued(recommendation.id)"
-              (click)="vm.addRecommendationToQueue(recommendation.id, vm.routeRecommendationDraftText(recommendation))"
-              [disabled]="vm.queueBusy() || !vm.routeRecommendationDraft(recommendation).title.trim()">
-              Add reviewed suggestions to optimization queue
-            </button>
-            <small *ngIf="vm.isRecommendationQueued(recommendation.id)">Already tracked in the persistent action queue.</small>
-          </article>
-        </div>
+              <p>{{ recommendation.priorityRationale }}</p>
+              <ul>
+                <li *ngFor="let evidence of recommendation.evidence">{{ evidence }}</li>
+              </ul>
+              <p><b>Suggested review:</b> {{ recommendation.recommendedAction }}</p>
+              <small>Evidence source: {{ recommendation.source }} · generated {{ recommendation.createdAt | date:'medium' }}</small>
+              <div
+                class="recommendation-draft"
+                *ngIf="recommendation.code === 'search-query-review'">
+                <h4>Editable suggestion drafts</h4>
+                <p>
+                  The title combines the highest-impression observed query with the crawled page title (or H1) when needed. The description uses the crawled meta description only; it is left blank when none was observed rather than guessed. Review before adding changes to the queue.
+                </p>
+                <label>
+                  Proposed page title
+                  <textarea
+                    [ngModel]="vm.routeRecommendationDraft(recommendation).title"
+                    (ngModelChange)="vm.routeRecommendationDraft(recommendation).title = $event"
+                    [ngModelOptions]="{ standalone: true }"
+                    maxlength="200"
+                    rows="2">
+                  </textarea>
+                  <small class="draft-character-count">
+                    {{ vm.routeRecommendationDraft(recommendation).title.length }} characters · around 60 is a practical title-length guide
+                  </small>
+                </label>
+                <label>
+                  Proposed meta description
+                  <textarea
+                    [ngModel]="vm.routeRecommendationDraft(recommendation).metaDescription"
+                    (ngModelChange)="vm.routeRecommendationDraft(recommendation).metaDescription = $event"
+                    [ngModelOptions]="{ standalone: true }"
+                    maxlength="300"
+                    rows="3">
+                  </textarea>
+                  <small class="draft-character-count">
+                    {{ vm.routeRecommendationDraft(recommendation).metaDescription.length }} characters · around 160 is a practical description-length guide
+                  </small>
+                </label>
+                <div class="serp-preview" aria-label="Approximate search result preview">
+                  <div class="serp-preview-heading">
+                    <strong>Search result preview</strong>
+                    <span>Approximate · Google may rewrite snippets</span>
+                  </div>
+                  <div class="serp-preview-result">
+                    <span class="serp-preview-url">{{ recommendation.routeUrl }}</span>
+                    <span class="serp-preview-title">
+                      {{ vm.routeRecommendationDraft(recommendation).title || 'Your page title will appear here' }}
+                    </span>
+                    <span class="serp-preview-description">
+                      {{ vm.routeRecommendationDraft(recommendation).metaDescription || 'No crawled meta description is available to preview yet.' }}
+                    </span>
+                  </div>
+                </div>
+                <small *ngIf="vm.routeRecommendationDraft(recommendation).observedQuery">
+                  Draft basis: “{{ vm.routeRecommendationDraft(recommendation).observedQuery }}” · observed query evidence shown above.
+                </small>
+                <small *ngIf="!vm.routeRecommendationDraft(recommendation).hasObservedMetaDescription">
+                  No meta description was observed in the crawl, so a description draft was left blank rather than inferred from the title or query.
+                </small>
+                <small *ngIf="!vm.routeRecommendationDraft(recommendation).observedQuery">
+                  No observed query was available; the title uses the crawled page title or H1 only.
+                </small>
+              </div>
+              <button
+                class="button ghost"
+                *ngIf="recommendation.code !== 'search-query-review' && !vm.isRecommendationQueued(recommendation.id)"
+                (click)="vm.addRecommendationToQueue(recommendation.id)"
+                [disabled]="vm.queueBusy()">
+                Add to optimization queue
+              </button>
+              <button
+                class="button primary"
+                *ngIf="recommendation.code === 'search-query-review' && !vm.isRecommendationQueued(recommendation.id)"
+                (click)="vm.addRecommendationToQueue(recommendation.id, vm.routeRecommendationDraftText(recommendation))"
+                [disabled]="vm.queueBusy() || !vm.routeRecommendationDraft(recommendation).title.trim()">
+                Add reviewed suggestions to optimization queue
+              </button>
+              <small *ngIf="vm.isRecommendationQueued(recommendation.id)">Already tracked in the persistent action queue.</small>
+            </article>
+          </div>
         <ng-template #noRouteRecommendations>
           <article class="panel history-empty">
             No recommendations meet the current evidence thresholds. Technical observations and low-volume queries remain available in the crawl and Search Console data.
           </article>
         </ng-template>
-
-        <div class="route-scroll-heading route-inventory-heading" *ngIf="vm.seoAnalysis()?.routes?.length">
-          <div>
-            <h3>Route inventory</h3>
-            <p>Observed crawl routes with their Search Console performance and top queries.</p>
-          </div>
-          <span>Scroll inside the table to explore</span>
         </div>
-        <article class="panel table-panel route-inventory" role="region" aria-label="Route inventory table"
-          tabindex="0" *ngIf="vm.seoAnalysis()?.routes?.length">
-          <table>
-            <thead>
-              <tr>
-                <th>Observed route</th>
-                <th>HTTP</th>
-                <th>Search queries</th>
-                <th>Clicks</th>
-                <th>Impressions</th>
-                <th>Top observed queries</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let route of vm.seoAnalysis()?.routes">
-                <td>
-                  <a class="route-inventory-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
-                    <span>{{ route.url }}</span>
-                  </a>
-                  <small class="route-inventory-meta">
-                    {{ route.title || 'Title not observed' }} ·
-                    {{ route.checkState === 'Checked' ? 'checked' : 'discovered, not checked' }}
-                    <span *ngIf="route.checkState === 'Checked'">{{ route.checkedAt | date:'short' }}</span>
-                  </small>
-                </td>
-                <td>{{ route.httpStatusCode ?? 'Unknown' }}</td>
-                <td>{{ route.queryCount | number }}</td>
-                <td>{{ route.clicks | number }}</td>
-                <td>{{ route.impressions | number }}</td>
-                <td>
-                  <span *ngFor="let query of route.topQueries.slice(0, 3)" class="route-query">
-                    <strong>{{ query.query }}</strong>
-                    <span class="route-query-metrics">
-                      <span>{{ query.impressions | number }} impressions</span>
-                      <span>{{ query.clicks | number }} clicks</span>
-                      <span>Pos. {{ query.position | number:'1.1-1' }}</span>
+
+        <div id="route-inventory-panel" class="route-analysis-panel" [hidden]="routeAnalysisTab() !== 'inventory'">
+          <div class="route-scroll-heading route-inventory-heading" *ngIf="vm.seoAnalysis()?.routes?.length">
+            <div>
+              <h3>Route inventory</h3>
+              <p>Observed crawl routes with their Search Console performance and top queries.</p>
+            </div>
+            <span>Scroll inside the table to explore</span>
+          </div>
+          <article class="panel table-panel route-inventory" role="region" aria-label="Route inventory table"
+            tabindex="0" *ngIf="vm.seoAnalysis()?.routes?.length; else noRouteInventory">
+            <table>
+              <thead>
+                <tr>
+                  <th>Observed route</th>
+                  <th>HTTP</th>
+                  <th>Search queries</th>
+                  <th>Clicks</th>
+                  <th>Impressions</th>
+                  <th>Top observed queries</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let route of vm.seoAnalysis()?.routes">
+                  <td>
+                    <a class="route-inventory-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
+                      <span>{{ route.url }}</span>
+                    </a>
+                    <small class="route-inventory-meta">
+                      {{ route.title || 'Title not observed' }} ·
+                      {{ route.checkState === 'Checked' ? 'checked' : 'discovered, not checked' }}
+                      <span *ngIf="route.checkState === 'Checked'">{{ route.checkedAt | date:'short' }}</span>
+                    </small>
+                  </td>
+                  <td>{{ route.httpStatusCode ?? 'Unknown' }}</td>
+                  <td>{{ route.queryCount | number }}</td>
+                  <td>{{ route.clicks | number }}</td>
+                  <td>{{ route.impressions | number }}</td>
+                  <td>
+                    <span *ngFor="let query of route.topQueries.slice(0, 3)" class="route-query">
+                      <strong>{{ query.query }}</strong>
+                      <span class="route-query-metrics">
+                        <span>{{ query.impressions | number }} impressions</span>
+                        <span>{{ query.clicks | number }} clicks</span>
+                        <span>Pos. {{ query.position | number:'1.1-1' }}</span>
+                      </span>
                     </span>
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+          <ng-template #noRouteInventory>
+            <article class="panel history-empty">
+              Run a technical crawl to build a route inventory for this site.
+            </article>
+          </ng-template>
+        </div>
       </section>
 
     </section>

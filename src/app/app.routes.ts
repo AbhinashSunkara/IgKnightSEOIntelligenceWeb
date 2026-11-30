@@ -66,6 +66,18 @@ export const routes: Routes = [
     }
   },
   {
+    path: 'about',
+    component: PublicInfoComponent,
+    data: {
+      page: 'about',
+      seo: {
+        title: 'About IgKnight Search Intelligence | IgKnight',
+        description: 'Learn about IgKnight Search Intelligence, its evidence-led SEO and GEO workflows, and how it relates to The IgKnight technology-learning platform.',
+        robots: 'index, follow'
+      }
+    }
+  },
+  {
     path: 'terms',
     component: PublicInfoComponent,
     data: {

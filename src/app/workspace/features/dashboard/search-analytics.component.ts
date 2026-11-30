@@ -1,3 +1,4 @@
+
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -273,7 +274,7 @@ function parseDay(value: string): Date {
         <div>
           <p class="eyebrow">PERFORMANCE ANALYTICS</p>
           <h2>Search visibility, visualized</h2>
-          <p class="sa-sub">Interactive views of your Search Console data. Hover, tap or use the arrow keys on a chart for detail.</p>
+          <p class="sa-sub">Interactive Search Console charts. Hover, tap, or use arrow keys for details.</p>
         </div>
         @if (days().length > 1) {
           <div class="sa-ranges" role="group" aria-label="Date range">
@@ -336,43 +337,46 @@ function parseDay(value: string): Date {
 
           @if (chart(); as c) {
             <div class="sa-chart-wrap">
-              <svg class="sa-chart" [attr.viewBox]="'0 0 ' + c.w + ' ' + c.h" role="img"
-                [attr.aria-label]="c.summary" tabindex="0"
-                (keydown)="onChartKey($event)" (pointerleave)="hoverIndex.set(null)" (blur)="hoverIndex.set(null)">
-                <defs>
-                  <linearGradient id="sa-area-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" class="sa-stop-top"></stop>
-                    <stop offset="100%" class="sa-stop-bottom"></stop>
-                  </linearGradient>
-                </defs>
+              <div class="sa-chart-scroll" role="region" aria-label="Search performance chart. Scroll horizontally on smaller screens to read every date.">
+                <svg class="sa-chart" [attr.viewBox]="'0 0 ' + c.w + ' ' + c.h" role="img"
+                  [attr.aria-label]="c.summary" tabindex="0"
+                  (keydown)="onChartKey($event)" (pointerleave)="hoverIndex.set(null)" (blur)="hoverIndex.set(null)">
+                  <defs>
+                    <linearGradient id="sa-area-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" class="sa-stop-top"></stop>
+                      <stop offset="100%" class="sa-stop-bottom"></stop>
+                    </linearGradient>
+                  </defs>
 
-                @for (tick of c.yTicks; track tick.label) {
-                  <line class="sa-grid" [attr.x1]="c.padL" [attr.x2]="c.w - c.padR" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
-                  <text class="sa-axis" [attr.x]="c.padL - 10" [attr.y]="tick.y + 3.5" text-anchor="end">{{ tick.label }}</text>
-                }
-                @for (label of c.xLabels; track label.x) {
-                  <text class="sa-axis" [attr.x]="label.x" [attr.y]="c.h - 8" [attr.text-anchor]="label.anchor">{{ label.text }}</text>
-                }
+                  @for (tick of c.yTicks; track tick.label) {
+                    <line class="sa-grid" [attr.x1]="c.padL" [attr.x2]="c.w - c.padR" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
+                    <text class="sa-axis" [attr.x]="c.padL - 10" [attr.y]="tick.y + 3.5" text-anchor="end">{{ tick.label }}</text>
+                  }
+                  @for (label of c.xLabels; track label.x) {
+                    <text class="sa-axis" [attr.x]="label.x" [attr.y]="c.h - 8" [attr.text-anchor]="label.anchor">{{ label.text }}</text>
+                  }
 
-                <line class="sa-avg" [attr.x1]="c.padL" [attr.x2]="c.w - c.padR" [attr.y1]="c.avgY" [attr.y2]="c.avgY"></line>
+                  <line class="sa-avg" [attr.x1]="c.padL" [attr.x2]="c.w - c.padR" [attr.y1]="c.avgY" [attr.y2]="c.avgY"></line>
 
-                @for (key of [metric()]; track key) {
-                  <g class="sa-series">
-                    <path class="sa-area" [attr.d]="c.areaPath" fill="url(#sa-area-fill)"></path>
-                    <path class="sa-line" [attr.d]="c.linePath" pathLength="1"></path>
-                  </g>
-                }
+                  @for (key of [metric()]; track key) {
+                    <g class="sa-series">
+                      <path class="sa-area" [attr.d]="c.areaPath" fill="url(#sa-area-fill)"></path>
+                      <path class="sa-line" [attr.d]="c.linePath" pathLength="1"></path>
+                    </g>
+                  }
 
-                @if (hoverPoint(); as p) {
-                  <line class="sa-cross" [attr.x1]="p.x" [attr.x2]="p.x" [attr.y1]="c.padT" [attr.y2]="c.h - c.padB"></line>
-                  <circle class="sa-dot-halo" [attr.cx]="p.x" [attr.cy]="p.y" r="10"></circle>
-                  <circle class="sa-dot" [attr.cx]="p.x" [attr.cy]="p.y" r="4.5"></circle>
-                }
+                  @if (hoverPoint(); as p) {
+                    <line class="sa-cross" [attr.x1]="p.x" [attr.x2]="p.x" [attr.y1]="c.padT" [attr.y2]="c.h - c.padB"></line>
+                    <circle class="sa-dot-halo" [attr.cx]="p.x" [attr.cy]="p.y" r="10"></circle>
+                    <circle class="sa-dot" [attr.cx]="p.x" [attr.cy]="p.y" r="4.5"></circle>
+                  }
 
-                <rect class="sa-hit" [attr.x]="c.padL" [attr.y]="c.padT"
-                  [attr.width]="c.w - c.padL - c.padR" [attr.height]="c.h - c.padT - c.padB"
-                  (pointermove)="onChartMove($event, c)"></rect>
-              </svg>
+                  <rect class="sa-hit" [attr.x]="c.padL" [attr.y]="c.padT"
+                    [attr.width]="c.w - c.padL - c.padR" [attr.height]="c.h - c.padT - c.padB"
+                    (pointermove)="onChartMove($event, c)"></rect>
+                </svg>
+              </div>
+              <p class="sa-scroll-hint" aria-hidden="true">Swipe or scroll to explore the full chart</p>
 
               @if (hoverPoint(); as p) {
                 <div class="sa-tooltip" [style.left.%]="tooltipLeft(p.x, c.w)" role="status">
@@ -393,38 +397,41 @@ function parseDay(value: string): Date {
             <div class="sa-card-head">
               <div>
                 <h3>Opportunity map</h3>
-                <p>Each bubble is a query. Further left ranks higher and higher up earns more clicks per view. Bubble size shows impressions.</p>
+                <p>Left = better ranking; higher = higher CTR (nonlinear scale); bubble size = impressions.</p>
               </div>
             </div>
             @if (map(); as m) {
               <div class="sa-chart-wrap">
-                <svg class="sa-chart sa-map-chart" [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h" role="img"
-                  aria-label="Bubble chart of queries by average position and click-through rate">
-                  <defs>
-                    <radialGradient id="sa-g-gap" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffb184"></stop><stop offset="100%" stop-color="#f0562b"></stop></radialGradient>
-                    <radialGradient id="sa-g-striking" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#9aabff"></stop><stop offset="100%" stop-color="#4f6bed"></stop></radialGradient>
-                    <radialGradient id="sa-g-strong" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#7fe6d9"></stop><stop offset="100%" stop-color="#12a79a"></stop></radialGradient>
-                    <radialGradient id="sa-g-other" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#cfd6e2"></stop><stop offset="100%" stop-color="#97a3b7"></stop></radialGradient>
-                  </defs>
-                  <rect class="sa-band" [attr.x]="m.bandX" [attr.y]="m.padT" [attr.width]="m.bandWidth" [attr.height]="m.h - m.padT - m.padB" rx="10"></rect>
-                  <text class="sa-band-label" [attr.x]="m.bandX + m.bandWidth / 2" [attr.y]="m.padT + 14" text-anchor="middle">STRIKING DISTANCE · POSITIONS 4–20</text>
-                  @for (tick of m.yTicks; track tick.label) {
-                    <line class="sa-grid" [attr.x1]="m.padL" [attr.x2]="m.w - m.padR" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
-                    <text class="sa-axis" [attr.x]="m.padL - 10" [attr.y]="tick.y + 3.5" text-anchor="end">{{ tick.label }}</text>
-                  }
-                  @for (tick of m.xTicks; track tick.label) {
-                    <text class="sa-axis" [attr.x]="tick.x" [attr.y]="m.h - 14" text-anchor="middle">{{ tick.label }}</text>
-                  }
-                  <text class="sa-axis-title" [attr.x]="(m.padL + m.w - m.padR) / 2" [attr.y]="m.h - 1" text-anchor="middle">Average position</text>
-                  <path class="sa-curve" [attr.d]="m.curve"></path>
-                  @for (b of m.bubbles; track b.id) {
-                    <circle class="sa-bubble" [class]="'zone-' + b.zone" [attr.cx]="b.cx" [attr.cy]="b.cy" [attr.r]="b.r"
-                      [style.animation-delay.ms]="b.id * 14" tabindex="0" role="img"
-                      [attr.aria-label]="b.query + ', position ' + (b.position | number: '1.1-1') + ', ' + (b.impressions | number) + ' impressions'"
-                      (pointerenter)="hoverBubble.set(b.id)" (pointerleave)="hoverBubble.set(null)"
-                      (focus)="hoverBubble.set(b.id)" (blur)="hoverBubble.set(null)"></circle>
-                  }
-                </svg>
+                <div class="sa-chart-scroll" role="region" aria-label="Query opportunity map. Scroll horizontally on smaller screens to inspect all positions.">
+                  <svg class="sa-chart sa-map-chart" [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h" role="img"
+                    aria-label="Bubble chart of queries by average position and click-through rate, using a nonlinear CTR scale">
+                    <defs>
+                      <radialGradient id="sa-g-gap" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffb184"></stop><stop offset="100%" stop-color="#f0562b"></stop></radialGradient>
+                      <radialGradient id="sa-g-striking" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#9aabff"></stop><stop offset="100%" stop-color="#4f6bed"></stop></radialGradient>
+                      <radialGradient id="sa-g-strong" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#7fe6d9"></stop><stop offset="100%" stop-color="#12a79a"></stop></radialGradient>
+                      <radialGradient id="sa-g-other" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#cfd6e2"></stop><stop offset="100%" stop-color="#97a3b7"></stop></radialGradient>
+                    </defs>
+                    <rect class="sa-band" [attr.x]="m.bandX" [attr.y]="m.padT" [attr.width]="m.bandWidth" [attr.height]="m.h - m.padT - m.padB" rx="10"></rect>
+                    <text class="sa-band-label" [attr.x]="m.bandX + m.bandWidth / 2" [attr.y]="m.padT + 14" text-anchor="middle">STRIKING DISTANCE · POSITIONS 4–20</text>
+                    @for (tick of m.yTicks; track tick.label) {
+                      <line class="sa-grid" [attr.x1]="m.padL" [attr.x2]="m.w - m.padR" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
+                      <text class="sa-axis" [attr.x]="m.padL - 10" [attr.y]="tick.y + 3.5" text-anchor="end">{{ tick.label }}</text>
+                    }
+                    @for (tick of m.xTicks; track tick.label) {
+                      <text class="sa-axis" [attr.x]="tick.x" [attr.y]="m.h - 14" text-anchor="middle">{{ tick.label }}</text>
+                    }
+                    <text class="sa-axis-title" [attr.x]="(m.padL + m.w - m.padR) / 2" [attr.y]="m.h - 1" text-anchor="middle">Average position</text>
+                    <path class="sa-curve" [attr.d]="m.curve"></path>
+                    @for (b of m.bubbles; track b.id) {
+                      <circle class="sa-bubble" [class]="'zone-' + b.zone" [attr.cx]="b.cx" [attr.cy]="b.cy" [attr.r]="b.r"
+                        [style.animation-delay.ms]="b.id * 14" tabindex="0" role="img"
+                        [attr.aria-label]="b.query + ', position ' + (b.position | number: '1.1-1') + ', ' + (b.impressions | number) + ' impressions'"
+                        (pointerenter)="hoverBubble.set(b.id)" (pointerleave)="hoverBubble.set(null)"
+                        (focus)="hoverBubble.set(b.id)" (blur)="hoverBubble.set(null)"></circle>
+                    }
+                  </svg>
+                </div>
+                <p class="sa-scroll-hint" aria-hidden="true">Swipe or scroll to explore all ranking positions</p>
                 @if (bubbleTip(); as b) {
                   <div class="sa-tooltip sa-bubble-tip" [style.left.%]="tooltipLeft(b.cx, m.w)" [style.top.%]="b.cy / m.h * 100" role="status">
                     <strong>{{ b.query }}</strong>
@@ -547,8 +554,10 @@ function parseDay(value: string): Date {
   styles: [`
     :host { display: block; }
     .sa { display: grid; gap: 16px; margin: 22px 0 8px; color: #172033; }
-    .sa-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-    .sa-head h2 { font-size: 22px; letter-spacing: -0.5px; }
+    .sa-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .sa-head > div:first-child { min-width: 0; flex: 1 1 320px; }
+    .sa-head > .sa-ranges { flex: none; }
+    .sa-head h2 { max-width: 32ch; font-size: 22px; line-height: 1.2; letter-spacing: -0.5px; overflow-wrap: break-word; }
     .sa-sub { margin-top: 6px; font-size: 12px; color: #748095; max-width: 560px; line-height: 1.55; }
     .sa-ranges { display: inline-flex; padding: 4px; gap: 2px; background: #eef0f6; border-radius: 12px; }
     .sa-ranges button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; color: #5b6880; cursor: pointer; transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
@@ -566,7 +575,7 @@ function parseDay(value: string): Date {
     .sa-message p { font-size: 12px; color: #748095; }
 
     .sa-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .sa-tile { position: relative; display: grid; gap: 4px; text-align: left; padding: 16px 18px 46px; background: linear-gradient(180deg, #fff, #fafbfe); border: 1px solid #e6e9f0; border-radius: 16px; overflow: hidden; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04); transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease; }
+    .sa-tile { position: relative; display: grid; min-width: 0; gap: 4px; text-align: left; padding: 16px 18px 46px; background: linear-gradient(180deg, #fff, #fafbfe); border: 1px solid #e6e9f0; border-radius: 16px; overflow: hidden; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04); transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease; }
     .sa-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(23, 32, 51, 0.1); }
     .sa-tile.active { border-color: var(--tile-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tile-accent) 18%, transparent), 0 14px 30px rgba(23, 32, 51, 0.1); }
     .sa-tile-static { cursor: default; }
@@ -587,8 +596,10 @@ function parseDay(value: string): Date {
     .sa-key-line { display: inline-block; width: 18px; height: 3px; border-radius: 3px; background: var(--sa-accent, #ff7927); }
     .sa-key-dash { display: inline-block; width: 18px; height: 0; border-top: 2px dashed #9aa6b8; }
 
-    .sa-chart-wrap { position: relative; }
+    .sa-chart-wrap { position: relative; min-width: 0; }
+    .sa-chart-scroll { min-width: 0; }
     .sa-chart { width: 100%; height: auto; display: block; outline: none; overflow: visible; }
+    .sa-hero .sa-chart-wrap { max-width: 640px; margin-inline: auto; }
     .sa-chart:focus-visible { outline: 2px solid var(--sa-accent, #ff7927); outline-offset: 4px; border-radius: 8px; }
     .sa-grid { stroke: #edf0f5; stroke-width: 1; }
     .sa-axis { font-family: 'DM Mono', monospace; font-size: 10px; fill: #98a2b5; }
@@ -602,19 +613,21 @@ function parseDay(value: string): Date {
     .sa-dot { fill: #fff; stroke: var(--sa-accent, #ff7927); stroke-width: 3; }
     .sa-dot-halo { fill: var(--sa-accent, #ff7927); opacity: 0.18; }
     .sa-hit { fill: transparent; cursor: crosshair; }
-    .sa-tooltip { position: absolute; top: 4px; transform: translateX(-50%); min-width: 150px; padding: 10px 12px; border-radius: 12px; background: rgba(17, 24, 39, 0.94); color: #f3f6fb; box-shadow: 0 16px 36px rgba(17, 24, 39, 0.3); pointer-events: none; z-index: 2; animation: sa-tip 0.16s ease both; backdrop-filter: blur(6px); }
+    .sa-tooltip { position: absolute; top: 4px; transform: translateX(-50%); box-sizing: border-box; min-width: 150px; max-width: calc(100% - 24px); padding: 10px 12px; border-radius: 12px; background: rgba(17, 24, 39, 0.94); color: #f3f6fb; box-shadow: 0 16px 36px rgba(17, 24, 39, 0.3); pointer-events: none; z-index: 2; animation: sa-tip 0.16s ease both; backdrop-filter: blur(6px); }
     .sa-tooltip strong { display: block; margin-bottom: 6px; font-size: 12px; }
     .sa-tooltip div { display: flex; justify-content: space-between; gap: 18px; font-size: 11px; line-height: 1.8; }
     .sa-tooltip span { color: #a7b2c6; }
-    .sa-bubble-tip { transform: translate(-50%, calc(-100% - 16px)); top: auto; max-width: 240px; }
+    .sa-scroll-hint { display: none; }
+    .sa-bubble-tip { transform: translate(-50%, calc(-100% - 16px)); top: auto; max-width: min(240px, calc(100% - 24px)); }
     .sa-bubble-tip strong { overflow-wrap: anywhere; }
 
-    .sa-grid-two { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .sa-stack { display: grid; gap: 16px; }
+    .sa-grid-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+    .sa-map .sa-chart-wrap { max-width: 820px; margin-inline: auto; }
+    .sa-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     .sa-band { fill: rgba(79, 107, 237, 0.06); stroke: rgba(79, 107, 237, 0.18); stroke-dasharray: 3 4; }
     .sa-band-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1px; fill: #7b8bd9; }
     .sa-curve { fill: none; stroke: #9aa6b8; stroke-width: 2; stroke-dasharray: 6 5; }
-    .sa-bubble { stroke: #fff; stroke-width: 2; opacity: 0.9; cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; animation: sa-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .sa-bubble { stroke: #fff; stroke-width: 1.5; opacity: 0.78; cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; animation: sa-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; transition: opacity 0.2s ease, filter 0.2s ease; }
     .sa-bubble:hover, .sa-bubble:focus-visible { opacity: 1; filter: drop-shadow(0 6px 12px rgba(23, 32, 51, 0.3)); stroke: #172033; }
     circle.zone-gap { fill: url(#sa-g-gap); }
     circle.zone-striking { fill: url(#sa-g-striking); }
@@ -692,7 +705,18 @@ function parseDay(value: string): Date {
     }
     @media (max-width: 600px) {
       .sa-card { padding: 16px 14px 18px; }
-      .sa-bars li { grid-template-columns: 1fr 60px; }
+      .sa-chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-color: #aab5c5 #eef0f6; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+      .sa-chart-scroll::-webkit-scrollbar { height: 7px; }
+      .sa-chart-scroll::-webkit-scrollbar-thumb { border-radius: 7px; background: #aab5c5; }
+      .sa-chart-scroll::-webkit-scrollbar-track { border-radius: 7px; background: #eef0f6; }
+      .sa-chart { min-width: 640px; }
+      .sa-map-chart { min-width: 680px; }
+      .sa-scroll-hint { display: block; margin: 3px 2px 0; color: #788397; font-size: 10px; line-height: 1.4; }
+      .sa-tooltip { left: 50% !important; }
+      .sa-bubble-tip { top: 4px !important; transform: translateX(-50%); }
+      .sa-stack { grid-template-columns: 1fr; }
+      .sa-bars li { grid-template-columns: minmax(0, 1fr) 60px; }
+      .sa-bar-label { min-width: 0; }
       .sa-bars .sa-bar-track { grid-column: 1 / -1; grid-row: 2; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -894,21 +918,24 @@ export class SearchAnalyticsComponent implements OnInit {
     }
 
     const w = 760;
-    const h = 360;
+    const h = 320;
     const padL = 52;
     const padR = 20;
     const padT = 16;
     const padB = 44;
     const xOf = (position: number): number => padL + ((position - 1) / 29) * (w - padL - padR);
-    const yOf = (ctrPercent: number): number =>
-      padT + (1 - Math.sqrt(Math.min(ctrPercent, MAP_MAX_CTR) / MAP_MAX_CTR)) * (h - padT - padB);
+    // Spread the many low-CTR queries without clipping the expected-CTR curve.
+    const yOf = (ctrPercent: number): number => {
+      const normalizedCtr = Math.min(ctrPercent, MAP_MAX_CTR) / MAP_MAX_CTR;
+      return padT + (1 - Math.pow(normalizedCtr, 0.35)) * (h - padT - padB);
+    };
     const maxImpressions = Math.max(...items.map(item => item.impressions));
     const bubbles: Bubble[] = items.map((item, id) => ({
       ...item,
       id,
       cx: xOf(item.position),
       cy: yOf(item.ctr * 100),
-      r: 5 + 15 * Math.sqrt(item.impressions / maxImpressions)
+      r: 3.5 + 8.5 * Math.sqrt(item.impressions / maxImpressions)
     }));
     const curvePoints: Point[] = [];
     for (let position = 1; position <= 30; position += 0.5) {
