@@ -4,8 +4,7 @@
     .info-header{position:relative;z-index:2;display:flex;min-height:72px;align-items:center;justify-content:space-between;gap:18px;padding:0 max(calc((100vw - 1120px)/2),32px);border-bottom:1px solid #e6e8e8;background:#fff}
     .brand{display:flex;align-items:center;gap:9px;color:#21324a;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
     .brand>span:last-child{display:grid;gap:3px}.brand small{color:#8491a3;font-size:7px;letter-spacing:1px}
-    .brand-mark{display:grid;width:31px;height:31px;place-items:center;border-radius:9px;background:#14243b;color:#ff9a5e;font-size:17px}
-    .brand-mark img{display:block;width:100%;height:100%;border-radius:inherit}
+    .brand-mark{display:block;width:36px;height:36px;flex:none;border-radius:10px;filter:drop-shadow(0 4px 9px #14243b30)}
     .info-header nav{display:flex;align-items:center;gap:22px}
     .info-header nav a,.header-action{color:#6e7c90;font-size:10px;font-weight:700;text-decoration:none}
     .info-header nav a.active,.info-header nav a:hover,.header-action:hover{color:#c86636}
@@ -92,5 +91,39 @@
       .info-header nav a,.header-action{font-size:11px}
       .info-hero>p:not(.eyebrow){font-size:13px}
       .info-bottom .primary-action{font-size:11px}
+    }
+    .about-hero{padding-bottom:34px}
+    .about-brand-lockup{position:relative;z-index:1;display:flex;align-items:center;gap:18px;margin-bottom:28px}
+    .about-logo{display:block;width:88px;height:88px;flex:none;border-radius:20px;filter:drop-shadow(0 12px 20px #14243b30)}
+    .about-brand-lockup .eyebrow{margin:0 0 6px}
+    .about-brand-name{margin:0;color:#21324a;font-size:25px;font-weight:800;letter-spacing:-.7px}
+    .about-brand-label{color:#8491a3;font-size:9px;font-weight:700;letter-spacing:1.3px}
+    .about-hero h1{margin-top:0}
+    .about-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1056px;margin:0 auto 18px}
+    .about-overview article{padding:21px;border:1px solid #e6e7e4;border-radius:10px;background:#fff;box-shadow:0 8px 28px #21304708}
+    .about-overview article>span{color:#bd6940;font-family:'DM Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.8px}
+    .about-overview h2{margin:11px 0 7px;color:#2a3b53;font-size:16px;letter-spacing:-.3px}
+    .about-overview p,.about-parent p:last-child{margin:0;color:#68778c;font-size:12px;line-height:1.75}
+    .about-approach{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;max-width:1056px;padding:24px 25px;margin:0 auto 18px;border-radius:11px;background:#172a43;color:#fff}
+    .about-approach .eyebrow{color:#ffb181}
+    .about-approach h2{margin:9px 0 0;font-size:21px;letter-spacing:-.5px}
+    .about-approach ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+    .about-approach li{display:flex;gap:9px;color:#d0d8e3;font-size:12px;line-height:1.55}
+    .about-approach li:before{color:#ffb181;content:"✓"}
+    .about-parent{display:flex;max-width:1056px;align-items:center;justify-content:space-between;gap:24px;padding:22px 25px;margin:0 auto 24px;border:1px solid #e6e7e4;border-radius:10px;background:#fff}
+    .about-parent>div{max-width:720px}
+    .about-parent .eyebrow{margin:0 0 7px}
+    .about-parent h2{margin:0 0 8px;color:#293a52;font-size:18px;letter-spacing:-.4px}
+    .about-parent>a{display:inline-flex;flex:none;align-items:center;gap:8px;padding:10px 13px;border:1px solid #e6e9ed;border-radius:8px;background:#fff;color:#34465d;font-size:11px;font-weight:800;text-decoration:none}
+    .about-parent>a:hover{border-color:#e9a47e;color:#b85a28}
+    @media(max-width:900px){.about-overview,.about-approach,.about-parent{margin-right:22px;margin-left:22px}}
+    @media(max-width:650px){
+      .about-brand-lockup{gap:13px;margin-bottom:23px}
+      .about-logo{width:68px;height:68px;border-radius:16px}
+      .about-brand-name{font-size:22px}
+      .about-overview{grid-template-columns:1fr;margin-right:14px;margin-left:14px}
+      .about-overview article{padding:18px}
+      .about-approach{grid-template-columns:1fr;gap:16px;padding:19px;margin-right:14px;margin-left:14px}
+      .about-parent{align-items:flex-start;flex-direction:column;padding:19px;margin-right:14px;margin-left:14px}
     }
   

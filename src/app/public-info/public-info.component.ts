@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-type PublicInfoPage = 'guide' | 'terms' | 'privacy';
+type PublicInfoPage = 'about' | 'guide' | 'terms' | 'privacy';
 
 interface GuideSection {
   id: string;
@@ -354,7 +354,7 @@ export class PublicInfoComponent {
     this.route.data.subscribe(data => {
       const requestedPage = data['page'];
       this.page.set(
-        requestedPage === 'terms' || requestedPage === 'privacy'
+        requestedPage === 'about' || requestedPage === 'terms' || requestedPage === 'privacy'
           ? requestedPage
           : 'guide'
       );

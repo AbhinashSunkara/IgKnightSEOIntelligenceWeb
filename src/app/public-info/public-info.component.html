@@ -2,10 +2,11 @@
     <main class="info-page">
       <header class="info-header">
         <a class="brand" routerLink="/" aria-label="IgKnight home">
-          <span class="brand-mark"><img src="/favicon.svg" alt=""></span>
+          <img class="brand-mark" src="/favicon.svg" alt="">
           <span>IgKnight <small>SEARCH INTELLIGENCE</small></span>
         </a>
         <nav>
+          <a routerLink="/about" routerLinkActive="active">About</a>
           <a routerLink="/guide" routerLinkActive="active">Product guide</a>
           <a routerLink="/terms" routerLinkActive="active">Terms</a>
           <a routerLink="/privacy" routerLinkActive="active">Privacy</a>
@@ -13,6 +14,7 @@
         <a class="header-action" routerLink="/login">Open workspace <span>↗</span></a>
       </header>
 
+      <ng-container *ngIf="page() !== 'about'; else aboutPage">
       <ng-container *ngIf="page() === 'guide'; else policyPage">
         <section class="info-hero guide-hero">
           <p class="eyebrow"><i></i> THE IGKNIGHT FIELD GUIDE</p>
@@ -105,9 +107,65 @@
           </div>
         </section>
       </ng-template>
+      </ng-container>
+
+      <ng-template #aboutPage>
+        <section class="info-hero about-hero" aria-labelledby="about-title">
+          <div class="about-brand-lockup">
+            <img class="about-logo" src="/favicon.svg" alt="IgKnight Search Intelligence logo">
+            <div>
+              <p class="eyebrow"><i></i> ABOUT IGKNIGHT</p>
+              <p class="about-brand-name">IgKnight</p>
+              <span class="about-brand-label">SEARCH INTELLIGENCE</span>
+            </div>
+          </div>
+          <h1 id="about-title">SEO and GEO decisions, <em>grounded in evidence.</em></h1>
+          <p>IgKnight Search Intelligence brings search data, site diagnostics, and practical review workflows together so teams can decide what to improve next—and understand what the evidence can and cannot tell them.</p>
+        </section>
+
+        <section class="about-overview" aria-label="What IgKnight Search Intelligence does">
+          <article>
+            <span>01 / UNDERSTAND</span>
+            <h2>See your search performance</h2>
+            <p>Connect an authorized Google Search Console property or import a report to review clicks, impressions, queries, pages, and ranking opportunities.</p>
+          </article>
+          <article>
+            <span>02 / DIAGNOSE</span>
+            <h2>Find issues worth investigating</h2>
+            <p>Explore bounded site-crawl findings, technical SEO checks, keyword research, and content-readiness signals in one workspace.</p>
+          </article>
+          <article>
+            <span>03 / REVIEW</span>
+            <h2>Keep people in control</h2>
+            <p>Turn findings into reviewable next steps. Observations, estimates, and sampled AI-search results are identified as different kinds of evidence.</p>
+          </article>
+        </section>
+
+        <section class="about-approach" aria-labelledby="about-approach-title">
+          <div>
+            <p class="eyebrow">HOW WE THINK ABOUT SEARCH</p>
+            <h2 id="about-approach-title">A decision aid, not an oracle.</h2>
+          </div>
+          <ul>
+            <li>Make the source and reporting window clear.</li>
+            <li>Separate measured results from estimates and samples.</li>
+            <li>Let people review proposed work before acting.</li>
+            <li>Never promise rankings, traffic, or AI citations.</li>
+          </ul>
+        </section>
+
+        <section class="about-parent" aria-labelledby="about-parent-title">
+          <div>
+            <p class="eyebrow">PART OF THE IGKNIGHT ECOSYSTEM</p>
+            <h2 id="about-parent-title">A separate product from The IgKnight learning platform.</h2>
+            <p>The IgKnight helps people learn technology through programming and web-development paths, coding challenges, assessments, interview preparation, browser-based developer tools, and shareable portfolios. IgKnight Search Intelligence is its separate SEO and search-visibility product.</p>
+          </div>
+          <a href="https://theigknight.com/" target="_blank" rel="noopener noreferrer">Explore The IgKnight <span aria-hidden="true">↗</span></a>
+        </section>
+      </ng-template>
 
       <section class="info-bottom">
-        <div><p class="eyebrow">NEED A QUICK START?</p><h2>Follow the guide from setup to measurement.</h2></div>
+        <div><p class="eyebrow">{{ page() === 'about' ? 'START HERE' : 'NEED A QUICK START?' }}</p><h2>{{ page() === 'about' ? 'Explore how the workspace works.' : 'Follow the guide from setup to measurement.' }}</h2></div>
         <a class="primary-action" routerLink="/guide">Explore the product guide <span>→</span></a>
       </section>
     </main>
