@@ -1,7 +1,7 @@
 <section *ngIf="vm.view() === 'technical-audit'" class="page technical-audit-page">
 
-      <div class="section-heading row">
-        <div>
+      <div class="section-heading row audit-page-heading">
+        <div class="audit-page-heading-copy">
           <p class="eyebrow">CRAWL AND INDEXABILITY</p>
           <h2>Find and prioritize site issues</h2>
           <p>
@@ -9,13 +9,18 @@
           </p>
         </div>
 
-        <button
-          class="button primary"
-          (click)="vm.startCrawl()"
-          [disabled]="vm.crawling() || vm.deepCrawling()">
-
-          {{ vm.crawling() ? 'Crawling…' : (vm.deepCrawling() ? 'Deep crawl running…' : 'Run quick crawl') }}
-        </button>
+        <div class="audit-page-actions">
+          <app-section-help
+            label="Technical audit"
+            description="Crawl pages to review observed technical issues, route status and optional Google index checks. Results cover only discovered or checked pages and are review guidance, not proof of rankings or indexing.">
+          </app-section-help>
+          <button
+            class="button primary"
+            (click)="vm.startCrawl()"
+            [disabled]="vm.crawling() || vm.deepCrawling()">
+            {{ vm.crawling() ? 'Crawling…' : (vm.deepCrawling() ? 'Deep crawl running…' : 'Run quick crawl') }}
+          </button>
+        </div>
       </div>
 
       <p class="info" *ngIf="vm.queueMessage()">
@@ -26,6 +31,18 @@
       </p>
 
       <article class="panel crawl">
+
+        <div class="crawl-setup-heading">
+          <div>
+            <p class="eyebrow">CRAWL CONFIGURATION</p>
+            <h3>Choose a starting URL</h3>
+            <p>The crawl begins from this address. Use a URL on the site you want to inspect.</p>
+          </div>
+          <app-section-help
+            label="Crawl configuration"
+            description="A quick crawl checks up to 50 routes. You can queue a broader background crawl for 250 or 500 routes; robots.txt rules are respected.">
+          </app-section-help>
+        </div>
 
         <label>
           Start URL
@@ -107,7 +124,13 @@
       <div class="audit-grid" *ngIf="vm.crawlSnapshot() as crawl">
 
         <article class="panel audit-score">
-          <span class="audit-status-label">LATEST CRAWL</span>
+          <div class="audit-score-heading">
+            <span class="audit-status-label">LATEST CRAWL</span>
+            <app-section-help
+              label="Latest crawl summary"
+              description="Shows this crawl's run status, discovered and checked page counts, and open findings. It deliberately does not create a single site score.">
+            </app-section-help>
+          </div>
           <div class="audit-run-summary">
             <div>
               <small>Status</small>
@@ -137,6 +160,10 @@
                 </span>
               </p>
             </div>
+            <app-section-help
+              label="Crawl comparison"
+              description="Route and HTTP status changes compared with the previous completed crawl. Newly observed or missing routes reflect crawl discovery and coverage, not confirmed site changes.">
+            </app-section-help>
           </div>
           <div class="automation-summary">
             <div>
@@ -178,15 +205,22 @@
               <h3>Issues to review <span>{{ vm.openAuditFindingCount() }} open</span></h3>
               <p>Start with critical and high issues. Open a finding for its evidence and suggested next step.</p>
             </div>
-            <span class="audit-results-count">
-              Showing {{ displayedFindings().length }} of {{ vm.visibleAuditFindings().length }}
-            </span>
+            <div class="audit-findings-meta">
+              <span class="audit-results-count">
+                Showing {{ displayedFindings().length }} of {{ vm.visibleAuditFindings().length }}
+              </span>
+              <app-section-help
+                label="Audit findings"
+                description="Findings are observations from pages checked in the selected crawl. Expand one to review its evidence and suggested action before making changes.">
+              </app-section-help>
+            </div>
           </div>
 
           <div class="audit-severity-summary">
             <button
               type="button"
               class="severity-critical"
+              title="Filter findings to critical severity"
               [class.selected]="vm.auditFindingSeverity() === 'Critical'"
               [attr.aria-pressed]="vm.auditFindingSeverity() === 'Critical'"
               (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'Critical' ? 'All' : 'Critical')">
@@ -197,6 +231,7 @@
             <button
               type="button"
               class="severity-high"
+              title="Filter findings to high severity"
               [class.selected]="vm.auditFindingSeverity() === 'High'"
               [attr.aria-pressed]="vm.auditFindingSeverity() === 'High'"
               (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'High' ? 'All' : 'High')">
@@ -207,6 +242,7 @@
             <button
               type="button"
               class="severity-medium"
+              title="Filter findings to medium severity"
               [class.selected]="vm.auditFindingSeverity() === 'Medium'"
               [attr.aria-pressed]="vm.auditFindingSeverity() === 'Medium'"
               (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'Medium' ? 'All' : 'Medium')">
@@ -217,6 +253,7 @@
             <button
               type="button"
               class="severity-low"
+              title="Filter findings to low severity"
               [class.selected]="vm.auditFindingSeverity() === 'Low'"
               [attr.aria-pressed]="vm.auditFindingSeverity() === 'Low'"
               (click)="vm.auditFindingSeverity.set(vm.auditFindingSeverity() === 'Low' ? 'All' : 'Low')">
@@ -312,7 +349,7 @@
       </div>
 
       <details class="audit-section-disclosure" *ngIf="vm.crawlSnapshot() as crawl">
-        <summary>
+        <summary title="Inspect discovered URLs and the metadata observed during this crawl. Checked and unchecked routes are identified separately.">
           <span>Explore discovered routes</span>
           <small>{{ crawl.routes.length }} URLs discovered</small>
         </summary>
@@ -322,7 +359,13 @@
             <h3>Discovered route inventory</h3>
             <p>HTTP and page metadata reflect the time of this crawl, not current live status. “No robots directive observed” means no robots meta or X-Robots-Tag instruction was seen in the fetched response; it does not confirm Google indexing.</p>
           </div>
-          <span>{{ crawl.routes.length }} routes</span>
+          <div class="audit-panel-tools">
+            <span>{{ crawl.routes.length }} routes</span>
+            <app-section-help
+              label="Discovered route inventory"
+              description="Shows URLs found through crawl discovery and the metadata observed at crawl time. Unchecked routes are not evidence of current HTTP status, and crawl signals do not confirm Google indexing.">
+            </app-section-help>
+          </div>
         </div>
 
         <div class="table-panel route-table discovered-route-table" role="region" aria-label="Discovered route inventory" tabindex="0">
@@ -409,18 +452,22 @@
       </details>
 
       <details class="audit-section-disclosure" *ngIf="vm.indexCoverage() as coverage">
-        <summary>
+        <summary title="Combines sitemap and crawl discovery with Search Console performance rows and optional Google URL inspection results. Discovery and performance data do not establish indexing status.">
           <span>Google index coverage</span>
           <small>{{ coverage.inventoryCount }} URLs · optional Google checks</small>
         </summary>
       <article class="panel index-coverage-panel">
         <div class="panel-head index-coverage-heading">
-          <div>
+          <div class="index-coverage-title">
             <h3>URL discovery &amp; Google index coverage</h3>
             <p>
               Combines sitemap and crawl discoveries with pages in the latest Search Console page report.
               A missing performance row does not mean a URL is unindexed.
             </p>
+            <app-section-help
+              label="Google index coverage"
+              description="Sitemap and crawl discovery, Search Console performance rows, and manual Google URL inspection are separate signals. A missing performance row is not an indexing verdict; Google inspections use API quota and cannot submit URLs for indexing.">
+            </app-section-help>
           </div>
           <div class="index-coverage-actions">
             <button class="button secondary" (click)="vm.refreshIndexCoverage()">Refresh inventory</button>
@@ -634,7 +681,7 @@
       </details>
 
       <details class="audit-section-disclosure" *ngIf="vm.crawlHistory().length">
-        <summary>
+        <summary title="Previous crawl runs retained for this workspace. Use these records to compare crawl coverage and finding counts over time.">
           <span>Previous crawl runs</span>
           <small>{{ vm.crawlHistory().length }} saved runs</small>
         </summary>
@@ -644,7 +691,13 @@
             <h3>Crawl history</h3>
             <p>Retained local crawl runs for this workspace.</p>
           </div>
-          <span>Showing {{ displayedHistory().length }} of {{ vm.crawlHistory().length }} runs</span>
+          <div class="audit-panel-tools">
+            <span>Showing {{ displayedHistory().length }} of {{ vm.crawlHistory().length }} runs</span>
+            <app-section-help
+              label="Crawl history"
+              description="Previously retained crawl runs for this workspace. Different discovery or page coverage can affect comparisons between runs.">
+            </app-section-help>
+          </div>
         </div>
         <div class="history-row" *ngFor="let run of displayedHistory()">
           <div>

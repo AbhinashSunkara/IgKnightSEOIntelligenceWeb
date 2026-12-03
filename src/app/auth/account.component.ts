@@ -58,6 +58,7 @@ export class AccountComponent implements OnInit {
   registrationComplete = false;
   passwordReset = false;
   busy = false;
+  busyMessage = '';
   captchaLoading = false;
   errorMessage = '';
   successMessage = '';
@@ -91,10 +92,51 @@ export class AccountComponent implements OnInit {
       this.errorMessage = 'Enter your email address first.';
       return;
     }
+    if (this.mode === 'register' && !this.username.trim()) {
+      this.errorMessage = 'Enter your full name first.';
+      return;
+    }
 
     this.busy = true;
+    this.busyMessage = 'Checking email…';
     this.errorMessage = '';
     this.successMessage = '';
+    this.session.checkEmailExists(email).subscribe({
+      next: result => {
+        if (this.mode === 'register' && result.exists) {
+          this.busy = false;
+          this.busyMessage = '';
+          this.errorMessage = 'An account already uses this email. Sign in or reset your password instead.';
+          return;
+        }
+        if (this.mode === 'forgot-password' && !result.exists) {
+          this.busy = false;
+          this.busyMessage = '';
+          this.errorMessage = 'No account was found for this email. Check the address or create an account.';
+          return;
+        }
+
+        this.sendCodeTo(email);
+      },
+      error: error => {
+        this.busy = false;
+        this.busyMessage = '';
+        this.errorMessage = responseMessage(error, 'Could not check this email right now. Please try again.');
+      }
+    });
+  }
+
+  changeEmail(): void {
+    this.otpSent = false;
+    this.otpVerified = false;
+    this.otpVerificationId = '';
+    this.otpCode = '';
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
+  private sendCodeTo(email: string): void {
+    this.busyMessage = 'Sending OTP…';
     this.session.sendEmailOtp(email).subscribe({
       next: () => {
         this.otpSent = true;
@@ -105,14 +147,19 @@ export class AccountComponent implements OnInit {
       },
       error: error => {
         this.busy = false;
+        this.busyMessage = '';
         this.errorMessage = responseMessage(error, 'Could not send a verification code. Check the email and try again.');
       },
-      complete: () => this.busy = false
+      complete: () => {
+        this.busy = false;
+        this.busyMessage = '';
+      }
     });
   }
 
   verifyCode(): void {
     this.busy = true;
+    this.busyMessage = '';
     this.errorMessage = '';
     this.successMessage = '';
     this.session.verifyEmailOtp(this.email.trim(), this.otpCode.trim()).subscribe({
@@ -143,6 +190,7 @@ export class AccountComponent implements OnInit {
     }
 
     this.busy = true;
+    this.busyMessage = '';
     this.errorMessage = '';
     this.successMessage = '';
     this.session.register({
@@ -183,6 +231,7 @@ export class AccountComponent implements OnInit {
     }
 
     this.busy = true;
+    this.busyMessage = '';
     this.errorMessage = '';
     this.successMessage = '';
     this.session.resetPassword({
@@ -197,6 +246,7 @@ export class AccountComponent implements OnInit {
       },
       error: error => {
         this.busy = false;
+        this.busyMessage = '';
         this.errorMessage = responseMessage(error, 'Password reset failed. The verification may have expired; request a new code and try again.');
       },
       complete: () => this.busy = false
@@ -218,10 +268,8 @@ export class AccountComponent implements OnInit {
     this.registrationComplete = false;
     this.passwordReset = false;
     this.busy = false;
+    this.busyMessage = '';
     this.errorMessage = '';
     this.successMessage = '';
-    if (this.mode === 'register' && this.session.authConfigured) {
-      this.loadCaptcha();
-    }
   }
 }

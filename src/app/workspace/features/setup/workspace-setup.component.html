@@ -1,21 +1,43 @@
-<section *ngIf="vm.view() === 'setup'" class="page narrow">
+<section *ngIf="vm.view() === 'setup'" class="page narrow setup-page">
 
-      <div class="section-heading">
-        <p class="eyebrow">CONFIGURATION</p>
-        <h2>Website and data connections</h2>
-        <p>
-          Configure your website and import its search performance data.
-          Google Search Console is optional; connect it only if you want to
-          import data directly from a property you can access.
-        </p>
+      <div class="section-heading setup-intro">
+        <div>
+          <p class="eyebrow">CONFIGURATION</p>
+          <h2>Connect your search data</h2>
+          <p>
+            Set up your website, connect Google Search Console, and choose
+            whether to sync reports manually or every day.
+          </p>
+        </div>
+        <span class="setup-live-badge" [class.is-connected]="vm.google().connected">
+          <i-lucide [name]="vm.google().connected ? 'check' : 'shield-check'" [size]="15"></i-lucide>
+          {{ vm.google().connected ? 'Google connected' : 'OAuth stays server-side' }}
+        </span>
       </div>
 
-      <article class="panel form-panel">
-
-        <h3>Website profile</h3>
+      <article class="panel form-panel setup-profile">
+        <div class="setup-card-heading">
+          <div class="setup-favicon">
+            <img
+              *ngIf="vm.websiteFaviconUrl && !vm.websiteFaviconError()"
+              [src]="vm.websiteFaviconUrl"
+              [alt]="(vm.settings.brandName || 'Website') + ' favicon'"
+              (error)="vm.websiteFaviconError.set(true)">
+            <i-lucide
+              *ngIf="!vm.websiteFaviconUrl || vm.websiteFaviconError()"
+              name="globe-2"
+              [size]="22">
+            </i-lucide>
+          </div>
+          <div class="setup-card-heading-copy">
+            <p class="eyebrow">01 · SITE PROFILE</p>
+            <h3>{{ vm.settings.brandName || 'Your website' }}</h3>
+            <p>Use the site Google Search Console reports will measure.</p>
+          </div>
+          <span class="setup-card-tag">Website details</span>
+        </div>
 
         <div class="form-grid">
-
           <label>
             Brand name
             <input [(ngModel)]="vm.settings.brandName" name="brandName"
@@ -26,10 +48,17 @@
             Website URL
             <input
               type="url"
-              [(ngModel)]="vm.settings.websiteUrl"
+              [ngModel]="vm.settings.websiteUrl"
+              (ngModelChange)="vm.updateWebsiteUrl($event)"
               name="websiteUrl"
               placeholder="https://www.example.com/"
               required>
+            <small class="setup-field-hint" *ngIf="vm.websiteFaviconUrl && !vm.websiteFaviconError()">
+              Favicon preview requested from Google.
+            </small>
+            <small class="setup-field-hint" *ngIf="!vm.websiteFaviconUrl">
+              Paste a valid website URL to preview its Google favicon.
+            </small>
           </label>
 
           <label class="full">
@@ -41,25 +70,25 @@
               placeholder="https://www.example.com/sitemap.xml"
               required>
           </label>
-
         </div>
 
-        <button
-          class="button primary"
-          style="margin-top:16px;min-width:130px"
-          (click)="vm.saveSettings()"
-          [disabled]="vm.saving()">
-
-          {{ vm.saving() ? 'Saving…' : 'Save settings' }}
-
-        </button>
+        <div class="setup-profile-footer">
+          <p>Keep this property aligned with the Google Search Console property you select below.</p>
+          <button
+            class="button primary"
+            (click)="vm.saveSettings()"
+            [disabled]="vm.saving()">
+            {{ vm.saving() ? 'Saving…' : 'Save website profile' }}
+          </button>
+        </div>
 
         <p class="success" *ngIf="vm.saveMessage()">
           {{ vm.saveMessage() }}
         </p>
-
       </article>
 
+      <!-- Temporarily hidden while CSV imports are revisited; live Google sync remains available. -->
+      <!--
       <article class="panel import-panel">
 
         <i-lucide name="files" [size]="26"></i-lucide>
@@ -151,39 +180,46 @@
         </button>
 
       </article>
+      -->
 
-      <article class="panel integration">
-
-        <div>
-          <span class="provider-icon">G</span>
-
-          <div>
-            <h3>Google Search Console</h3>
+      <article class="panel setup-google-card">
+        <div class="setup-google-main">
+          <div class="setup-google-mark" aria-hidden="true">G</div>
+          <div class="setup-google-copy">
+            <div class="setup-google-title">
+              <div>
+                <p class="eyebrow">02 · FIRST-PARTY DATA</p>
+                <h3>Connect Google Search Console</h3>
+              </div>
+              <span
+                class="setup-connection-status"
+                [class.is-connected]="vm.google().connected"
+                [class.is-ready]="vm.google().configured && !vm.google().connected">
+                <span></span>
+                {{ vm.google().connected ? 'Connected' : vm.google().configured ? 'Ready to connect' : 'Configuration required' }}
+              </span>
+            </div>
             <p>{{ vm.google().message }}</p>
-
-            <small>
-              Client credentials remain in backend user secrets, not
-              in this browser. Add this exact URI to the Google OAuth
-              client's authorized redirect URIs:
-              {{ vm.google().redirectUri ||
-                'http://localhost:5088/api/integrations/google/callback' }}
-            </small>
+            <div class="setup-redirect">
+              <small>AUTHORIZED REDIRECT URI · CLIENT CREDENTIALS STAY IN BACKEND USER SECRETS</small>
+              <code>{{ vm.google().redirectUri ||
+                'http://localhost:5088/api/integrations/google/callback' }}</code>
+            </div>
           </div>
         </div>
 
-        <div>
+        <div class="setup-google-actions">
           <button class="button ghost" (click)="vm.refreshGoogleStatus()">
+            <i-lucide name="refresh-cw" [size]="14"></i-lucide>
             Refresh status
           </button>
-
           <button
             class="button primary"
             (click)="vm.beginGoogleConnection()"
             [disabled]="!vm.google().configured || vm.google().connected">
-
+            <i-lucide name="link-2" [size]="15"></i-lucide>
             {{ vm.google().connected ? 'Google connected' : 'Connect Google' }}
           </button>
-
           <button
             class="button ghost"
             *ngIf="vm.google().connected"
@@ -191,14 +227,32 @@
             Disconnect
           </button>
         </div>
-
       </article>
 
-      <article class="panel google-sync" *ngIf="vm.google().connected">
-        <div class="section-heading">
-          <p class="eyebrow">FIRST-PARTY SEARCH PERFORMANCE</p>
-          <h3>Sync live Google Search Console data</h3>
-          <p>Fetch Web-search daily totals for the dashboard plus separate query and query-to-page reports. Match the same property and dates when comparing with Search Console; data can be delayed by several days.</p>
+      <article class="panel google-sync setup-sync-card" *ngIf="vm.google().connected">
+        <div class="section-heading setup-section-heading">
+          <div class="setup-section-title">
+            <p class="eyebrow">03 · LIVE DATA</p>
+            <h3>Sync Search Console now</h3>
+            <p>Fetch daily totals, query reports, and query-to-page data for an authorized property.</p>
+          </div>
+          <span class="setup-sync-window">
+            <i-lucide name="calendar-days" [size]="14"></i-lucide>
+            {{ vm.googleStartDate }} – {{ vm.googleEndDate }}
+          </span>
+        </div>
+
+        <div class="setup-property-preview" *ngIf="vm.selectedGoogleProperty() as selectedProperty">
+          <img
+            *ngIf="vm.googleFaviconUrl(selectedProperty) as faviconUrl"
+            [src]="faviconUrl"
+            alt=""
+            aria-hidden="true">
+          <div>
+            <small>SELECTED GOOGLE PROPERTY</small>
+            <strong>{{ selectedProperty }}</strong>
+          </div>
+          <span>Authorized</span>
         </div>
 
         <div class="form-grid">
@@ -213,6 +267,9 @@
                 {{ property.siteUrl }} · {{ property.permissionLevel }}
               </option>
             </select>
+            <small class="setup-field-hint" *ngIf="!vm.googleProperties().length">
+              No properties found yet? Refresh the list or confirm your Google account has Search Console access.
+            </small>
           </label>
 
           <label>
@@ -228,29 +285,42 @@
 
         <div class="header-actions google-sync-actions">
           <button class="button ghost" (click)="vm.loadGoogleProperties()">
+            <i-lucide name="refresh-cw" [size]="14"></i-lucide>
             Refresh properties
           </button>
           <button
             class="button primary"
             (click)="vm.syncGoogleData()"
             [disabled]="vm.syncingGoogle() || !vm.selectedGoogleProperty()">
+            <i-lucide [name]="vm.syncingGoogle() ? 'loader-circle' : 'database'" [size]="15"></i-lucide>
             {{ vm.syncingGoogle() ? 'Syncing…' : 'Sync Search Console data' }}
           </button>
         </div>
+        <p class="setup-data-note">
+          Search Console may delay recent data by a few days. Syncing requests the selected date range from Google.
+        </p>
         <p class="info" *ngIf="vm.googleSyncMessage()">{{ vm.googleSyncMessage() }}</p>
       </article>
 
-      <article class="panel google-automation">
-        <div class="section-heading">
-          <p class="eyebrow">AUTOMATED DATA COLLECTION</p>
+      <article class="panel google-automation setup-schedule-card">
+        <div class="section-heading setup-section-heading">
+          <div class="setup-section-title">
+          <p class="eyebrow">04 · AUTOMATION</p>
           <h3>Daily Search Console sync</h3>
           <p>
             Automatically refresh daily property totals, query reports, and query-to-page reports for the selected property.
             Each run covers the latest 30 complete days, ending three days ago.
           </p>
+          </div>
+          <span
+            class="setup-schedule-status"
+            [class.is-active]="vm.googleAutomationEnabled()">
+            <span></span>
+            {{ vm.googleAutomationEnabled() ? 'Schedule active' : 'Schedule paused' }}
+          </span>
         </div>
 
-        <div class="automation-summary" *ngIf="vm.googleAutomation() as automation">
+        <div class="automation-summary setup-automation-grid" *ngIf="vm.googleAutomation() as automation">
           <div>
             <small>STATUS</small>
             <strong [class.status-error]="automation.freshness === 'stale'">

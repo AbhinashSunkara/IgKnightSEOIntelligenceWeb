@@ -129,3 +129,32 @@
 @media(max-width:1100px){.shell .dashboard-hero{grid-template-columns:minmax(0,1fr) 220px;padding:24px}.shell .dashboard-hero-copy h2{font-size:26px}.shell .dashboard-kpis{gap:9px}.shell .dashboard-kpi{padding:13px}.shell .dashboard-main-grid{grid-template-columns:minmax(0,1.3fr) minmax(260px,.9fr)}}
 @media(max-width:850px){.shell .dashboard-hero{grid-template-columns:minmax(0,1fr) 205px;gap:17px}.shell .dashboard-hero-copy h2{font-size:24px}.shell .dashboard-main-grid{grid-template-columns:1fr}.shell .dashboard-target-detail{min-height:0}}
 @media(max-width:650px){.shell .dashboard-hero{grid-template-columns:1fr;padding:21px 18px}.shell .dashboard-hero-copy h2{font-size:24px}.shell .dashboard-goal-card{max-width:none}.shell .dashboard-context{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:10px}.shell .dashboard-period{flex-wrap:wrap;gap:8px}.shell .dashboard-period strong{font-size:13px}.shell .period-icon{width:32px;height:32px}.shell .period-days{font-size:8px}.shell .dashboard-context-meta{flex-wrap:wrap;gap:6px 10px;padding-left:40px}.shell .dashboard-context>a{grid-column:2;grid-row:1 / span 2;font-size:8px}.shell .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.shell .dashboard-kpi>strong{font-size:22px}.shell .dashboard-main-grid{gap:11px}.shell .dashboard-performance, .shell .dashboard-target-detail{padding:16px}.shell .dashboard-panel-link{font-size:8px}.shell .daily-chart{height:130px}.shell .daily-bars{gap:3px}.shell .dashboard-workflow-step{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:8px 2px}.shell .workflow-step-title{font-size:10px}.shell .dashboard-workflow-link{min-width:0;min-height:32px;gap:4px;padding:0 7px;font-size:8px}.shell .workflow-step-number{width:27px;height:27px}}
+
+.shell .dashboard-hero-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shell .dashboard-hero-eyebrow .eyebrow{margin:0}
+.shell .dashboard-hero .section-help-button{border-color:#ffffff30;background:#ffffff12;color:#d9e2ec}
+.shell .dashboard-hero .section-help-button:hover,.shell .dashboard-hero .section-help-button:focus-visible{border-color:#ffb078;background:#ffffff20;color:#ffbd8b}
+.shell .dashboard-kpi:before{position:absolute;inset:0 0 auto;height:3px;border-radius:11px 11px 0 0;content:""}
+.shell .kpi-impressions:before{background:linear-gradient(90deg,#ff9a4d,#ff7927)}
+.shell .kpi-clicks:before{background:linear-gradient(90deg,#7394ff,#4f6bed)}
+.shell .kpi-ctr:before{background:linear-gradient(90deg,#5ed7c7,#12a79a)}
+.shell .kpi-position:before{background:linear-gradient(90deg,#b99bf4,#8a63f0)}
+.shell .dashboard-kpi{background:linear-gradient(180deg,#fff 0%,#fcfdff 100%)}
+.shell .dashboard-context-actions{display:flex;grid-column:2;grid-row:1 / span 2;align-items:center;gap:9px}
+.shell .dashboard-context-actions>a{display:inline-flex;align-items:center;gap:3px;color:#bd5a24;font-size:9px;font-weight:700;text-decoration:none;white-space:nowrap}
+.shell .dashboard-context-actions>a:hover{color:#e06b27}
+.shell .dashboard-heading-actions{display:flex;flex:none;align-items:center;gap:10px}
+.shell .kpi-top>span:first-child{font-family:'DM Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.85px}
+.shell .kpi-top .kpi-top-tools{display:inline-flex;flex:none;align-items:center;gap:7px;font:inherit;letter-spacing:normal}
+.shell .kpi-top-tools app-section-help{display:inline-flex}
+.shell .dashboard-panel-heading>div:first-child{min-width:0}
+.shell .dashboard-workflow .panel-head{align-items:flex-start}
+.shell .route-scroll-heading app-section-help{margin-left:auto}
+.shell .route-scroll-heading .section-help-button{vertical-align:middle}
+
+@media(max-width:650px){
+  .shell .dashboard-context-actions{grid-column:2;grid-row:1 / span 2;gap:6px}
+  .shell .dashboard-context-actions>a{font-size:8px}
+  .shell .dashboard-heading-actions{gap:7px}
+  .shell .dashboard-hero-eyebrow{align-items:flex-start}
+}

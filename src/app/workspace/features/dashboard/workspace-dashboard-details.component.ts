@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import type { WorkspaceComponent } from '../../workspace.component';
+import { SectionHelpComponent } from './section-help.component';
 import { SearchAnalyticsComponent } from './search-analytics.component';
 
 @Component({
   selector: 'app-workspace-dashboard-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, SearchAnalyticsComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, SectionHelpComponent, SearchAnalyticsComponent],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './workspace-dashboard.component.html'
 })

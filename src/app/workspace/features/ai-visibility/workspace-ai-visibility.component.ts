@@ -41,6 +41,7 @@ export class WorkspaceAiVisibilityComponent implements OnInit {
   readonly savingBusiness = signal(false);
   readonly generatingPrompts = signal(false);
   readonly runningPrompts = signal(false);
+  readonly removingPromptId = signal('');
   readonly dashboard = signal<AiVisibilityDashboard | null>(null);
   readonly prompts = signal<AiVisibilityPrompt[]>([]);
   readonly providers = signal<AiVisibilityProvider[]>([]);
@@ -81,9 +82,19 @@ export class WorkspaceAiVisibilityComponent implements OnInit {
       for (const page of cluster.pages) {
         const existing = pages.get(page.url);
         const queries = cluster.topQueries.map(query => query.query);
-        if (!existing || page.impressions > existing.page.impressions) {
-          pages.set(page.url, { page, queries });
+        if (!existing) {
+          pages.set(page.url, { page: { ...page }, queries });
         } else {
+          const combinedImpressions = existing.page.impressions + page.impressions;
+          existing.page = {
+            ...existing.page,
+            clicks: existing.page.clicks + page.clicks,
+            impressions: combinedImpressions,
+            position: combinedImpressions > 0
+              ? (existing.page.position * existing.page.impressions +
+                page.position * page.impressions) / combinedImpressions
+              : 0
+          };
           existing.queries = [...new Set([...existing.queries, ...queries])];
         }
       }
@@ -241,11 +252,36 @@ export class WorkspaceAiVisibilityComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: prompt => {
-          this.mergePrompts([prompt]);
+          this.mergePrompts([prompt], true);
           this.customPromptText.set('');
           this.message.set('Custom prompt added.');
         },
         error: error => this.error.set(this.errorMessage(error, 'Could not add the custom prompt.'))
+      });
+  }
+
+  removePrompt(promptId: string): void {
+    if (this.removingPromptId() || !window.confirm(
+      'Remove this prompt from the active library? Existing run history will be preserved.'
+    )) {
+      return;
+    }
+
+    this.error.set('');
+    this.message.set('');
+    this.removingPromptId.set(promptId);
+    this.api.archiveAiVisibilityPrompt(promptId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.removingPromptId.set(''))
+      )
+      .subscribe({
+        next: () => {
+          this.prompts.update(prompts => prompts.filter(prompt => prompt.id !== promptId));
+          this.selectedPromptIds.update(ids => ids.filter(id => id !== promptId));
+          this.message.set('Prompt removed from the active library. Its run history was preserved.');
+        },
+        error: error => this.error.set(this.errorMessage(error, 'Could not remove the prompt.'))
       });
   }
 
@@ -387,6 +423,62 @@ export class WorkspaceAiVisibilityComponent implements OnInit {
     this.proposedDescription.set('');
   }
 
+  async copySnippetDraft(): Promise<void> {
+    const draft = this.snippetDraftText();
+    if (!draft) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(draft);
+      this.message.set('Search snippet draft copied.');
+      this.error.set('');
+    } catch {
+      this.error.set('The snippet draft could not be copied. Select and copy the draft manually.');
+    }
+  }
+
+  downloadSnippetDraft(): void {
+    const selected = this.selectedSnippet();
+    const draft = this.snippetDraftText();
+    if (!selected || !draft) {
+      return;
+    }
+
+    const slug = selected.page.url
+      .replace(/^https?:\/\//i, '')
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 80) || 'page';
+    const blobUrl = URL.createObjectURL(new Blob([draft], { type: 'text/markdown;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `search-snippet-draft-${slug}.md`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 0);
+    this.message.set('Search snippet draft downloaded as Markdown.');
+    this.error.set('');
+  }
+
+  dailyRunTooltip(): string {
+    const dashboard = this.dashboard();
+    const remaining = dashboard?.dailyRunsRemaining ?? 5;
+    const resetDate = dashboard?.dailyResetAtUtc
+      ? new Date(dashboard.dailyResetAtUtc)
+      : null;
+    const resetLabel = resetDate && !Number.isNaN(resetDate.getTime())
+      ? `${resetDate.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+      : '00:00 UTC';
+
+    return `Daily allowance: 5 new prompt × provider × repeat executions per account. ${remaining} remaining; resets at ${resetLabel}. Failed or unavailable attempts count; cached hourly results do not. This selection may use up to ${this.selectedExecutionEstimate()} runs.`;
+  }
+
+  selectedExecutionEstimate(): number {
+    return this.selectedPromptIds().length *
+      this.runnableProviders().length *
+      this.repeatCount();
+  }
+
   printReport(): void {
     window.print();
   }
@@ -441,7 +533,7 @@ export class WorkspaceAiVisibilityComponent implements OnInit {
     this.competitorsText.set((business.competitors ?? []).join(', '));
   }
 
-  private mergePrompts(incoming: AiVisibilityPrompt[]): void {
+  private mergePrompts(incoming: AiVisibilityPrompt[], selectIncoming = false): void {
     const promptsById = new Map(this.prompts().map(prompt => [prompt.id, prompt]));
     for (const prompt of incoming) {
       promptsById.set(prompt.id, prompt);
@@ -449,9 +541,43 @@ export class WorkspaceAiVisibilityComponent implements OnInit {
     this.prompts.set([...promptsById.values()].sort((first, second) =>
       first.intent.localeCompare(second.intent) || first.id.localeCompare(second.id)
     ));
-    this.selectedPromptIds.set([
-      ...new Set([...this.selectedPromptIds(), ...incoming.map(prompt => prompt.id)])
-    ]);
+    if (selectIncoming) {
+      this.selectedPromptIds.set([
+        ...new Set([...this.selectedPromptIds(), ...incoming.map(prompt => prompt.id)])
+      ]);
+    }
+  }
+
+  private snippetDraftText(): string {
+    const selected = this.selectedSnippet();
+    if (!selected) {
+      return '';
+    }
+
+    const analysis = this.gscAnalysis();
+    const reportPeriod = analysis?.reportStartDate && analysis.reportEndDate
+      ? `${analysis.reportStartDate} to ${analysis.reportEndDate}`
+      : 'Not available';
+    return [
+      '# Search snippet draft',
+      '',
+      `Page: ${selected.page.url}`,
+      `Search Console report period: ${reportPeriod}`,
+      `Observed clicks: ${selected.page.clicks}`,
+      `Observed impressions: ${selected.page.impressions}`,
+      `Average position: ${selected.page.position.toFixed(2)}`,
+      '',
+      '## Proposed title',
+      this.proposedTitle().trim() || '(not provided)',
+      '',
+      '## Proposed meta description',
+      this.proposedDescription().trim() || '(not provided)',
+      '',
+      '## Observed query examples',
+      ...(selected.queries.length ? selected.queries.map(query => `- ${query}`) : ['- None available']),
+      '',
+      'Draft for review only. This export does not change the website.'
+    ].join('\n');
   }
 
   private parseList(value: string): string[] {

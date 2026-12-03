@@ -277,7 +277,8 @@ function positionTone(position: number): string {
     .tc-empty { padding: 28px 8px; text-align: center; font-size: 12px; color: #8490a4; line-height: 1.6; }
     .tc-empty a { color: #e9671d; font-weight: 800; margin-left: 6px; text-decoration: none; }
     .tc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-    .tc-stats div { padding: 14px 16px; border-radius: 14px; background: linear-gradient(180deg, #fff, #fafbfe); border: 1px solid #e6e9f0; display: grid; gap: 2px; }
+    .tc-stats div { padding: 14px 16px; border-radius: 14px; background: linear-gradient(180deg, #fff, #fafbfe); border: 1px solid #e6e9f0; display: grid; gap: 2px; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    .tc-stats div:hover { transform: translateY(-2px); border-color: #f2c8ad; box-shadow: 0 8px 18px rgba(23, 32, 51, 0.07); }
     .tc-stats strong { font-size: 26px; letter-spacing: -1px; line-height: 1.15; }
     .tc-stats span { font-size: 11px; color: #748095; }
     .tc-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 20px 0 12px; }
@@ -287,12 +288,13 @@ function positionTone(position: number): string {
     .tc-check { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #5b6880; cursor: pointer; }
 
     .tc-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-    .tc-map { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #f1f3f9; }
+    .tc-map-wrap { min-width: 0; padding: 10px; border: 1px solid #e8ebf2; border-radius: 17px; background: linear-gradient(180deg, #fcfdff, #f7f9fc); }
+    .tc-map { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: #f1f3f9; box-shadow: inset 0 0 0 1px rgba(23, 32, 51, 0.06); }
     .tc-tile { position: absolute; padding: 3px; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left; animation: tc-in 0.55s cubic-bezier(0.22, 0.8, 0.2, 1) both; }
     .tc-tile-inner { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 9px 10px; border-radius: 10px; overflow: hidden; color: #172033; background: var(--tile-bg); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); transition: transform 0.22s cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 0.22s ease, filter 0.22s ease; }
     .tc-tile:hover .tc-tile-inner, .tc-tile:focus-visible .tc-tile-inner { transform: scale(0.97); filter: brightness(1.05); box-shadow: 0 10px 24px rgba(23, 32, 51, 0.25); }
     .tc-tile:focus-visible { outline: 2px solid #172033; outline-offset: -2px; }
-    .tc-tile.selected .tc-tile-inner { box-shadow: 0 0 0 3px #172033, 0 10px 24px rgba(23, 32, 51, 0.28); }
+    .tc-tile.selected .tc-tile-inner { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e9671d, 0 10px 24px rgba(23, 32, 51, 0.28); }
     .tc-tile.light .tc-tile-inner { color: #fff; }
     .tc-tile b { font-size: 13px; letter-spacing: -0.2px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
     .tc-tile small { font-size: 10.5px; opacity: 0.85; line-height: 1.3; }
@@ -311,7 +313,7 @@ function positionTone(position: number): string {
     .tc-legend i.pos-far { background: linear-gradient(135deg, #8c98ad, #b8c1d0); }
     .tc-heat-bar { width: 120px; height: 10px !important; border-radius: 999px !important; background: linear-gradient(90deg, #eef0f6, #ff7927); }
 
-    .tc-detail { border: 1px solid #e6e9f0; border-radius: 14px; padding: 16px 18px 18px; background: linear-gradient(180deg, #fff, #fafbfe); animation: tc-fade 0.3s ease both; }
+    .tc-detail { border: 1px solid #e6e9f0; border-radius: 14px; padding: 16px 18px 18px; background: linear-gradient(180deg, #fff, #fafbfe); box-shadow: 0 8px 22px rgba(23, 32, 51, 0.05); animation: tc-fade 0.3s ease both; }
     .tc-detail-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tc-detail-head h3 { font-size: 17px; letter-spacing: -0.3px; }
     .tc-badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #eef0f6; color: #5b6880; }
@@ -343,6 +345,7 @@ function positionTone(position: number): string {
     @keyframes tc-shimmer { to { background-position: -200% 0; } }
 
     :host-context(.dark-surface) .tc-card, :host-context(.dark-surface) .tc-stats div, :host-context(.dark-surface) .tc-detail { background: #172033; border-color: #273248; color: #edf2fb; }
+    :host-context(.dark-surface) .tc-map-wrap { background: linear-gradient(180deg, #1a2639, #172033); border-color: #273248; }
     :host-context(.dark-surface) .tc-map, :host-context(.dark-surface) .tc-seg, :host-context(.dark-surface) .tc-q-bar { background: #273248; }
     :host-context(.dark-surface) .tc-seg button.active { background: #172033; color: #edf2fb; }
 

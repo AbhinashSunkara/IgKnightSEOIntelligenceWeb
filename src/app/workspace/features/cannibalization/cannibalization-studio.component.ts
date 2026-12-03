@@ -93,16 +93,20 @@ function shortPath(url: string): string {
 
         @if (report(); as r) {
           @if (r.hasData && r.summary; as s) {
-            <p class="cs-meta">
-              {{ r.source }}
-              @if (r.periodStart && r.periodEnd) { · {{ r.periodStart }} to {{ r.periodEnd }} }
-              @if (r.importedAt) { · imported {{ r.importedAt | date: 'medium' }} }
-              @if (r.hasComparison) {
-                · compared with {{ r.previousPeriodStart }} to {{ r.previousPeriodEnd }}
-              } @else {
-                · no earlier report to compare
+            <div class="cs-meta" aria-label="Report details">
+              <span class="cs-meta-source"><i aria-hidden="true"></i>{{ r.source || 'Search Console' }}</span>
+              @if (r.periodStart && r.periodEnd) {
+                <span><b>Period</b>{{ r.periodStart }} – {{ r.periodEnd }}</span>
               }
-            </p>
+              @if (r.importedAt) {
+                <span><b>Imported</b>{{ r.importedAt | date: 'medium' }}</span>
+              }
+              @if (r.hasComparison) {
+                <span><b>Compared with</b>{{ r.previousPeriodStart }} – {{ r.previousPeriodEnd }}</span>
+              } @else {
+                <span class="cs-meta-muted">No earlier report to compare</span>
+              }
+            </div>
 
             <div class="cs-tiles">
               <div class="cs-tile tone-orange"><span>Overlaps found</span><strong>{{ s.conflicts | number }}</strong><small>queries with competing pages</small></div>
@@ -117,33 +121,51 @@ function shortPath(url: string): string {
               </div>
             </div>
 
-            <div class="cs-overview">
-              <div class="cs-donut-wrap">
-                <svg class="cs-donut" viewBox="0 0 120 120" role="img" [attr.aria-label]="donutLabel()">
-                  <circle class="cs-donut-track" cx="60" cy="60" r="46"></circle>
-                  @for (segment of donut(); track segment.verdict) {
-                    <circle class="cs-donut-arc" cx="60" cy="60" r="46" transform="rotate(-90 60 60)"
-                      [attr.stroke]="segment.color" [attr.stroke-dasharray]="segment.dash"
-                      [attr.stroke-dashoffset]="-segment.offset"></circle>
-                  }
-                  <text class="cs-donut-value" x="60" y="62" text-anchor="middle">{{ s.conflicts }}</text>
-                  <text class="cs-donut-label" x="60" y="78" text-anchor="middle">overlaps</text>
-                </svg>
-                <ul class="cs-verdicts">
-                  @for (item of verdictRows(); track item.key) {
-                    <li>
-                      <button type="button" [class.active]="verdictFilter() === item.key" (click)="toggleVerdict(item.key)">
-                        <i [style.background]="item.color"></i>
-                        <span><b>{{ item.key }}</b> <em>{{ item.hint }}</em></span>
-                        <strong>{{ item.count | number }}</strong>
-                      </button>
-                    </li>
-                  }
-                </ul>
-              </div>
-            </div>
+            @if (s.conflicts > 0) {
+              <section class="cs-overview" aria-label="Overlap verdict summary">
+                <div class="cs-overview-head">
+                  <div>
+                    <p class="eyebrow">VERDICT BREAKDOWN</p>
+                    <h3>Recommended next steps</h3>
+                    <p>Filter the query list by the suggested review approach.</p>
+                  </div>
+                </div>
+                <div class="cs-donut-wrap">
+                  <svg class="cs-donut" viewBox="0 0 120 120" role="img" [attr.aria-label]="donutLabel()">
+                    <circle class="cs-donut-track" cx="60" cy="60" r="46"></circle>
+                    @for (segment of donut(); track segment.verdict) {
+                      <circle class="cs-donut-arc" cx="60" cy="60" r="46" transform="rotate(-90 60 60)"
+                        [attr.stroke]="segment.color" [attr.stroke-dasharray]="segment.dash"
+                        [attr.stroke-dashoffset]="-segment.offset"></circle>
+                    }
+                    <text class="cs-donut-value" x="60" y="62" text-anchor="middle">{{ s.conflicts }}</text>
+                    <text class="cs-donut-label" x="60" y="78" text-anchor="middle">overlaps</text>
+                  </svg>
+                  <ul class="cs-verdicts">
+                    @for (item of verdictRows(); track item.key) {
+                      <li>
+                        <button type="button" [class.active]="verdictFilter() === item.key" (click)="toggleVerdict(item.key)">
+                          <i [style.background]="item.color"></i>
+                          <span><b>{{ item.key }}</b> <em>{{ item.hint }}</em></span>
+                          <strong>{{ item.count | number }}</strong>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </section>
 
-            <div class="cs-toolbar">
+              <section class="cs-results">
+                <div class="cs-results-head">
+                  <div>
+                    <p class="eyebrow">QUERY DETAIL</p>
+                    <h3>Review competing queries</h3>
+                    <p>Expand a query to compare its pages, evidence and recommended review.</p>
+                  </div>
+                  <span class="cs-result-count">{{ filtered().length }} of {{ s.conflicts }} queries</span>
+                </div>
+
+                <div class="cs-toolbar">
               <div class="cs-search">
                 <input type="search" placeholder="Search a query or URL" [value]="search()" (input)="onSearch($event)"
                   aria-label="Search overlaps by query or URL">
@@ -153,12 +175,12 @@ function shortPath(url: string): string {
                 <button type="button" [class.active]="sort() === 'impressions'" (click)="setSort('impressions')">Impressions</button>
                 <button type="button" [class.active]="sort() === 'headroom'" (click)="setSort('headroom')">Headroom</button>
               </div>
-              @if (verdictFilter() !== 'All') {
-                <button type="button" class="cs-clear" (click)="verdictFilter.set('All')">Showing {{ verdictFilter() }} only · clear</button>
+              @if (verdictFilter() !== 'All' || search().trim()) {
+                <button type="button" class="cs-clear" (click)="verdictFilter.set('All'); search.set(''); showAll.set(false)">Clear filters</button>
               }
-            </div>
+                </div>
 
-            @if (filtered().length) {
+              @if (filtered().length) {
               <ul class="cs-list">
                 @for (item of visible(); track item.query; let i = $index) {
                   <li class="cs-row" [style.animation-delay.ms]="i * 30">
@@ -273,8 +295,34 @@ function shortPath(url: string): string {
                   {{ showAll() ? 'Show fewer' : 'Show all ' + filtered().length }}
                 </button>
               }
+              } @else {
+                <div class="cs-empty cs-no-match" role="status">
+                  <strong>No overlaps match these filters</strong>
+                  <p>Clear the filters to see all {{ s.conflicts }} reported query overlaps.</p>
+                </div>
+              }
+              </section>
             } @else {
-              <p class="cs-empty">No overlaps match the current filters.</p>
+              <section class="cs-empty-overview" role="status">
+                <div class="cs-empty-mark" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" focusable="false">
+                    <path d="M8 16.5 13.2 22 24 10"></path>
+                  </svg>
+                </div>
+                <div class="cs-empty-copy">
+                  <p class="eyebrow">REPORT STATUS</p>
+                  <h3>No competing pages found</h3>
+                  <p>No query overlaps were found for this report period.</p>
+                </div>
+                <div class="cs-empty-context">
+                  <span>Report source</span>
+                  <strong>{{ r.source || 'Search Console' }}</strong>
+                  @if (r.periodStart && r.periodEnd) {
+                    <span>Reporting period</span>
+                    <strong>{{ r.periodStart }} – {{ r.periodEnd }}</strong>
+                  }
+                </div>
+              </section>
             }
 
             @if (r.pagePairs.length) {
@@ -458,6 +506,93 @@ function shortPath(url: string): string {
     @media (prefers-reduced-motion: reduce) {
       .cs-row, .cs-pair, .cs-detail, .cs-donut-arc, .cs-share-bar span, .cs-link, .cs-skeleton span { animation: none; }
       .cs-ring-value, .cs-caret { transition: none; }
+    }
+    .cs-head { align-items: center; padding-bottom: 17px; border-bottom: 1px solid #e8ecf3; }
+    .cs-head h2 { margin: 0; color: #1d2b41; font-size: 22px; letter-spacing: -0.55px; }
+    .cs-sub { margin-bottom: 0; }
+    .cs-actions { align-items: center; }
+    .cs-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 14px 0 0; }
+    .cs-meta>span { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 9px; border: 1px solid #e6eaf1; border-radius: 999px; background: #f8fafc; color: #68768b; font-size: 10px; line-height: 1.35; }
+    .cs-meta>span b { color: #34445c; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .45px; }
+    .cs-meta .cs-meta-source { border-color: #ccebe1; background: #f0faf6; color: #267c61; font-weight: 700; }
+    .cs-meta-source i { width: 7px; height: 7px; border-radius: 50%; background: #28b487; box-shadow: 0 0 0 3px rgba(40, 180, 135, .12); }
+    .cs-meta>span.cs-meta-muted { color: #8792a4; }
+    .cs-tiles { gap: 10px; margin-top: 16px; }
+    .cs-tile { min-height: 82px; align-content: center; padding: 12px 12px 11px 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(23, 32, 51, .025); }
+    .cs-tile span { font-size: 9.5px; letter-spacing: .75px; }
+    .cs-tile strong { margin-top: 2px; font-size: 25px; }
+    .cs-tile small { line-height: 1.35; }
+    .cs-overview { margin-top: 18px; padding: 17px 18px; border: 1px solid #e6eaf1; border-radius: 15px; background: linear-gradient(135deg, #f8fafd 0%, #fff 70%); }
+    .cs-overview-head h3, .cs-results-head h3 { margin: 0; color: #25344b; font-size: 15px; letter-spacing: -.25px; }
+    .cs-overview-head .eyebrow, .cs-results-head .eyebrow { margin: 0 0 5px; color: #9a6a4e; font-size: 9px; letter-spacing: 1px; }
+    .cs-overview-head>div>p:last-child, .cs-results-head>div>p:last-child { margin: 4px 0 0; color: #7d899b; font-size: 11px; line-height: 1.5; }
+    .cs-donut-wrap { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 18px; margin-top: 12px; }
+    .cs-donut { width: 128px; height: 128px; }
+    .cs-verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .cs-verdicts button { min-height: 55px; padding: 9px 10px; border-color: #e9edf3; background: rgba(255, 255, 255, .84); }
+    .cs-verdicts button:hover { border-color: #d7dfea; background: #fff; }
+    .cs-verdicts button.active { border-color: #f3c59f; background: #fff7f0; box-shadow: 0 0 0 2px rgba(255, 121, 39, .06); }
+    .cs-verdicts span { min-width: 0; font-size: 11px; }
+    .cs-verdicts em { display: block; margin: 3px 0 0; font-size: 10px; }
+    .cs-results { margin-top: 22px; }
+    .cs-results-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .cs-result-count { flex: none; padding: 6px 10px; border: 1px solid #e6eaf1; border-radius: 999px; background: #f8fafc; color: #66758b; font-size: 10px; font-weight: 700; }
+    .cs-toolbar { margin: 0 0 12px; padding: 10px; border: 1px solid #e8ecf3; border-radius: 12px; background: #f8fafd; }
+    .cs-search { flex: 1 1 250px; min-width: 0; }
+    .cs-search input { box-sizing: border-box; width: 100%; min-height: 39px; border-radius: 9px; background: #fff; }
+    .cs-seg { max-width: 100%; background: #edf1f6; }
+    .cs-seg button { white-space: nowrap; }
+    .cs-list { gap: 8px; }
+    .cs-no-match { display: grid; gap: 4px; justify-items: start; padding: 18px; border: 1px dashed #dfe5ee; border-radius: 12px; background: #fafbfd; text-align: left; }
+    .cs-no-match strong { color: #34445c; font-size: 12px; }
+    .cs-no-match p { margin: 0; color: #8490a4; font-size: 11px; }
+    .cs-empty-overview { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(210px, .75fr); align-items: center; gap: 16px; margin-top: 18px; padding: 20px; border: 1px solid #dfece7; border-radius: 15px; background: radial-gradient(ellipse at 0% 50%, rgba(35, 162, 119, .06), transparent 42%), linear-gradient(120deg, #f8fcfa, #fff 72%); }
+    .cs-empty-mark { display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid #cfe9de; border-radius: 15px; background: #eef9f4; color: #258d69; }
+    .cs-empty-mark svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .cs-empty-copy .eyebrow { margin: 0 0 5px; color: #388365; font-size: 9px; letter-spacing: 1px; }
+    .cs-empty-copy h3 { margin: 0; color: #253b35; font-size: 15px; letter-spacing: -.2px; }
+    .cs-empty-copy p:last-child { margin: 5px 0 0; color: #70877e; font-size: 11px; line-height: 1.5; }
+    .cs-empty-context { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 11px 13px; border: 1px solid #e3eee9; border-radius: 10px; background: rgba(255, 255, 255, .72); }
+    .cs-empty-context span { color: #819187; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+    .cs-empty-context strong { margin-bottom: 5px; color: #42584f; font-size: 10px; overflow-wrap: anywhere; }
+    .cs-empty-context strong:last-child { margin-bottom: 0; }
+    .cs-pairs { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e8ecf3; }
+    .cs-pairs h3 { margin: 0; color: #25344b; }
+    .cs-pairs-sub { line-height: 1.55; }
+    .cs-note { margin-top: 18px; padding: 11px 13px; border: 1px solid #e8ecf3; border-radius: 10px; background: #f8fafd; }
+    :host-context(.dark-surface) .cs-head { border-color: #2b384d; }
+    :host-context(.dark-surface) .cs-head h2, :host-context(.dark-surface) .cs-overview-head h3, :host-context(.dark-surface) .cs-results-head h3, :host-context(.dark-surface) .cs-pairs h3 { color: #edf2fb; }
+    :host-context(.dark-surface) .cs-meta>span, :host-context(.dark-surface) .cs-result-count, :host-context(.dark-surface) .cs-toolbar, :host-context(.dark-surface) .cs-no-match, :host-context(.dark-surface) .cs-note { border-color: #2b384d; background: #111827; color: #aab4c5; }
+    :host-context(.dark-surface) .cs-meta>span b, :host-context(.dark-surface) .cs-no-match strong { color: #d8e1ee; }
+    :host-context(.dark-surface) .cs-meta .cs-meta-source { border-color: #285348; background: #172f2a; color: #a8e0cb; }
+    :host-context(.dark-surface) .cs-overview, :host-context(.dark-surface) .cs-empty-overview { border-color: #2b384d; background: linear-gradient(135deg, #172033, #151f31); }
+    :host-context(.dark-surface) .cs-verdicts button, :host-context(.dark-surface) .cs-empty-context { border-color: #2b384d; background: #111827; color: #edf2fb; }
+    :host-context(.dark-surface) .cs-verdicts button.active { border-color: #9a5c39; background: #332b2a; }
+    :host-context(.dark-surface) .cs-empty-mark { border-color: #285348; background: #172f2a; color: #8dd5b7; }
+    :host-context(.dark-surface) .cs-empty-copy h3, :host-context(.dark-surface) .cs-empty-context strong { color: #d8e1ee; }
+    :host-context(.dark-surface) .cs-empty-copy p:last-child, :host-context(.dark-surface) .cs-empty-context span { color: #aab4c5; }
+    :host-context(.dark-surface) .cs-pairs { border-color: #2b384d; }
+    @media (max-width: 900px) {
+      .cs-donut-wrap { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+      .cs-donut { width: 110px; height: 110px; }
+      .cs-verdicts { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .cs-head { align-items: flex-start; }
+      .cs-actions { width: 100%; }
+      .cs-actions .button { flex: 1; }
+      .cs-meta { align-items: flex-start; }
+      .cs-tiles { gap: 8px; }
+      .cs-tile { min-height: 76px; padding: 10px 9px 9px 12px; }
+      .cs-tile strong { font-size: 21px; }
+      .cs-donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+      .cs-verdicts { width: 100%; }
+      .cs-results-head { align-items: flex-start; flex-direction: column; }
+      .cs-seg { width: 100%; justify-content: space-between; }
+      .cs-seg button { flex: 1; padding-inline: 8px; font-size: 10px; }
+      .cs-empty-overview { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 15px; }
+      .cs-empty-mark { width: 42px; height: 42px; }
+      .cs-empty-context { grid-column: 1 / -1; }
     }
   `]
 })

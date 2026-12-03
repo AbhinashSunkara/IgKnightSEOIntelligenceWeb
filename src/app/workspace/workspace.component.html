@@ -46,7 +46,8 @@
         *ngFor="let item of nav"
         [hidden]="isAiVisibilityMode() ? item[0] !== 'ai-visibility' : item[0] === 'ai-visibility'"
         [routerLink]="'/' + item[0]"
-        routerLinkActive="active">
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page">
 
         <i-lucide [name]="item[1]" [size]="18"></i-lucide>
         {{ item[2] }}
@@ -57,18 +58,19 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a class="account-settings-link" routerLink="/account-settings" routerLinkActive="active">
+      <a class="account-settings-link" routerLink="/account-settings" routerLinkActive="active" ariaCurrentWhenActive="page">
         <i-lucide name="settings-2" [size]="18"></i-lucide>
         Account settings
         <i-lucide class="account-settings-chevron" name="arrow-right" [size]="15"></i-lucide>
       </a>
 
-      <div class="data-chip">
-        <span></span>
+      <div class="data-chip" [class.is-live]="searchDataSource() === 'Live Google Search Console'">
+        <span aria-hidden="true"></span>
         <div>
           <small>DATA SOURCE</small>
           <strong>{{ searchDataSource() }}</strong>
         </div>
+        <small class="data-source-status" *ngIf="searchDataSource() === 'Live Google Search Console'">LIVE</small>
       </div>
 
       <!-- Theme switching is intentionally disabled for now; retain this control for a future theme rollout.

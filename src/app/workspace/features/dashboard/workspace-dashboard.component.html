@@ -2,7 +2,13 @@
 
       <section class="dashboard-hero">
         <div class="dashboard-hero-copy">
-          <p class="eyebrow">ORGANIC SEARCH · PERFORMANCE OVERVIEW</p>
+          <div class="dashboard-hero-eyebrow">
+            <p class="eyebrow">ORGANIC SEARCH · PERFORMANCE OVERVIEW</p>
+            <app-section-help
+              label="Organic search overview"
+              description="A decision-making snapshot of your verified Search Console performance, current growth benchmark, and evidence-backed actions. Metrics reflect the selected report period.">
+            </app-section-help>
+          </div>
           <h2>Your search performance, clearly in view.</h2>
           <p>Track what people find, see which pages earn visibility, and decide what to improve next—all grounded in your Search Console data.</p>
           <div class="dashboard-hero-actions">
@@ -47,27 +53,57 @@
           <span class="context-source"><span class="context-live-dot"></span>{{ vm.backendDashboard()?.source === 'LIVE' ? 'Search Console connected' : 'Search report imported' }}</span>
           <span *ngIf="vm.backendDashboard()?.measurementSiteUrl" class="context-property">{{ vm.backendDashboard()?.measurementSiteUrl }}</span>
         </div>
-        <a routerLink="/setup">Manage data <i-lucide name="arrow-up-right" [size]="13"></i-lucide></a>
+        <div class="dashboard-context-actions">
+          <app-section-help
+            label="Reporting period and data source"
+            description="Shows which Search Console property and report period power this overview. Imported reports and live connected data are identified separately.">
+          </app-section-help>
+          <a routerLink="/setup">Manage data <i-lucide name="arrow-up-right" [size]="13"></i-lucide></a>
+        </div>
       </div>
 
       <div class="dashboard-kpis">
         <article class="dashboard-kpi kpi-impressions">
-          <div class="kpi-top"><span>IMPRESSIONS</span><i-lucide name="eye" [size]="17"></i-lucide></div>
+          <div class="kpi-top">
+            <span>IMPRESSIONS</span>
+            <span class="kpi-top-tools">
+              <i-lucide name="eye" [size]="17"></i-lucide>
+              <app-section-help label="Impressions" description="How often a result from your property appeared in Google Search during the selected reporting period."></app-section-help>
+            </span>
+          </div>
           <strong>{{ vm.hasRealData() ? (vm.dashboardSummary().impressions | number) : '—' }}</strong>
           <small>{{ vm.backendDashboard()?.reportType === 'dates' ? 'Property total for this period' : (vm.hasRealData() ? 'Selected report total for this period' : 'Connect Search Console to begin') }}</small>
         </article>
         <article class="dashboard-kpi kpi-clicks">
-          <div class="kpi-top"><span>CLICKS</span><i-lucide name="mouse-pointer-2" [size]="17"></i-lucide></div>
+          <div class="kpi-top">
+            <span>CLICKS</span>
+            <span class="kpi-top-tools">
+              <i-lucide name="mouse-pointer-2" [size]="17"></i-lucide>
+              <app-section-help label="Clicks" description="Visits to your property from Google Search results during this period. Other traffic sources are not included."></app-section-help>
+            </span>
+          </div>
           <strong>{{ vm.hasRealData() ? (vm.dashboardSummary().clicks | number) : '—' }}</strong>
           <small>{{ vm.hasRealData() ? 'From Google Search in this period' : 'Reported visits to your site' }}</small>
         </article>
         <article class="dashboard-kpi kpi-ctr">
-          <div class="kpi-top"><span>AVERAGE CTR</span><i-lucide name="percent" [size]="17"></i-lucide></div>
+          <div class="kpi-top">
+            <span>AVERAGE CTR</span>
+            <span class="kpi-top-tools">
+              <i-lucide name="percent" [size]="17"></i-lucide>
+              <app-section-help label="Average click-through rate" description="Clicks divided by impressions. CTR changes with query, device, and position; compare similar periods for useful context."></app-section-help>
+            </span>
+          </div>
           <strong>{{ vm.hasRealData() ? ((vm.dashboardSummary().ctr | number:'1.1-2') + '%') : '—' }}</strong>
           <small>Clicks ÷ impressions in this period</small>
         </article>
         <article class="dashboard-kpi kpi-position">
-          <div class="kpi-top"><span>AVG. POSITION</span><i-lucide name="list-ordered" [size]="17"></i-lucide></div>
+          <div class="kpi-top">
+            <span>AVG. POSITION</span>
+            <span class="kpi-top-tools">
+              <i-lucide name="list-ordered" [size]="17"></i-lucide>
+              <app-section-help label="Average position" description="Search Console's impression-weighted average position. Lower is generally better, but this is not a fixed rank for every user or query."></app-section-help>
+            </span>
+          </div>
           <strong>{{ vm.hasRealData() ? (vm.dashboardSummary().position | number:'1.1-1') : '—' }}</strong>
           <small>Impression-weighted average in this period</small>
         </article>
@@ -92,7 +128,13 @@
               <h3>Daily impressions</h3>
               <p>Daily property totals reported by Search Console.</p>
             </div>
-            <a routerLink="/search-measurements" class="dashboard-panel-link">Compare periods <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+            <div class="dashboard-heading-actions">
+              <a routerLink="/search-measurements" class="dashboard-panel-link">Compare periods <i-lucide name="arrow-up-right" [size]="14"></i-lucide></a>
+              <app-section-help
+                label="Daily impressions"
+                description="Daily Search Console property totals. Select a bar to inspect impressions, clicks, and CTR for that day; compare like-for-like periods to understand change.">
+              </app-section-help>
+            </div>
           </div>
           <div class="trend-summary" *ngIf="selectedTrendDay() as selectedDay">
             <strong>{{ selectedDay.impressions | number }}</strong>
@@ -150,7 +192,13 @@
               <p class="eyebrow">NORTH-STAR BENCHMARK</p>
               <h3>Progress toward {{ vm.impressionGrowth().target | number }}/day</h3>
             </div>
-            <span class="benchmark-tag">IgKnight goal</span>
+            <div class="dashboard-heading-actions">
+              <span class="benchmark-tag">IgKnight goal</span>
+              <app-section-help
+                label="Daily growth benchmark"
+                description="Compares the average daily impressions in the current report with your editable internal target. It is a planning benchmark, not a forecast or ranking promise.">
+              </app-section-help>
+            </div>
           </div>
           <div class="target-daily-value" *ngIf="vm.impressionGrowth().currentDailyImpressions !== null; else targetUnavailable">
             <div>
@@ -207,7 +255,13 @@
               <p>Prioritize queries using actual imported measurements.</p>
             </div>
 
-            <a routerLink="/opportunities">View all →</a>
+            <div class="dashboard-heading-actions">
+              <a routerLink="/opportunities">View all →</a>
+              <app-section-help
+                label="SEO opportunity discovery"
+                description="Highlights queries from imported Search Console data that may merit review. These are research leads, not guaranteed traffic gains or automatically applied changes.">
+              </app-section-help>
+            </div>
           </div>
 
           <ng-container *ngIf="vm.opportunities().length; else noOpportunities">
@@ -272,6 +326,10 @@
               <h2>Automation readiness</h2>
               <p>Current implementation status</p>
             </div>
+            <app-section-help
+              label="Automation readiness"
+              description="Shows which integrations and workflows are currently available in IgKnight. It describes product capability, not your site's SEO health or ranking performance.">
+            </app-section-help>
           </div>
 
           <div class="audit-row">
@@ -325,6 +383,10 @@
             <h2>SEO improvement workflow</h2>
             <p>From search evidence to reviewed, exportable proposals</p>
           </div>
+          <app-section-help
+            label="SEO improvement workflow"
+            description="A suggested sequence: connect measured data, identify opportunities, review technical evidence, prepare drafts, then approve and export changes.">
+          </app-section-help>
         </div>
 
         <div class="dashboard-workflow-step">
@@ -369,9 +431,15 @@
               They are evidence for review, not automatic edits or forecasts.
             </p>
           </div>
-          <button class="button ghost" (click)="vm.refreshSeoAnalysis()" [disabled]="vm.loadingSeoAnalysis()">
-            {{ vm.loadingSeoAnalysis() ? 'Refreshing…' : 'Refresh analysis' }}
-          </button>
+          <div class="dashboard-heading-actions">
+            <button class="button ghost" (click)="vm.refreshSeoAnalysis()" [disabled]="vm.loadingSeoAnalysis()">
+              {{ vm.loadingSeoAnalysis() ? 'Refreshing…' : 'Refresh analysis' }}
+            </button>
+            <app-section-help
+              label="Route-level recommendations"
+              description="Connects crawled page checks with Search Console query and page evidence. Recommendations are evidence for human review, not automatic edits or forecasts.">
+            </app-section-help>
+          </div>
         </div>
 
         <article class="panel" *ngIf="vm.seoAnalysis() as analysis">
@@ -429,6 +497,10 @@
               <p>Evidence-backed actions for your crawled pages.</p>
             </div>
             <span>Scroll within the list to review each action</span>
+            <app-section-help
+              label="Route recommendations"
+              description="Review each page URL, crawl findings, matched Search Console evidence, and suggested action before adding anything to the optimization queue.">
+            </app-section-help>
           </div>
           <div class="route-recommendations" role="region" aria-label="Route-level recommendations"
             tabindex="0" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
@@ -541,6 +613,10 @@
               <p>Observed crawl routes with their Search Console performance and top queries.</p>
             </div>
             <span>Scroll inside the table to explore</span>
+            <app-section-help
+              label="Route inventory"
+              description="Lists routes observed by the latest crawl and shows available HTTP and Search Console query metrics. Missing or unmatched evidence is not inferred.">
+            </app-section-help>
           </div>
           <article class="panel table-panel route-inventory" role="region" aria-label="Route inventory table"
             tabindex="0" *ngIf="vm.seoAnalysis()?.routes?.length; else noRouteInventory">

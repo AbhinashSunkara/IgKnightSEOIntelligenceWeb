@@ -9,6 +9,7 @@ import type { WorkspaceComponent } from '../../workspace.component';
   standalone: true,
   imports: [CommonModule, FormsModule, LucideAngularModule],
   encapsulation: ViewEncapsulation.None,
+  styleUrls: ['../../styles/workspace.setup.css'],
   templateUrl: './workspace-setup.component.html'
 })
 export class WorkspaceSetupComponent {

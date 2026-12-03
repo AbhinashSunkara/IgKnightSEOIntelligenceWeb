@@ -47,37 +47,39 @@ export class PublicInfoComponent {
       id: 'setup',
       number: '02',
       title: 'Setup & data',
-      purpose: 'Tell IgKnight which public website you manage and choose the first-party search evidence the workspace can analyze.',
+      purpose: 'Configure your website and connect its Google Search Console property for first-party search data.',
       steps: [
-        'Enter your brand name, website URL, and same-host XML sitemap URL, then save.',
-        'Connect an authorized Google account and select the matching Search Console property, or import a compatible Search Console CSV.',
-        'For CSV imports, choose the report dimension type and review the preview, rejected rows, and any measurement-period fields.'
+        'Save your brand name, public website URL, and same-host XML sitemap URL.',
+        'Connect an authorized Google account, refresh its properties, and select the one matching your website.',
+        'Set a date range and sync that property; confirm the dates before using the report.',
+        'Optionally enable daily sync and check its status and last successful refresh.'
       ],
-      note: 'Only connect properties and datasets you are authorized to use. Data imported into the workspace is not automatically verified against Google.'
+      note: 'Google may delay recent data. Daily sync covers the latest 30 complete days, ending three days ago. Only connect properties you are authorized to access.'
     },
     {
       id: 'technical-audit',
       number: '03',
       title: 'Technical audit & index coverage',
-      purpose: 'Inspect a bounded inventory of public routes for technical signals and review Google URL Inspection evidence when authorized.',
+      purpose: 'Review crawl-time checks on public routes, then inspect selected URLs separately with Google URL Inspection.',
       steps: [
-        'Run a crawl for your configured site and review the discovered route count, checked count, warnings, and open findings.',
-        'Filter findings by status and severity; open the evidence and verify important issues on the actual page.',
-        'Use Index coverage to inspect selected URLs with the authorized Search Console API, respecting the displayed request limits.'
+        'Run a quick crawl for up to 50 routes or queue one for 250 or 500. Review discovered and checked counts, warnings, and findings.',
+        'Filter by status and severity, inspect the evidence, and verify important issues on the live page.',
+        'Use Index coverage to inspect selected URLs with the connected Search Console property; this separate check uses Google API quota.',
+        'Add a supported recommendation to the Optimization Queue for human review.'
       ],
-      note: 'A crawl discovers up to 500 routes and checks up to 50 per run. Unchecked routes are not verified, and a crawl observation alone does not prove Google indexing.'
+      note: 'Up to 500 routes are discovered; a quick crawl checks 50, while queued crawls support 250 or 500. URL Inspection allows 25 URLs per batch and 100 per property per UTC day. It does not submit URLs for indexing, and crawl observations do not prove indexing.'
     },
     {
       id: 'cannibalization',
       number: '04',
       title: 'Cannibalization',
-      purpose: 'Surface queries where multiple pages appear in the query/page report so you can decide whether the overlap merits attention.',
+      purpose: 'Review queries where multiple pages appear, with verdicts and evidence to assess whether the overlap matters.',
       steps: [
-        'Import or sync query + page data for the correct property and reporting window.',
-        'Review each query alongside the observed URLs and their clicks, impressions, and average positions.',
-        'Check each page’s purpose and content before deciding to differentiate, link, consolidate, or leave the pages as they are.'
+        'Check the report source and dates, then review the summary. A no-overlap status means no competing queries were found in this report.',
+        'Filter by verdict and expand a query to compare its pages, evidence, and suggested next step.',
+        'Check each page’s purpose before deciding to differentiate, link, consolidate, or leave it unchanged.'
       ],
-      note: 'Multiple URLs for a query are a review signal, not proof of harmful cannibalization. Do not merge pages or redirect URLs based on overlap alone.'
+      note: 'Multiple URLs are a review signal, not proof of harmful cannibalization. Click headroom is illustrative, not a forecast. Do not merge or redirect pages based on overlap alone.'
     },
     {
       id: 'opportunities',
@@ -88,23 +90,24 @@ export class PublicInfoComponent {
         'Read each digest item’s source and evidence; Search Console and crawl observations are labeled separately.',
         'Use the branded/non-branded split as a name-matching heuristic and inspect the query samples for ambiguous terms.',
         'Review decline candidates only when the displayed Search Console periods are comparable, then inspect the affected page.',
-        'Use the score as a sorting aid, then inspect the page and search intent yourself. Create a reviewable action only when the recommendation fits your site.'
+        'Use the score as a sorting aid, then inspect the page and search intent. The opportunities table shows 10 records per page.',
+        'Create a reviewable action only when the recommendation fits your site.'
       ],
       note: 'Opportunity scores are heuristics based on reported data. Brand matching may miss aliases or classify ambiguous terms incorrectly. A decline is an observed difference, not proof of cause. None of these metrics are search volume, keyword difficulty, traffic forecasts, or guaranteed ranking gains.'
     },
     {
       id: 'keyword-research',
       number: '06',
-      title: 'Keyword & competitor research',
-      purpose: 'Explore your first-party Search Console queries and compare one public competitor page with a checked IgKnight page using directly observed page details.',
+      title: 'Keyword research, topic clusters & competitors',
+      purpose: 'Explore first-party Search Console queries, topic groups, and a visibility map, then inspect one competitor page alongside your checked page.',
       steps: [
-        'Open Keyword & competitor research. The competitor comparison form is near the top of the page, immediately below the data-source panel and above the query list.',
-        'Paste the full public page URL, such as https://example.com/guides/topic, into Competitor page URL and select Inspect page. The tool inspects one URL at a time.',
-        'Optionally choose a checked IgKnight URL in Compare with an IgKnight page. Run a technical crawl first if no checked pages are available.',
-        'Review the observed title, meta description, H1–H3 outline, related IgKnight query groups, and any Search Console metrics mapped to your selected page. Scroll the query cards in their own list to reach the comparison details below.',
-        'Treat shared words and heading differences as ideas for human review; validate intent, accuracy, and usefulness before making content changes.'
+        'Confirm the Search Console source and dates. Run a crawl to match report URLs with checked pages.',
+        'In Keyword explorer, search, sort, and filter query rows by crawl mapping. Queries shows 10 rows per page; Topic groups are word-overlap clusters.',
+        'Use “Where your search visibility concentrates” to explore the treemap: tile area represents impressions and color shows position or estimated click upside. Hide brand topics, select a tile for its metrics and top queries, or export CSV.',
+        'Open Compare a competitor page, enter a full public page URL, and inspect one page at a time. Optionally select a checked IgKnight page.',
+        'Review observed competitor metadata and headings alongside your own page details and first-party query evidence. Treat differences as ideas to validate, not instructions to copy.'
       ],
-      note: 'Search Console metrics shown are for your own property; they are not attributed to the competitor. The public-page fetch respects the competitor robots.txt and is not persisted. Heading differences and lexical query matches do not prove a content gap or matching search intent. Competitor rankings, organic keywords, traffic estimates, search volume, keyword difficulty, and backlinks are unavailable without a suitable authorized data provider.'
+      note: 'Groups use shared words, not inferred intent; click upside is an estimate. Search Console metrics belong to your property. Competitor inspection observes one public page, respects robots.txt, and provides no rankings, traffic, search volume, or keyword difficulty.'
     },
     {
       id: 'search-measurements',
@@ -112,11 +115,12 @@ export class PublicInfoComponent {
       title: 'Search measurement',
       purpose: 'Compare two recorded Search Console measurement windows to observe how clicks, impressions, and page-level performance changed.',
       steps: [
-        'Create snapshots for the property and date ranges you want to compare, by syncing or importing a report with period metadata.',
-        'Choose a before and after snapshot with comparable coverage and review the per-day metrics and page changes.',
-        'Keep a note of publishing dates and other changes when interpreting the comparison.'
+        'Sync a query/page report for the period before a published change.',
+        'After publishing, wait at least 3–7 days, then sync a separate, non-overlapping period after the change.',
+        'Compare periods with query/page data and note publishing dates or other changes.',
+        'Review the metrics and page changes across the selected windows.'
       ],
-      note: 'A before/after difference is an observed association, not proof that a particular edit caused the change. Ensure windows and report types are comparable.'
+      note: 'A before/after difference is an observed association, not proof an edit caused the change. Search Console may delay recent data; use comparable windows and report coverage.'
     },
     {
       id: 'backlinks',
@@ -146,12 +150,12 @@ export class PublicInfoComponent {
       id: 'ai-visibility',
       number: '10',
       title: 'AI Search Visibility',
-      purpose: 'Run localized, reviewable prompt observations with configured Gemini or OpenAI web search and record first-party AI referral visits.',
+      purpose: 'Run localized, reviewable prompt observations with configured AI providers and record first-party AI referral visits.',
       steps: [
         'Switch to AI Search in the workspace and save your business name, website, category, location, aliases, and competitors.',
-        'Generate prompts or add your own. Review the wording and select prompts before starting provider runs; repeated runs may incur provider costs.',
+        'Generate prompts or add your own, then remove irrelevant prompts and review the wording. Each prompt, provider, and repeat execution counts separately toward five new runs per account each UTC day; cached hourly results do not use the allowance.',
         'Interpret mention share and citations as observations from completed runs. Rank and sentiment are not currently inferred. Citation-gap signals mean source co-occurrence with mentions, not endorsement.',
-        'Use the GSC-backed snippet workshop to draft titles and descriptions without applying changes. Print report creates a browser print/PDF snapshot.',
+        'Use the GSC-backed snippet workshop to edit and preview title/description drafts, then copy or export a Markdown handoff; it does not publish changes. Print report creates a browser print/PDF snapshot.',
         'The public visibility check makes up to three provider calls when configured, uses shared provider quota, and is rate-limited and cached. GA4 source sync is not included.'
       ],
       note: 'AI responses vary by provider, model, time, location, and prompt. Samples are not representative rankings, guaranteed citations, or forecasts. Provider access, pricing, caching, response coverage, and freshness affect the results; no metrics are fabricated when data is unavailable.'

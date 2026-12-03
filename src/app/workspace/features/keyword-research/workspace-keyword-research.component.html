@@ -36,60 +36,75 @@
       </article>
       <p class="error research-error" *ngIf="vm.seoAnalysisMessage()">{{ vm.seoAnalysisMessage() }}</p>
 
-      <article class="panel competitor-research competitor-entry-panel">
-        <div class="competitor-heading">
+      <details class="panel competitor-research competitor-entry-panel">
+        <summary class="competitor-entry-summary">
           <span class="competitor-icon"><i-lucide name="scan-search" [size]="19"></i-lucide></span>
           <div>
             <p class="eyebrow">START HERE · COMPETITOR PAGE RESEARCH</p>
             <h3>Compare a competitor page</h3>
-            <p>Paste one public competitor page URL. We’ll inspect its visible page details and compare them with a checked IgKnight page and your Search Console query evidence.</p>
+            <p>Inspect a public page and compare its visible details with your first-party query evidence.</p>
           </div>
+          <span class="competitor-entry-chevron"><i-lucide name="chevron-down" [size]="17"></i-lucide></span>
+        </summary>
+        <div class="competitor-entry-content">
+          <div class="competitor-url-row">
+            <label>
+              Competitor page URL
+              <input
+                type="url"
+                [(ngModel)]="vm.competitorPageUrl"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="https://example.com/guides/topic"
+                aria-label="Competitor page URL">
+            </label>
+            <button class="button primary" (click)="vm.fetchCompetitorPage()" [disabled]="vm.loadingCompetitorPage()">
+              <i-lucide [name]="vm.loadingCompetitorPage() ? 'loader-circle' : 'scan-search'" [size]="15"></i-lucide>
+              {{ vm.loadingCompetitorPage() ? 'Inspecting page…' : 'Inspect page' }}
+            </button>
+          </div>
+          <div class="competitor-own-page-row">
+            <label>
+              Compare with an IgKnight page
+              <select
+                [(ngModel)]="vm.competitorOwnPageUrl"
+                (ngModelChange)="vm.fetchSelectedCompetitorOwnPage()"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="!vm.competitorCompareRoutes().length">
+                <option value="">Select a checked IgKnight page</option>
+                <option *ngFor="let route of vm.competitorCompareRoutes()" [value]="route.url">
+                  {{ route.title || route.h1 || 'Untitled page' }} — {{ route.url }} · {{ route.impressions | number }} impressions
+                </option>
+              </select>
+            </label>
+            <div class="competitor-selected-page" *ngIf="competitorSelectedOwnRoute() as selectedRoute">
+              <div class="competitor-selected-page-heading">
+                <span>SELECTED IGKNIGHT PAGE</span>
+                <strong>{{ selectedRoute.title || selectedRoute.h1 || 'Untitled page' }}</strong>
+                <a [href]="selectedRoute.url" target="_blank" rel="noopener noreferrer">{{ selectedRoute.url }}</a>
+              </div>
+              <div class="competitor-selected-page-metrics" aria-label="Selected page Search Console metrics">
+                <span><strong>{{ selectedRoute.clicks | number }}</strong> clicks</span>
+                <span><strong>{{ selectedRoute.impressions | number }}</strong> impressions</span>
+                <span><strong>{{ selectedRoute.queryCount | number }}</strong> queries</span>
+              </div>
+            </div>
+            <small *ngIf="!vm.competitorCompareRoutes().length">
+              Run a technical crawl to compare page outlines. Competitor URL inspection is available above.
+            </small>
+            <small *ngIf="vm.competitorOwnPageError()" class="competitor-own-page-error">
+              {{ vm.competitorOwnPageError() }}
+            </small>
+          </div>
+          <p class="error competitor-error" *ngIf="vm.competitorPageError()">{{ vm.competitorPageError() }}</p>
+          <div class="competitor-entry-observation" *ngIf="vm.competitorPage() as observed">
+            <span>Page inspected · HTTP {{ observed.statusCode }}</span>
+            <strong>{{ observed.title || 'Page title not observed' }}</strong>
+            <a [href]="observed.finalUrl" target="_blank" rel="noopener noreferrer">{{ observed.finalUrl }}</a>
+            <small>Detailed query and heading comparisons appear below the keyword list.</small>
+          </div>
+          <p class="competitor-entry-hint">Use the full page URL, not just the domain. This checks one page at a time and does not show competitor rankings.</p>
         </div>
-        <div class="competitor-url-row">
-          <label>
-            Competitor page URL
-            <input
-              type="url"
-              [(ngModel)]="vm.competitorPageUrl"
-              [ngModelOptions]="{ standalone: true }"
-              placeholder="https://example.com/guides/topic"
-              aria-label="Competitor page URL">
-          </label>
-          <button class="button primary" (click)="vm.fetchCompetitorPage()" [disabled]="vm.loadingCompetitorPage()">
-            <i-lucide [name]="vm.loadingCompetitorPage() ? 'loader-circle' : 'scan-search'" [size]="15"></i-lucide>
-            {{ vm.loadingCompetitorPage() ? 'Inspecting page…' : 'Inspect page' }}
-          </button>
-        </div>
-        <div class="competitor-own-page-row">
-          <label>
-            Compare with an IgKnight page
-            <select
-              [(ngModel)]="vm.competitorOwnPageUrl"
-              (ngModelChange)="vm.fetchSelectedCompetitorOwnPage()"
-              [ngModelOptions]="{ standalone: true }"
-              [disabled]="!vm.competitorCompareRoutes().length">
-              <option value="">Select a checked IgKnight page</option>
-              <option *ngFor="let route of vm.competitorCompareRoutes()" [value]="route.url">
-                {{ route.title || route.h1 || route.url }} · {{ route.impressions | number }} impressions
-              </option>
-            </select>
-          </label>
-          <small *ngIf="!vm.competitorCompareRoutes().length">
-            Run a technical crawl to compare page outlines. Competitor URL inspection is available above.
-          </small>
-          <small *ngIf="vm.competitorOwnPageError()" class="competitor-own-page-error">
-            {{ vm.competitorOwnPageError() }}
-          </small>
-        </div>
-        <p class="error competitor-error" *ngIf="vm.competitorPageError()">{{ vm.competitorPageError() }}</p>
-        <div class="competitor-entry-observation" *ngIf="vm.competitorPage() as observed">
-          <span>Page inspected · HTTP {{ observed.statusCode }}</span>
-          <strong>{{ observed.title || 'Page title not observed' }}</strong>
-          <a [href]="observed.finalUrl" target="_blank" rel="noopener noreferrer">{{ observed.finalUrl }}</a>
-          <small>Detailed query and heading comparisons appear below the keyword list.</small>
-        </div>
-        <p class="competitor-entry-hint">Use the full page URL, not just the domain. This checks one page at a time and does not show competitor rankings.</p>
-      </article>
+      </details>
 
       <ng-container *ngIf="vm.seoAnalysis() as analysis">
         <div class="research-metrics" *ngIf="analysis.hasSearchData">
@@ -115,10 +130,14 @@
           </article>
         </div>
 
-        <article class="research-method" *ngIf="analysis.hasSearchData">
-          <i-lucide name="info" [size]="17"></i-lucide>
-          <p><strong>Know what these numbers mean.</strong> Search Console shows queries and performance for your property; it does not expose competitors’ organic keywords. Groups are based on uncommon shared words, not search intent. No search volume, keyword difficulty, or competitor rankings are estimated.</p>
-        </article>
+        <details class="research-method" *ngIf="analysis.hasSearchData">
+          <summary>
+            <i-lucide name="info" [size]="17"></i-lucide>
+            <span><strong>About this data</strong><small>First-party Search Console metrics; no competitor estimates</small></span>
+            <i-lucide class="method-chevron" name="chevron-down" [size]="15"></i-lucide>
+          </summary>
+          <p>Search Console shows queries and performance for your property; it does not expose competitors’ organic keywords. Groups are based on uncommon shared words, not search intent. No search volume, keyword difficulty, or competitor rankings are estimated.</p>
+        </details>
 
         <article class="panel research-empty" *ngIf="!analysis.hasSearchData">
           <span class="empty-icon"><i-lucide name="chart-no-axes-combined" [size]="22"></i-lucide></span>
@@ -138,33 +157,93 @@
             <div class="cluster-section-head">
               <div>
                 <p class="eyebrow">FIRST-PARTY SEARCH CONSOLE DATA</p>
-                <h3>Your reported search queries</h3>
+                <h3>Keyword explorer</h3>
               </div>
               <span class="cluster-count">Up to {{ analysis.keywordClusters.length }} of {{ analysis.keywordClustersAvailable }} query groups</span>
             </div>
-            <p class="keyword-list-scroll-hint">
-              Browse the query cards in this scrollable list. The competitor comparison form stays above for quick access.
+
+            <div class="keyword-explorer-toolbar">
+              <div class="keyword-view-switch" role="tablist" aria-label="Keyword result view">
+                <button type="button" role="tab" [attr.aria-selected]="keywordResearchView() === 'queries'" [class.active]="keywordResearchView() === 'queries'" (click)="keywordResearchView.set('queries')">
+                  <i-lucide name="list" [size]="14"></i-lucide> Queries
+                </button>
+                <button type="button" role="tab" [attr.aria-selected]="keywordResearchView() === 'groups'" [class.active]="keywordResearchView() === 'groups'" (click)="keywordResearchView.set('groups')">
+                  <i-lucide name="layers" [size]="14"></i-lucide> Topic groups
+                </button>
+              </div>
+              <label class="keyword-search-control">
+                <i-lucide name="search" [size]="16"></i-lucide>
+                <input
+                  type="search"
+                  [ngModel]="vm.keywordClusterSearch()"
+                  (ngModelChange)="setKeywordQuerySearch($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Search queries or topic groups">
+                <span>Search loaded data</span>
+              </label>
+            </div>
+
+            <div class="keyword-query-filters" *ngIf="keywordResearchView() === 'queries'">
+              <span>Page mapping</span>
+              <button type="button" [class.active]="keywordQueryMappingFilter() === 'all'" (click)="setKeywordQueryMappingFilter('all')">All</button>
+              <button type="button" [class.active]="keywordQueryMappingFilter() === 'mapped'" (click)="setKeywordQueryMappingFilter('mapped')">Mapped to crawl</button>
+              <button type="button" [class.active]="keywordQueryMappingFilter() === 'unmapped'" (click)="setKeywordQueryMappingFilter('unmapped')">Not mapped</button>
+              <span class="keyword-query-count">{{ visibleKeywordQueries().length | number }} rows</span>
+            </div>
+            <p class="keyword-search-hint">
+              Search Console reports your site’s organic query performance. This view searches the highest-impression groups currently loaded, with up to 8 query rows per group; it does not discover new keywords.
             </p>
 
-            <label class="keyword-search-control">
-              <i-lucide name="search" [size]="16"></i-lucide>
-              <input
-                type="search"
-                [ngModel]="vm.keywordClusterSearch()"
-                (ngModelChange)="vm.keywordClusterSearch.set($event)"
-                [ngModelOptions]="{ standalone: true }"
-                placeholder="Find a query, topic word, page title, or URL">
-              <span>Search loaded groups</span>
-            </label>
-            <p class="keyword-search-hint">Searches the highest-impression groups currently loaded. It does not discover new keywords.</p>
-
-            <article class="panel research-empty cluster-filter-empty" *ngIf="!vm.visibleKeywordClusters().length">
+            <article class="panel research-empty cluster-filter-empty" *ngIf="keywordResearchView() === 'queries' && !visibleKeywordQueries().length">
               <span class="empty-icon"><i-lucide name="search-x" [size]="20"></i-lucide></span>
               <h3>No matching queries</h3>
-              <p>Try another word or clear the search to see all loaded groups.</p>
+              <p>Try another search or page-mapping filter to see the loaded query rows.</p>
+            </article>
+            <article class="panel research-empty cluster-filter-empty" *ngIf="keywordResearchView() === 'groups' && !vm.visibleKeywordClusters().length">
+              <span class="empty-icon"><i-lucide name="search-x" [size]="20"></i-lucide></span>
+              <h3>No matching topic groups</h3>
+              <p>Try another search to see the loaded groups.</p>
             </article>
 
-            <div class="keyword-cluster-list">
+            <div class="keyword-query-table-wrap" *ngIf="keywordResearchView() === 'queries' && visibleKeywordQueries().length">
+              <table class="keyword-query-table">
+                <thead>
+                  <tr>
+                    <th scope="col" [attr.aria-sort]="keywordQueryAriaSort('query')"><button type="button" (click)="setKeywordQuerySort('query')">Search query <span>{{ keywordQuerySortIndicator('query') }}</span></button></th>
+                    <th scope="col">Topic group</th>
+                    <th scope="col" [attr.aria-sort]="keywordQueryAriaSort('impressions')"><button type="button" (click)="setKeywordQuerySort('impressions')">Impressions <span>{{ keywordQuerySortIndicator('impressions') }}</span></button></th>
+                    <th scope="col" [attr.aria-sort]="keywordQueryAriaSort('clicks')"><button type="button" (click)="setKeywordQuerySort('clicks')">Clicks <span>{{ keywordQuerySortIndicator('clicks') }}</span></button></th>
+                    <th scope="col" [attr.aria-sort]="keywordQueryAriaSort('ctr')"><button type="button" (click)="setKeywordQuerySort('ctr')">CTR <span>{{ keywordQuerySortIndicator('ctr') }}</span></button></th>
+                    <th scope="col" [attr.aria-sort]="keywordQueryAriaSort('position')"><button type="button" (click)="setKeywordQuerySort('position')">Avg. position <span>{{ keywordQuerySortIndicator('position') }}</span></button></th>
+                    <th scope="col">Group page mapping</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let query of paginatedKeywordQueries()">
+                    <th scope="row">{{ query.query }}</th>
+                    <td>{{ query.group }}</td>
+                    <td class="keyword-number">{{ query.impressions | number }}</td>
+                    <td class="keyword-number">{{ query.clicks | number }}</td>
+                    <td class="keyword-number">{{ (query.impressions > 0 ? query.clicks / query.impressions : 0) | percent:'1.1-1' }}</td>
+                    <td class="keyword-number">{{ query.position | number:'1.1-2' }}</td>
+                    <td><span class="keyword-mapping-status" [class.is-mapped]="query.mappingStatus === 'Mapped to latest crawl' || query.mappingStatus === 'Partially mapped to latest crawl'">{{ query.mappingStatus }}</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <nav class="keyword-query-pagination" *ngIf="keywordResearchView() === 'queries' && visibleKeywordQueries().length" aria-label="Search query results pages">
+              <span aria-live="polite">
+                Showing <strong>{{ keywordQueryRangeStart() }}</strong>–<strong>{{ keywordQueryRangeEnd() }}</strong>
+                of {{ visibleKeywordQueries().length | number }} queries
+              </span>
+              <div>
+                <button type="button" (click)="setKeywordQueryPage(currentKeywordQueryPage() - 1)" [disabled]="currentKeywordQueryPage() === 0" aria-label="Previous query page">Previous</button>
+                <span>Page {{ currentKeywordQueryPage() + 1 }} of {{ keywordQueryPageCount() }}</span>
+                <button type="button" (click)="setKeywordQueryPage(currentKeywordQueryPage() + 1)" [disabled]="currentKeywordQueryPage() + 1 >= keywordQueryPageCount()" aria-label="Next query page">Next</button>
+              </div>
+            </nav>
+
+            <div class="keyword-cluster-list" *ngIf="keywordResearchView() === 'groups'">
               <article class="panel keyword-cluster" *ngFor="let cluster of vm.visibleKeywordClusters(); let index = index">
                 <div class="cluster-topline">
                   <span class="cluster-index">{{ (index + 1) | number:'2.0' }}</span>
@@ -209,7 +288,7 @@
                 </div>
               </article>
             </div>
-            <p class="cluster-limit" *ngIf="analysis.keywordClustersAvailable > analysis.keywordClusters.length">
+            <p class="cluster-limit" *ngIf="keywordResearchView() === 'groups' && analysis.keywordClustersAvailable > analysis.keywordClusters.length">
               Showing the {{ analysis.keywordClusters.length }} highest-impression query groups of {{ analysis.keywordClustersAvailable }} total. Search filters only these loaded groups.
             </p>
           </div>
@@ -269,40 +348,92 @@
               <div class="result-heading">
                 <div>
                   <h4>Page structure comparison</h4>
-                  <p>Compares observed heading labels only. Green labels have an exact text match after normalization; differences do not establish missing content or search intent.</p>
+                  <p>Compare the inspected URLs, observed page details, and heading labels. Search Console metrics are available only for your selected page.</p>
                 </div>
-                <span *ngIf="vm.competitorHeadingDifferences().competitorOnly.length">
-                  {{ vm.competitorHeadingDifferences().competitorOnly.length }} competitor-only labels
-                </span>
+                <span>{{ competitorHeadingRows().length }} heading rows</span>
               </div>
               <p class="competitor-structure-loading" *ngIf="vm.loadingCompetitorOwnPage()">
                 Fetching the selected IgKnight page through the configured-site crawler…
               </p>
               <div class="competitor-outline-comparison" *ngIf="vm.competitorOwnPage() as ownPage">
-                <article>
-                  <small>COMPETITOR PAGE · observed {{ competitor.fetchedAt | date:'mediumDate' }}</small>
-                  <h5>{{ competitor.title || 'Title not observed' }}</h5>
-                  <p class="competitor-outline-description">{{ competitor.metaDescription || 'Meta description not observed' }}</p>
-                  <ul class="competitor-outline-list" *ngIf="competitor.headingOutline.length; else noCompetitorOutlineForCompare">
-                    <li *ngFor="let heading of competitor.headingOutline" [class]="'heading-level-' + heading.level"
-                        [class.heading-label-match]="!vm.competitorHeadingDifferences().competitorOnly.includes(heading)">
-                      <span>H{{ heading.level }}</span> {{ heading.text }}
-                    </li>
-                  </ul>
-                  <ng-template #noCompetitorOutlineForCompare><p class="detail-empty">No heading outline observed.</p></ng-template>
-                </article>
-                <article>
-                  <small>YOUR PAGE · observed {{ ownPage.fetchedAt | date:'mediumDate' }}</small>
-                  <h5>{{ ownPage.title || 'Title not observed' }}</h5>
-                  <p class="competitor-outline-description">{{ ownPage.metaDescription || 'Meta description not observed' }}</p>
-                  <ul class="competitor-outline-list" *ngIf="ownPage.headingOutline.length; else noOwnPageOutline">
-                    <li *ngFor="let heading of ownPage.headingOutline" [class]="'heading-level-' + heading.level"
-                        [class.heading-label-match]="!vm.competitorHeadingDifferences().ownOnly.includes(heading)">
-                      <span>H{{ heading.level }}</span> {{ heading.text }}
-                    </li>
-                  </ul>
-                  <ng-template #noOwnPageOutline><p class="detail-empty">No heading outline observed.</p></ng-template>
-                </article>
+                <table class="competitor-page-facts">
+                  <thead>
+                    <tr>
+                      <th scope="col">Page detail</th>
+                      <th scope="col">Competitor · observed {{ competitor.fetchedAt | date:'mediumDate' }}</th>
+                      <th scope="col">Your page · observed {{ ownPage.fetchedAt | date:'mediumDate' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Final URL</th>
+                      <td><a [href]="competitor.finalUrl" target="_blank" rel="noopener noreferrer">{{ competitor.finalUrl }}</a></td>
+                      <td><a [href]="ownPage.finalUrl" target="_blank" rel="noopener noreferrer">{{ ownPage.finalUrl }}</a></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Page title</th>
+                      <td>{{ competitor.title || 'Not observed' }}</td>
+                      <td>{{ ownPage.title || 'Not observed' }}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">HTTP status</th>
+                      <td><span class="comparison-status">{{ competitor.statusCode }}</span></td>
+                      <td><span class="comparison-status">{{ ownPage.statusCode }}</span></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">H1–H3 headings</th>
+                      <td>{{ competitor.headingOutline.length | number }}</td>
+                      <td>{{ ownPage.headingOutline.length | number }}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Search Console evidence</th>
+                      <td><span class="comparison-unavailable">Not available for competitor pages</span></td>
+                      <td *ngIf="competitorSelectedOwnRoute() as selectedRoute">
+                        {{ selectedRoute.clicks | number }} clicks · {{ selectedRoute.impressions | number }} impressions · {{ selectedRoute.queryCount | number }} queries
+                      </td>
+                      <td *ngIf="!competitorSelectedOwnRoute()">No matching Search Console page metrics</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="competitor-heading-table-wrap">
+                  <table class="competitor-heading-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Competitor outline</th>
+                        <th scope="col">Your page outline</th>
+                        <th scope="col">Label comparison</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of competitorHeadingRows()">
+                        <td>
+                          <span class="comparison-mobile-label">Competitor</span>
+                          <ng-container *ngIf="row.competitor; else competitorHeadingMissing">
+                            <span class="heading-level-tag">H{{ row.competitor.level }}</span>{{ row.competitor.text }}
+                          </ng-container>
+                          <ng-template #competitorHeadingMissing><span class="comparison-unavailable">Not observed</span></ng-template>
+                        </td>
+                        <td>
+                          <span class="comparison-mobile-label">Your page</span>
+                          <ng-container *ngIf="row.own; else ownHeadingMissing">
+                            <span class="heading-level-tag">H{{ row.own.level }}</span>{{ row.own.text }}
+                          </ng-container>
+                          <ng-template #ownHeadingMissing><span class="comparison-unavailable">Not observed</span></ng-template>
+                        </td>
+                        <td>
+                          <span class="comparison-match" *ngIf="row.matched">Label match</span>
+                          <span class="comparison-unavailable" *ngIf="!row.matched">
+                            {{ row.competitor ? 'Competitor only' : 'Your page only' }}
+                          </span>
+                        </td>
+                      </tr>
+                      <tr *ngIf="!competitorHeadingRows().length">
+                        <td colspan="3" class="comparison-unavailable">No H1–H3 headings were observed on either page.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <p class="competitor-structure-loading" *ngIf="vm.competitorOwnPageError()">{{ vm.competitorOwnPageError() }}</p>
             </section>

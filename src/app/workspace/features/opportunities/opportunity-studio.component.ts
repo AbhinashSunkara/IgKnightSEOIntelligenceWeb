@@ -64,7 +64,7 @@ const TYPE_HINTS: Record<string, string> = {
 };
 const QUADRANTS: QuadrantFilter[] = ['All', 'Quick win', 'Big bet', 'Fill-in', 'Later'];
 const EFFORT_COLUMNS = ['Low', 'Medium', 'High'];
-const COLLAPSED_ROWS = 12;
+const PAGE_SIZE = 10;
 const compactFormatter = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 
 function typeColor(type: string): string {
@@ -302,10 +302,21 @@ function shortPath(url: string | null): string {
                   </li>
                 }
               </ul>
-              @if (filtered().length > collapsedRows) {
-                <button type="button" class="button ghost os-more" (click)="showAll.set(!showAll())">
-                  {{ showAll() ? 'Show fewer' : 'Show all ' + filtered().length }}
-                </button>
+              @if (pageCount() > 1) {
+                <div class="os-pagination">
+                  <span aria-live="polite">
+                    Showing {{ firstVisibleRecord() }}–{{ lastVisibleRecord() }} of {{ filtered().length }} opportunities
+                  </span>
+                  <div class="os-pagination-controls" role="group" aria-label="Opportunity pages">
+                    <button type="button" class="button ghost" (click)="previousPage()" [disabled]="currentPage() === 0">
+                      Previous
+                    </button>
+                    <strong>Page {{ currentPage() + 1 }} of {{ pageCount() }}</strong>
+                    <button type="button" class="button ghost" (click)="nextPage()" [disabled]="currentPage() + 1 >= pageCount()">
+                      Next
+                    </button>
+                  </div>
+                </div>
               }
             } @else {
               <p class="os-empty">No opportunities match the current filters.</p>
@@ -429,7 +440,9 @@ function shortPath(url: string | null): string {
     .os-overlap { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: #fff1de; color: #a8620f; font-size: 11.5px; }
     .os-overlap a { color: #e9671d; font-weight: 800; margin-left: 6px; text-decoration: none; }
     .os-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    .os-more { margin-top: 12px; }
+    .os-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: #748095; font-size: 11.5px; }
+    .os-pagination-controls { display: flex; align-items: center; gap: 8px; }
+    .os-pagination-controls strong { color: #5b6880; white-space: nowrap; }
     .os-note { margin-top: 22px; font-size: 11.5px; color: #8490a4; line-height: 1.6; }
     .os-skeleton { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
     .os-skeleton span { height: 90px; border-radius: 14px; background: linear-gradient(100deg, #eef0f6 30%, #f8f9fc 50%, #eef0f6 70%); background-size: 200% 100%; animation: os-shimmer 1.4s linear infinite; }
@@ -456,6 +469,7 @@ function shortPath(url: string | null): string {
       .os-card { padding: 18px 14px 20px; }
       .os-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .os-skeleton { grid-template-columns: 1fr; }
+      .os-pagination { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
       .os-row, .os-detail, .os-bubble, .os-skeleton span { animation: none; }
@@ -479,7 +493,7 @@ export class OpportunityStudioComponent implements OnInit {
   readonly sort = signal<SortKey>('score');
   readonly search = signal('');
   readonly showHidden = signal(false);
-  readonly showAll = signal(false);
+  readonly page = signal(0);
   readonly selectedUid = signal<number | null>(null);
   readonly hoverUid = signal<number | null>(null);
   readonly copiedUid = signal<number | null>(null);
@@ -487,7 +501,6 @@ export class OpportunityStudioComponent implements OnInit {
   private readonly statuses = signal<Readonly<Record<string, Status>>>({});
 
   readonly quadrants = QUADRANTS;
-  readonly collapsedRows = COLLAPSED_ROWS;
   readonly color = typeColor;
   readonly shortUrl = shortPath;
 
@@ -518,10 +531,19 @@ export class OpportunityStudioComponent implements OnInit {
           : b.item.score - a.item.score || b.item.impressions - a.item.impressions);
   });
 
+  readonly pageCount = computed(() => Math.ceil(this.filtered().length / PAGE_SIZE));
+  readonly currentPage = computed(() => Math.min(this.page(), Math.max(0, this.pageCount() - 1)));
   readonly visible = computed(() => {
     const rows = this.filtered();
-    return this.showAll() ? rows : rows.slice(0, COLLAPSED_ROWS);
+    const start = this.currentPage() * PAGE_SIZE;
+    return rows.slice(start, start + PAGE_SIZE);
   });
+  readonly firstVisibleRecord = computed(() =>
+    this.filtered().length === 0 ? 0 : this.currentPage() * PAGE_SIZE + 1
+  );
+  readonly lastVisibleRecord = computed(() =>
+    Math.min((this.currentPage() + 1) * PAGE_SIZE, this.filtered().length)
+  );
 
   readonly weekPlan = computed(() =>
     this.rows()
@@ -634,25 +656,39 @@ export class OpportunityStudioComponent implements OnInit {
 
   setType(type: string): void {
     this.typeFilter.set(type);
-    this.showAll.set(false);
+    this.page.set(0);
   }
 
   onQuadrant(event: Event): void {
     this.quadrantFilter.set((event.target as HTMLSelectElement).value as QuadrantFilter);
-    this.showAll.set(false);
+    this.page.set(0);
   }
 
   onSort(event: Event): void {
     this.sort.set((event.target as HTMLSelectElement).value as SortKey);
+    this.page.set(0);
   }
 
   onSearch(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
-    this.showAll.set(false);
+    this.page.set(0);
   }
 
   onShowHidden(event: Event): void {
     this.showHidden.set((event.target as HTMLInputElement).checked);
+    this.page.set(0);
+  }
+
+  previousPage(): void {
+    this.setPage(this.currentPage() - 1);
+  }
+
+  nextPage(): void {
+    this.setPage(this.currentPage() + 1);
+  }
+
+  private setPage(page: number): void {
+    this.page.set(Math.min(Math.max(page, 0), Math.max(0, this.pageCount() - 1)));
   }
 
   isOpen(uid: number): boolean {
@@ -679,7 +715,8 @@ export class OpportunityStudioComponent implements OnInit {
     this.typeFilter.set('All');
     this.quadrantFilter.set('All');
     this.search.set('');
-    this.showAll.set(true);
+    const rowIndex = this.filtered().findIndex(row => row.uid === uid);
+    this.page.set(rowIndex < 0 ? 0 : Math.floor(rowIndex / PAGE_SIZE));
     this.open.update(current => new Set(current).add(uid));
     setTimeout(() => {
       document.getElementById(`os-row-${uid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -697,6 +734,7 @@ export class OpportunityStudioComponent implements OnInit {
 
       return next;
     });
+    this.page.set(0);
     try {
       localStorage.setItem(this.storageKey(), JSON.stringify(this.statuses()));
     } catch {

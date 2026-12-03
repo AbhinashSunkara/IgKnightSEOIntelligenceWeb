@@ -1,19 +1,19 @@
-<section *ngIf="vm.view() === 'opportunities'" class="page">
+<section *ngIf="vm.view() === 'opportunities'" class="page opportunities-page">
 
-      <div class="section-heading row">
+      <div class="section-heading row opportunities-heading">
         <div>
           <p class="eyebrow">SEARCH OPPORTUNITY DISCOVERY</p>
-          <h2>Prioritize organic growth opportunities</h2>
+          <h2>Evidence behind the plan</h2>
           <p>
-            Scores help rank opportunities. They are not forecasts
-            of future clicks or impressions.
+            Findings from Search Console and crawl evidence. Scores help rank opportunities.
+            They are not forecasts of future clicks or impressions.
           </p>
         </div>
 
         <button
           class="button primary"
           (click)="vm.reviewFirstOpportunity()"
-          [disabled]="!vm.opportunities().length">
+          [disabled]="!vm.opportunities().length || vm.loadingOpportunities()">
           Review first opportunity
         </button>
       </div>
@@ -58,7 +58,8 @@
             </article>
           </div>
           <ng-template #noSearchDigest>
-            <div class="search-v2-empty">
+            <div class="search-v2-empty" [class.loading]="v2Loading() && !digest()">
+              <span class="search-v2-spinner" *ngIf="v2Loading() && !digest()" aria-hidden="true"></span>
               <strong>{{ v2Loading() ? 'Loading evidence…' : 'No digest items yet' }}</strong>
               <span>Run a crawl and connect or import Google Search Console data to generate evidence-based recommendations.</span>
             </div>
@@ -85,9 +86,16 @@
               </div>
             </div>
             <ng-template #noBrandBuckets>
-              <div class="search-v2-empty compact">
-                <span>{{ brandedQueries()?.note || 'No query classification data is available.' }}</span>
+              <div class="search-v2-loading compact" *ngIf="v2Loading() && !brandedQueries(); else noBrandData" role="status" aria-live="polite">
+                <span class="search-v2-spinner" aria-hidden="true"></span>
+                <strong>Loading query groups</strong>
+                <i class="search-v2-skeleton-line"></i>
               </div>
+              <ng-template #noBrandData>
+                <div class="search-v2-empty compact">
+                  <span>{{ brandedQueries()?.note || 'No query classification data is available.' }}</span>
+                </div>
+              </ng-template>
             </ng-template>
             <small class="search-v2-evidence-note">{{ brandedQueries()?.note }}</small>
           </article>
@@ -108,87 +116,20 @@
               </div>
             </div>
             <ng-template #noDeclines>
-              <div class="search-v2-empty compact">
-                <span>{{ declineWatchlist()?.note || 'No comparable snapshots are available.' }}</span>
+              <div class="search-v2-loading compact" *ngIf="v2Loading() && !declineWatchlist(); else noDeclineData" role="status" aria-live="polite">
+                <span class="search-v2-spinner" aria-hidden="true"></span>
+                <strong>Checking comparable periods</strong>
+                <i class="search-v2-skeleton-line"></i>
               </div>
+              <ng-template #noDeclineData>
+                <div class="search-v2-empty compact">
+                  <span>{{ declineWatchlist()?.note || 'No comparable snapshots are available.' }}</span>
+                </div>
+              </ng-template>
             </ng-template>
             <small class="search-v2-evidence-note">{{ declineWatchlist()?.note }}</small>
           </article>
         </div>
       </section>
-
-      <div class="filters">
-        <span>{{ vm.opportunities().length }} opportunities</span>
-        <span>{{ vm.backendOpportunities()?.length ?? vm.seo.realQueries().length }} real-data records</span>
-      </div>
-
-      <article class="panel table-panel">
-
-        <table *ngIf="vm.opportunities().length; else emptyOpportunityTable">
-
-          <thead>
-            <tr>
-              <th>Query</th>
-              <th>Impressions</th>
-              <th>CTR</th>
-              <th>Position</th>
-              <th>Priority score</th>
-              <th>Recommended action</th>
-              <th></th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr *ngFor="let item of vm.opportunities()">
-
-              <td>
-                <b>{{ item.query }}</b>
-                <small>
-                  {{ item.source }}
-                  · {{ item.page ? item.page : 'Ranking URL unknown' }}
-                </small>
-              </td>
-
-              <td>{{ item.impressions | number }}</td>
-
-              <td>{{ item.ctr | number:'1.0-2' }}%</td>
-
-              <td>{{ item.position | number:'1.1-2' }}</td>
-
-              <td><b>{{ item.score }}</b></td>
-
-              <td>{{ item.action }}</td>
-
-              <td>
-                <button
-                  class="button ghost opportunity-review-button"
-                  (click)="vm.prepareOpportunityBrief(item)"
-                  [attr.aria-label]="'Review page for ' + item.query"
-                  title="Fetch this page and prepare its evidence brief">
-                  <i-lucide name="arrow-up-right" [size]="16"></i-lucide>
-                  Review page
-                </button>
-              </td>
-
-            </tr>
-          </tbody>
-
-        </table>
-
-        <ng-template #emptyOpportunityTable>
-          <div class="empty">
-            <i-lucide name="target" [size]="30"></i-lucide>
-            <h3>No actionable records yet</h3>
-            <p>
-              Import genuine Search Console data to identify
-              opportunities. Demo rows are excluded.
-            </p>
-            <a class="button primary" routerLink="/setup">
-              Import search data
-            </a>
-          </div>
-        </ng-template>
-
-      </article>
 
     </section>
