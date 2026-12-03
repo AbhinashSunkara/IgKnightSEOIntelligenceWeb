@@ -1,0 +1,89 @@
+.app-loading-indicator {
+  position: fixed;
+  z-index: 10000;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+
+.app-loading-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  background: #e9edf3;
+}
+
+.app-loading-track span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #f8a16c, #ed7028, #ffbd7d);
+  animation: app-loading-sweep 1.15s ease-in-out infinite;
+}
+
+.app-loading-pill {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid #e6eaf0;
+  border-radius: 999px;
+  background: #fff;
+  color: #46556c;
+  box-shadow: 0 7px 22px #1720331a;
+  font-family: Manrope, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+.app-loading-spinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid #f5d8c8;
+  border-top-color: #ed7028;
+  border-radius: 50%;
+  animation: app-loading-spin 0.75s linear infinite;
+}
+
+@keyframes app-loading-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+
+  to {
+    transform: translateX(310%);
+  }
+}
+
+@keyframes app-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .app-loading-indicator {
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+  }
+
+  .app-loading-pill {
+    min-height: 31px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-track span,
+  .app-loading-spinner {
+    animation-duration: 2.5s;
+  }
+}

@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, Input, OnInit, ViewEncapsulation, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { WorkspaceComponent } from '../../workspace.component';
@@ -15,7 +14,7 @@ import {
 @Component({
   selector: 'app-workspace-opportunities-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './workspace-opportunities.component.html'
 })

@@ -76,7 +76,8 @@
         </label>
         <label>
           Industry category
-          <input [ngModel]="industryCategory()" (ngModelChange)="industryCategory.set($event)" name="aiIndustry" maxlength="120" placeholder="e.g. Restaurant">
+          <input [ngModel]="industryCategory()" (ngModelChange)="industryCategory.set($event)" name="aiIndustry" maxlength="120" placeholder="e.g. Technology learning and programming education" title="Describe the monitored business, not the SEO tool. This guides generated customer questions.">
+          <small class="ai-profile-help">Generated questions follow this category. For The IgKnight, describe the tech-learning platform—not the SEO workspace.</small>
         </label>
         <label class="ai-form-wide">
           Website URL
@@ -219,21 +220,29 @@
       <div>
         <p class="eyebrow">CONTROLLED OBSERVATION</p>
         <h3>Prompt library &amp; runs</h3>
-        <p>Review and select prompts before a provider run. Runs may cost money and can vary between attempts.</p>
+        <p>Generated questions use the saved business profile. Review the wording, select prompts, and track provider observations.</p>
       </div>
         <label class="ai-repeat-control">
-          Repeats
+          Repeats per prompt/provider
           <select [ngModel]="repeatCount()" (ngModelChange)="repeatCount.set(+$event)" name="aiRepeatCount">
-            <option [ngValue]="1">1 run</option>
-            <option [ngValue]="2">2 runs</option>
-            <option [ngValue]="3">3 runs</option>
+            <option [ngValue]="1">1 repeat</option>
+            <option [ngValue]="2">2 repeats</option>
+            <option [ngValue]="3">3 repeats</option>
           </select>
         </label>
+        <div class="ai-run-quota" *ngIf="dashboard() as stats" role="note" [attr.title]="dailyRunTooltip()" [attr.aria-label]="dailyRunTooltip()">
+          <i-lucide name="info" [size]="15"></i-lucide>
+          <span>Daily runs <strong>{{ stats.dailyRunsUsed }}/{{ stats.dailyRunLimit }}</strong></span>
+          <small>{{ stats.dailyRunsRemaining }} remaining · up to {{ selectedExecutionEstimate() }} selected</small>
+        </div>
       <button class="button primary" type="button" (click)="runSelectedPrompts()" [disabled]="runningPrompts() || selectedPromptIds().length === 0">
         <i-lucide name="play" [size]="15"></i-lucide>
         {{ runningPrompts() ? 'Running…' : 'Run selected prompts' }}
       </button>
     </div>
+    <p class="ai-run-cap-warning" *ngIf="dashboard() && selectedExecutionEstimate() > (dashboard()?.dailyRunsRemaining ?? 0)">
+      This selection may exceed today’s remaining allowance. Reduce selected prompts or repeats; cached hourly results may still be reused.
+    </p>
 
     <div class="ai-provider-list">
       <span *ngFor="let provider of providers()" [class.available]="provider.available" [title]="provider.message">
@@ -271,15 +280,25 @@
         <button class="button ghost" type="button" (click)="addCustomPrompt()">Add prompt</button>
       </div>
     </div>
-
     <div class="ai-prompt-list" *ngIf="prompts().length; else emptyPrompts">
-      <label class="ai-prompt-item" *ngFor="let prompt of prompts()">
-        <input type="checkbox" [checked]="selectedPromptIds().includes(prompt.id)" (change)="togglePrompt(prompt.id)">
-        <span>
-          <strong>{{ prompt.text }}</strong>
-          <small>{{ prompt.intent.replace('_', ' ') }}</small>
-        </span>
-      </label>
+      <div class="ai-prompt-item" *ngFor="let prompt of prompts()">
+        <label class="ai-prompt-choice">
+          <input type="checkbox" [checked]="selectedPromptIds().includes(prompt.id)" (change)="togglePrompt(prompt.id)">
+          <span>
+            <strong>{{ prompt.text }}</strong>
+            <small>{{ prompt.intent.replace('_', ' ') }}</small>
+          </span>
+        </label>
+        <button
+          class="button ghost ai-prompt-remove"
+          type="button"
+          title="Remove from the active prompt library; historical runs are preserved."
+          [attr.aria-label]="'Remove prompt: ' + prompt.text"
+          [disabled]="removingPromptId() !== ''"
+          (click)="removePrompt(prompt.id)">
+          <i-lucide name="trash-2" [size]="14"></i-lucide>
+        </button>
+      </div>
     </div>
     <ng-template #emptyPrompts>
       <div class="ai-empty compact">
@@ -344,7 +363,7 @@
       <div>
         <p class="eyebrow">FIRST-PARTY SEARCH DATA</p>
         <h3>Search snippet workshop</h3>
-        <p>Choose a page with existing Search Console query data, then draft and review a title and description.</p>
+        <p>Use observed queries and page performance to edit a title and description, preview the draft, then copy or export it for implementation. This does not publish changes.</p>
       </div>
       <i-lucide name="text-search" [size]="19"></i-lucide>
     </div>
@@ -358,6 +377,12 @@
             </option>
           </select>
         </label>
+        <div class="ai-snippet-observed-metrics" *ngIf="selectedSnippet() as snippet">
+          <span><strong>{{ snippet.page.clicks | number }}</strong> clicks</span>
+          <span><strong>{{ snippet.page.impressions | number }}</strong> impressions</span>
+          <span><strong>{{ snippet.page.position | number:'1.1-2' }}</strong> avg. position</span>
+          <span><strong>{{ snippet.queries.length | number }}</strong> query examples</span>
+        </div>
         <label>
           Proposed title
           <input [ngModel]="proposedTitle()" (ngModelChange)="proposedTitle.set($event)" name="snippetTitle" maxlength="300">
@@ -369,9 +394,18 @@
         </label>
         <small>{{ proposedDescription().length }} characters · Google may generate a different result snippet.</small>
         <div class="ai-query-tags">
-          <span>Observed queries</span>
+          <span>Observed query examples</span>
           <small *ngFor="let query of selectedSnippet()?.queries ?? []">{{ query }}</small>
         </div>
+        <div class="ai-snippet-actions">
+          <button class="button ghost" type="button" (click)="copySnippetDraft()" [disabled]="!selectedSnippet()">
+            <i-lucide name="copy" [size]="14"></i-lucide> Copy draft
+          </button>
+          <button class="button primary" type="button" (click)="downloadSnippetDraft()" [disabled]="!selectedSnippet()">
+            <i-lucide name="download" [size]="14"></i-lucide> Export Markdown
+          </button>
+        </div>
+        <small class="ai-snippet-export-note">The export includes the page URL, report period, observed metrics, query examples, and your proposed text.</small>
       </div>
       <div class="ai-serp-preview">
         <span class="ai-preview-label">APPROXIMATE SEARCH RESULT PREVIEW</span>

@@ -828,6 +828,10 @@ export interface AiVisibilityDashboard {
   completedRuns: number;
   failedRuns: number;
   lastRunAt: string | null;
+  dailyRunsUsed: number;
+  dailyRunsRemaining: number;
+  dailyRunLimit: number;
+  dailyResetAtUtc: string;
   referralTrend: {
     date: string;
     referrerHost: string;
@@ -1209,6 +1213,12 @@ export class ApiService {
     return this.http.post<AiVisibilityPrompt>(
       `${this.baseUrl}/ai-visibility/prompts`,
       request
+    );
+  }
+
+  archiveAiVisibilityPrompt(promptId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${this.baseUrl}/ai-visibility/prompts/${encodeURIComponent(promptId)}`
     );
   }
 

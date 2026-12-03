@@ -1,4 +1,22 @@
 
+    <div
+      class="app-loading-indicator"
+      *ngIf="loading.visible()"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true">
+      <div class="app-loading-track" aria-hidden="true"><span></span></div>
+      <div class="app-loading-pill">
+        <span class="app-loading-spinner" aria-hidden="true"></span>
+        <span>
+          {{ loading.navigating()
+            ? 'Loading page…'
+            : loading.activeRequests() > 1
+              ? 'Loading data…'
+              : 'Updating data…' }}
+        </span>
+      </div>
+    </div>
     <router-outlet />
     <footer class="global-footer">
       <a class="footer-brand" routerLink="/">

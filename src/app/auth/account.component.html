@@ -27,12 +27,43 @@
         <a class="back-link" routerLink="/">← Back to IgKnight</a>
         <ng-container *ngIf="mode === 'register'; else recoveryTitle">
           <p class="eyebrow">START YOUR WORKSPACE</p>
-          <h1>Create your account</h1>
-          <p class="description">Create an account to organize your SEO research and improvement workflow.</p>
+          <h1 id="login-title">{{ otpVerified ? 'Finish creating your account' : 'Verify your email' }}</h1>
+          <p class="description">
+            {{ otpVerified
+              ? 'Your email is confirmed. Set a password and finish creating your account.'
+              : 'First, confirm your email with a one-time code. Then you can set a password and finish creating your account.' }}
+          </p>
+          <div class="account-progress" *ngIf="!registrationComplete">
+            <div class="account-progress-heading">
+              <span>ACCOUNT SETUP</span>
+              <span class="account-progress-count">Step <b>{{ otpVerified ? 2 : 1 }}</b> of 2</span>
+            </div>
+            <ol class="account-stepper" aria-label="Account creation progress">
+              <li class="account-step" [class.is-complete]="otpVerified"
+                [class.is-current]="!otpVerified" [attr.aria-current]="!otpVerified ? 'step' : null">
+                <span class="account-step-marker" aria-hidden="true">{{ otpVerified ? '✓' : '1' }}</span>
+                <span class="account-step-copy">
+                  <b>Verify email</b>
+                  <small>Confirm your address</small>
+                </span>
+              </li>
+              <li class="account-step-connector" aria-hidden="true">
+                <span [class.is-complete]="otpVerified"></span>
+              </li>
+              <li class="account-step" [class.is-current]="otpVerified"
+                [attr.aria-current]="otpVerified ? 'step' : null">
+                <span class="account-step-marker" aria-hidden="true">2</span>
+                <span class="account-step-copy">
+                  <b>Create account</b>
+                  <small>Set up your login</small>
+                </span>
+              </li>
+            </ol>
+          </div>
         </ng-container>
         <ng-template #recoveryTitle>
           <p class="eyebrow">ACCOUNT RECOVERY</p>
-          <h1>Reset your password</h1>
+          <h1 id="login-title">Reset your password</h1>
           <p class="description">Verify your email with a one-time code, then choose a new password.</p>
         </ng-template>
 
@@ -44,17 +75,23 @@
 
         <ng-container *ngIf="session.authConfigured && mode === 'register'">
           <form (ngSubmit)="requestCode()" *ngIf="!otpSent && !registrationComplete">
-            <label for="register-email">Email address</label>
+            <label for="register-username">Full Name <span class="required-mark">*</span></label>
+            <input id="register-username" name="registerUsername" [(ngModel)]="username"
+              autocomplete="name" required maxlength="100">
+            <label for="register-email">Email Address <span class="required-mark">*</span></label>
             <input id="register-email" name="registerEmail" type="email" autocomplete="email"
               [(ngModel)]="email" required maxlength="320">
-            <button class="primary" type="submit" [disabled]="busy || !email.trim()">
-              {{ busy ? 'Sending code…' : 'Send email verification code' }}
+            <button class="primary" type="submit" [disabled]="busy || !email.trim() || (mode === 'register' && !username.trim())">
+              {{ busy ? busyMessage : 'Send OTP' }}
             </button>
-            <p class="form-note">We’ll send a one-time code to verify this email before creating your account.</p>
+            <p class="form-note">Send an OTP to your email to continue.</p>
           </form>
 
           <form (ngSubmit)="verifyCode()" *ngIf="otpSent && !otpVerified && !registrationComplete">
             <div class="verified-email"><span>Verification code sent to</span><b>{{ email }}</b></div>
+            <button class="text-button" type="button" (click)="changeEmail()" [disabled]="busy">
+              Use a different name or email
+            </button>
             <label for="register-otp">Email verification code</label>
             <input id="register-otp" name="registerOtp" [(ngModel)]="otpCode"
               inputmode="numeric" autocomplete="one-time-code" required maxlength="12">
@@ -66,9 +103,6 @@
 
           <form (ngSubmit)="createAccount()" *ngIf="otpVerified && !registrationComplete">
             <div class="verified-email"><span>Email verified</span><b>{{ email }}</b></div>
-            <label for="register-username">Name</label>
-            <input id="register-username" name="registerUsername" [(ngModel)]="username"
-              autocomplete="name" required maxlength="100">
             <label for="register-phone">Phone number <span class="optional">Optional</span></label>
             <input id="register-phone" name="registerPhone" type="tel" [(ngModel)]="phoneNumber"
               autocomplete="tel" maxlength="30">
@@ -106,12 +140,15 @@
             <input id="recovery-email" name="recoveryEmail" type="email" autocomplete="email"
               [(ngModel)]="email" required maxlength="320">
             <button class="primary" type="submit" [disabled]="busy || !email.trim()">
-              {{ busy ? 'Sending code…' : 'Send recovery code' }}
+              {{ busy ? busyMessage : 'Send recovery code' }}
             </button>
           </form>
 
           <form (ngSubmit)="verifyCode()" *ngIf="otpSent && !otpVerified && !passwordReset">
             <div class="verified-email"><span>Recovery code sent to</span><b>{{ email }}</b></div>
+            <button class="text-button" type="button" (click)="changeEmail()" [disabled]="busy">
+              Use a different email
+            </button>
             <label for="recovery-otp">Email verification code</label>
             <input id="recovery-otp" name="recoveryOtp" [(ngModel)]="otpCode"
               inputmode="numeric" autocomplete="one-time-code" required maxlength="12">
@@ -146,7 +183,10 @@
         </ng-container>
 
         <p class="switch-link" *ngIf="mode === 'register'">Already have an account? <a routerLink="/login">Sign in</a></p>
-        <p class="switch-link" *ngIf="mode === 'forgot-password'">Remembered your password? <a routerLink="/login">Sign in</a></p>
+        <p class="switch-link" *ngIf="mode === 'forgot-password'">
+          Remembered your password? <a routerLink="/login">Sign in</a><br>
+          New to IgKnight? <a routerLink="/register">Create an account</a>
+        </p>
       </section>
       </div>
       <p class="account-footnote">Search intelligence built around observed data and reviewable work.</p>

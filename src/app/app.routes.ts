@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth.guard';
-import { AccountComponent } from './auth/account.component';
 import { HomeComponent } from './home/home.component';
 import { LoginComponent } from './auth/login.component';
 import { PublicInfoComponent } from './public-info/public-info.component';
@@ -12,8 +11,8 @@ export const routes: Routes = [
     component: HomeComponent,
     data: {
       seo: {
-        title: 'SEO Software & GEO Platform for Search Growth | IgKnight',
-        description: 'SEO intelligence from The IgKnight technology-learning platform: Search Console insights, keyword research, technical SEO audits, and AI search visibility checks.',
+        title: 'SEO Software for Search Console & Site Audits | IgKnight',
+        description: 'Analyze Google Search Console performance, research reported queries, run technical SEO audits, and review AI search visibility with IgKnight.',
         robots: 'index, follow'
       }
     }
@@ -31,7 +30,7 @@ export const routes: Routes = [
   },
   {
     path: 'register',
-    component: AccountComponent,
+    loadComponent: () => import('./auth/account.component').then(module => module.AccountComponent),
     data: {
       mode: 'register',
       seo: {
@@ -43,7 +42,7 @@ export const routes: Routes = [
   },
   {
     path: 'forgot-password',
-    component: AccountComponent,
+    loadComponent: () => import('./auth/account.component').then(module => module.AccountComponent),
     data: {
       mode: 'forgot-password',
       seo: {
@@ -59,8 +58,8 @@ export const routes: Routes = [
     data: {
       page: 'guide',
       seo: {
-        title: 'SEO & GEO Optimization Guide | IgKnight',
-        description: 'Learn to use IgKnight for Google Search Console analysis, keyword opportunities, technical SEO audits, AI search visibility, and reviewable optimization workflows.',
+        title: 'IgKnight Product Guide: Search Console, SEO Audits & GEO',
+        description: 'Learn to connect Search Console, use technical audits, explore keyword and topic groups, compare pages, and review AI search visibility with IgKnight.',
         robots: 'index, follow'
       }
     }

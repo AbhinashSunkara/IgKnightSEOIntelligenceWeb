@@ -4,6 +4,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
+import { SectionHelpComponent } from './section-help.component';
 import {
   ApiService,
   BrandedQueryClassification,
@@ -55,6 +56,7 @@ interface HeroChart {
 interface Tile {
   metric: Metric;
   label: string;
+  description: string;
   accent: string;
   value: string;
   delta: number | null;
@@ -267,7 +269,7 @@ function parseDay(value: string): Date {
 @Component({
   selector: 'app-search-analytics',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, SectionHelpComponent],
   template: `
     <section class="sa" aria-label="Search performance analytics">
       <header class="sa-head">
@@ -276,13 +278,19 @@ function parseDay(value: string): Date {
           <h2>Search visibility, visualized</h2>
           <p class="sa-sub">Interactive Search Console charts. Hover, tap, or use arrow keys for details.</p>
         </div>
-        @if (days().length > 1) {
-          <div class="sa-ranges" role="group" aria-label="Date range">
-            @for (option of rangeOptions(); track option.label) {
-              <button type="button" [class.active]="range() === option.days" (click)="setRange(option.days)">{{ option.label }}</button>
-            }
-          </div>
-        }
+        <div class="sa-head-actions">
+          @if (days().length > 1) {
+            <div class="sa-ranges" role="group" aria-label="Date range">
+              @for (option of rangeOptions(); track option.label) {
+                <button type="button" [class.active]="range() === option.days" (click)="setRange(option.days)">{{ option.label }}</button>
+              }
+            </div>
+          }
+          <app-section-help
+            label="Search visibility analytics"
+            description="Explore observed Google Search Console performance. Choose a metric and date range to inspect trends, query opportunities, and ranking distribution.">
+          </app-section-help>
+        </div>
       </header>
 
       @if (loading()) {
@@ -299,7 +307,9 @@ function parseDay(value: string): Date {
           @for (tile of tiles(); track tile.metric) {
             <button type="button" class="sa-tile" [class.active]="metric() === tile.metric"
               [style.--tile-accent]="tile.accent" [attr.aria-pressed]="metric() === tile.metric"
+              [attr.title]="tile.description"
               (click)="metric.set(tile.metric)">
+              <span class="sa-tile-help" aria-hidden="true">?</span>
               <span class="sa-tile-label">{{ tile.label }}</span>
               <strong>{{ tile.value }}</strong>
               @if (tile.delta !== null) {
@@ -314,6 +324,10 @@ function parseDay(value: string): Date {
             </button>
           }
           <div class="sa-tile sa-tile-static" style="--tile-accent: #8a63f0">
+            <app-section-help
+              label="Average position"
+              description="Search Console's impression-weighted average position across the selected period. Lower is generally better, but this is not a fixed rank for every search.">
+            </app-section-help>
             <span class="sa-tile-label">Avg. position</span>
             <strong>{{ perf()?.position ?? 0 | number: '1.1-1' }}</strong>
             <span class="sa-delta-note">Lower is better</span>
@@ -329,9 +343,15 @@ function parseDay(value: string): Date {
               <h3>{{ metricLabel() }} over time</h3>
               <p>{{ heroCaption() }}</p>
             </div>
-            <div class="sa-key">
-              <span><i class="sa-key-line"></i>{{ metricLabel() }}</span>
-              <span><i class="sa-key-dash"></i>Period average</span>
+            <div class="sa-card-tools">
+              <div class="sa-key">
+                <span><i class="sa-key-line"></i>{{ metricLabel() }}</span>
+                <span><i class="sa-key-dash"></i>Period average</span>
+              </div>
+              <app-section-help
+                label="Performance trend"
+                description="Shows daily totals for the selected metric. The dashed line marks the average across the selected range. Select another metric above to change this chart.">
+              </app-section-help>
             </div>
           </div>
 
@@ -399,6 +419,10 @@ function parseDay(value: string): Date {
                 <h3>Opportunity map</h3>
                 <p>Left = better ranking; higher = higher CTR (nonlinear scale); bubble size = impressions.</p>
               </div>
+              <app-section-help
+                label="Opportunity map"
+                description="Each bubble is an observed query. Left means a better average position, vertical placement represents CTR on a nonlinear scale, and larger bubbles have more impressions. Hover or focus a bubble for details.">
+              </app-section-help>
             </div>
             @if (map(); as m) {
               <div class="sa-chart-wrap">
@@ -461,8 +485,12 @@ function parseDay(value: string): Date {
               <div class="sa-card-head">
                 <div>
                   <h3>Branded vs non-branded</h3>
-                  <p>Where your clicks come from.</p>
+                  <p>Clicks from brand searches versus broader discovery.</p>
                 </div>
+                <app-section-help
+                  label="Branded versus non-branded"
+                  description="Compares clicks from queries matching your configured brand name, spaced or joined spellings, and eligible one-character typos with clicks from all other queries. Review ambiguous matches manually.">
+                </app-section-help>
               </div>
               @if (donut(); as d) {
                 <div class="sa-donut-row">
@@ -499,6 +527,10 @@ function parseDay(value: string): Date {
                   <h3>Ranking distribution</h3>
                   <p>Share of impressions by average position.</p>
                 </div>
+                <app-section-help
+                  label="Ranking distribution"
+                  description="Groups query impressions by average position: Top 3, positions 4–10, positions 11–20, and beyond 20. These are averages, not exact rankings for every search.">
+                </app-section-help>
               </div>
               @if (distribution(); as buckets) {
                 <div class="sa-stacked" role="img" [attr.aria-label]="distributionSummary()">
@@ -527,7 +559,13 @@ function parseDay(value: string): Date {
               <h3>Biggest click opportunities</h3>
               <p>Estimated extra clicks per reporting period from closing CTR gaps or moving up about three places. Illustrative, not a forecast.</p>
             </div>
-            <a class="sa-link" routerLink="/opportunities">All opportunities →</a>
+            <div class="sa-card-tools">
+              <a class="sa-link" routerLink="/opportunities">All opportunities →</a>
+              <app-section-help
+                label="Click opportunities"
+                description="Directional estimates based on observed impressions and query CTR or position gaps. Use them to prioritize investigation; they are not a forecast or guaranteed result.">
+              </app-section-help>
+            </div>
           </div>
           @if (upsideBars().length) {
             <ul class="sa-bars">
@@ -556,7 +594,7 @@ function parseDay(value: string): Date {
     .sa { display: grid; gap: 16px; margin: 22px 0 8px; color: #172033; }
     .sa-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
     .sa-head > div:first-child { min-width: 0; flex: 1 1 320px; }
-    .sa-head > .sa-ranges { flex: none; }
+    .sa-head-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; margin-left: auto; }
     .sa-head h2 { max-width: 32ch; font-size: 22px; line-height: 1.2; letter-spacing: -0.5px; overflow-wrap: break-word; }
     .sa-sub { margin-top: 6px; font-size: 12px; color: #748095; max-width: 560px; line-height: 1.55; }
     .sa-ranges { display: inline-flex; padding: 4px; gap: 2px; background: #eef0f6; border-radius: 12px; }
@@ -569,17 +607,20 @@ function parseDay(value: string): Date {
     .sa-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
     .sa-card-head h3 { font-size: 15px; letter-spacing: -0.3px; }
     .sa-card-head p { margin-top: 5px; font-size: 11.5px; color: #748095; line-height: 1.55; max-width: 560px; }
+    .sa-card-tools { display: flex; align-items: flex-start; gap: 12px; margin-left: auto; }
     .sa-link { font-size: 11px; font-weight: 800; color: #e9671d; text-decoration: none; white-space: nowrap; }
     .sa-empty { padding: 28px 8px; text-align: center; font-size: 12px; color: #8490a4; }
     .sa-message { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .sa-message p { font-size: 12px; color: #748095; }
 
     .sa-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .sa-tile { position: relative; display: grid; min-width: 0; gap: 4px; text-align: left; padding: 16px 18px 46px; background: linear-gradient(180deg, #fff, #fafbfe); border: 1px solid #e6e9f0; border-radius: 16px; overflow: hidden; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04); transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease; }
+    .sa-tile { position: relative; display: grid; min-width: 0; gap: 4px; text-align: left; padding: 16px 42px 46px 18px; background: linear-gradient(180deg, #fff, #fafbfe); border: 1px solid #e6e9f0; border-radius: 16px; overflow: hidden; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04); transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease; }
     .sa-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(23, 32, 51, 0.1); }
     .sa-tile.active { border-color: var(--tile-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tile-accent) 18%, transparent), 0 14px 30px rgba(23, 32, 51, 0.1); }
     .sa-tile-static { cursor: default; }
     .sa-tile-static:hover { transform: none; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04); }
+    .sa-tile-static app-section-help { position: absolute; top: 11px; right: 11px; }
+    .sa-tile-help { position: absolute; top: 12px; right: 12px; display: grid; width: 20px; height: 20px; place-items: center; border: 1px solid #e1e7ef; border-radius: 50%; background: #f8fafc; color: #78879b; font-size: 12px; font-weight: 700; line-height: 1; }
     .sa-tile-label { font-family: 'DM Mono', monospace; font-size: 9.5px; letter-spacing: 1px; color: #788397; text-transform: uppercase; }
     .sa-tile strong { font-size: 28px; letter-spacing: -1px; line-height: 1.1; }
     .sa-delta { justify-self: start; font-size: 11px; font-weight: 800; color: #14946d; background: #e9f8f2; padding: 2px 8px; border-radius: 999px; }
@@ -705,6 +746,12 @@ function parseDay(value: string): Date {
     }
     @media (max-width: 600px) {
       .sa-card { padding: 16px 14px 18px; }
+      .sa-head-actions { gap: 7px; }
+      .sa-card-tools { gap: 8px; }
+      .sa-tile { padding: 14px 34px 42px 13px; }
+      .sa-tile-label { font-size: 8.5px; letter-spacing: 0.7px; overflow-wrap: anywhere; }
+      .sa-tile-help { top: 9px; right: 9px; width: 18px; height: 18px; }
+      .sa-tile strong { font-size: 24px; }
       .sa-chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-color: #aab5c5 #eef0f6; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
       .sa-chart-scroll::-webkit-scrollbar { height: 7px; }
       .sa-chart-scroll::-webkit-scrollbar-thumb { border-radius: 7px; background: #aab5c5; }
@@ -781,9 +828,15 @@ export class SearchAnalyticsComponent implements OnInit {
       const before = previous ? metricTotal(previous, metric) : null;
       const delta = before !== null && before > 0 ? ((total - before) / before) * 100 : null;
       const spark = this.sparkline(current.map(day => dayValue(day, metric)));
+      const description = metric === 'impressions'
+        ? 'How often a result from your property appeared in Google Search during this period.'
+        : metric === 'clicks'
+          ? 'Clicks from Google Search results to your property during this period. Other traffic sources are not included.'
+          : 'Clicks divided by impressions. CTR varies with query, device, and position, so compare similar periods.';
       return {
         metric,
         label: METRIC_STYLE[metric].label,
+        description,
         accent: METRIC_STYLE[metric].accent,
         value: metric === 'ctr' ? `${total.toFixed(2)}%` : compactFormatter.format(total),
         delta,

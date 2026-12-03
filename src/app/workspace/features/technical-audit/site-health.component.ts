@@ -11,6 +11,7 @@ import {
   SiteHealthService,
   SiteHealthTrendPoint
 } from '../../../site-health.service';
+import { SectionHelpComponent } from '../dashboard/section-help.component';
 
 interface IssueSection {
   category: SiteHealthIssueGroup['category'];
@@ -58,7 +59,7 @@ const TREND_PADDING = 12;
 @Component({
   selector: 'app-site-health',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, SectionHelpComponent],
   template: `
     <section class="page site-health">
       <article class="panel">
@@ -66,10 +67,17 @@ const TREND_PADDING = 12;
           <div>
             <p class="eyebrow">SITE HEALTH</p>
             <h2>Site health report</h2>
+            <p class="sh-muted">A severity-weighted summary of findings from checked pages.</p>
           </div>
-          <button type="button" class="button ghost" (click)="load()" [disabled]="loading()">
-            {{ loading() ? 'Loading…' : 'Refresh' }}
-          </button>
+          <div class="sh-head-actions">
+            <app-section-help
+              label="Site health report"
+              description="Summarizes findings and crawl coverage from the latest report. The internal score is not a Google, Lighthouse or ranking score.">
+            </app-section-help>
+            <button type="button" class="button ghost" (click)="load()" [disabled]="loading()">
+              {{ loading() ? 'Loading…' : 'Refresh' }}
+            </button>
+          </div>
         </header>
 
         @if (loading() && !report()) {
@@ -86,17 +94,24 @@ const TREND_PADDING = 12;
           } @else {
             <div class="sh-summary">
               @if (r.healthScore !== null) {
-                <div class="sh-score">
-                  <svg viewBox="0 0 120 120" role="img"
-                    [attr.aria-label]="'Site health score ' + r.healthScore + ' out of 100, ' + r.grade">
-                    <circle class="sh-track" cx="60" cy="60" r="52"></circle>
-                    <circle class="sh-arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"
-                      [attr.stroke]="scoreColor()" [attr.stroke-dasharray]="scoreDash()"></circle>
-                  </svg>
-                  <div class="sh-score-text">
-                    <strong>{{ r.healthScore }}</strong>
-                    <span>{{ r.grade }}</span>
+                <div class="sh-score-wrap">
+                  <div class="sh-score">
+                    <svg viewBox="0 0 120 120" role="img"
+                      [attr.aria-label]="'Site health score ' + r.healthScore + ' out of 100, ' + r.grade">
+                      <circle class="sh-track" cx="60" cy="60" r="52"></circle>
+                      <circle class="sh-arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"
+                        [attr.stroke]="scoreColor()" [attr.stroke-dasharray]="scoreDash()"></circle>
+                    </svg>
+                    <div class="sh-score-text">
+                      <strong>{{ r.healthScore }}</strong>
+                      <span>{{ r.grade }}</span>
+                      <small>out of 100</small>
+                    </div>
                   </div>
+                  <app-section-help
+                    label="Site health score"
+                    description="An internal score based on open finding severity across checked pages, normalized to 0–100. It is not a Google or Lighthouse score and is not a direct ranking signal.">
+                  </app-section-help>
                 </div>
               }
 
@@ -124,14 +139,20 @@ const TREND_PADDING = 12;
 
             @if (trend(); as t) {
               <div class="sh-trend">
-                <h3>
-                  Health trend <span class="sh-muted">(last {{ t.coordinates.length }} crawls)</span>
-                  @if (t.change !== null) {
-                    <span class="sh-chip" [class]="t.change >= 0 ? 'tone-ok' : 'tone-error'">
-                      {{ t.change > 0 ? '+' : '' }}{{ t.change }} since the previous crawl
-                    </span>
-                  }
-                </h3>
+                <div class="sh-subhead">
+                  <h3>
+                    Health trend <span class="sh-muted">(last {{ t.coordinates.length }} crawls)</span>
+                    @if (t.change !== null) {
+                      <span class="sh-chip" [class]="t.change >= 0 ? 'tone-ok' : 'tone-error'">
+                        {{ t.change > 0 ? '+' : '' }}{{ t.change }} since the previous crawl
+                      </span>
+                    }
+                  </h3>
+                  <app-section-help
+                    label="Health trend"
+                    description="Shows this internal site health score across retained crawl reports. Changes compare consecutive reports and may reflect different page coverage as well as findings.">
+                  </app-section-help>
+                </div>
                 <svg class="sh-trend-chart" [attr.viewBox]="'0 0 ' + t.width + ' ' + t.height"
                   role="img" [attr.aria-label]="t.summary">
                   <line class="sh-trend-grid" x1="12" [attr.x2]="t.width - 12" y1="12" y2="12"></line>
@@ -149,7 +170,13 @@ const TREND_PADDING = 12;
 
             @if (statusSegments().length) {
               <div class="sh-status">
-                <h3>Crawled page status</h3>
+                <div class="sh-subhead">
+                  <h3>Crawled page status</h3>
+                  <app-section-help
+                    label="Crawled page status"
+                    description="Distribution of discovered routes by their crawl status in the latest report. It describes the crawl results, not Google indexing.">
+                  </app-section-help>
+                </div>
                 <div class="sh-bar" role="img" [attr.aria-label]="statusSummary()">
                   @for (segment of statusSegments(); track segment.label) {
                     <span class="sh-seg" [class]="'tone-' + segment.tone" [style.width.%]="segment.percent"></span>
@@ -165,7 +192,13 @@ const TREND_PADDING = 12;
 
             @for (section of sections(); track section.category) {
               <div class="sh-section">
-                <h3>{{ section.label }} <span class="sh-muted">({{ section.total | number }} issue types)</span></h3>
+                <div class="sh-subhead">
+                  <h3>{{ section.label }} <span class="sh-muted">({{ section.total | number }} issue types)</span></h3>
+                  <app-section-help
+                    label="Findings by severity"
+                    description="Groups open findings by severity: Critical and High as errors, Medium as warnings, and Low as notices. Expand a finding to see affected-page examples and recommended actions.">
+                  </app-section-help>
+                </div>
                 @for (issue of section.visible; track issue.code) {
                   <details class="sh-issue">
                     <summary>
@@ -221,11 +254,16 @@ const TREND_PADDING = 12;
   `,
   styles: [`
     :host { display: block; }
-    .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-    .sh-head h2 { margin: 0; }
+    .site-health > .panel { position: relative; overflow: hidden; border: 1px solid #e4e9f2; border-radius: 18px; padding: 24px; background: linear-gradient(155deg, #fff 0%, #fbfcff 70%, #f6f8fc 100%); box-shadow: 0 2px 6px rgba(27, 39, 61, 0.04), 0 18px 42px rgba(27, 39, 61, 0.06); }
+    .site-health > .panel::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #ff9a4d, #ff7927 42%, #4f6bed); }
+    .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid rgba(128, 128, 128, 0.16); }
+    .sh-head h2 { margin: 0; letter-spacing: -0.5px; }
+    .sh-head .eyebrow { margin-bottom: 6px; }
+    .sh-head-actions { display: flex; align-items: center; gap: 10px; }
     .sh-muted { opacity: 0.72; margin: 4px 0; }
     .sh-alert { color: #d64545; margin: 12px 0; }
-    .sh-summary { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center; margin: 16px 0 8px; }
+    .sh-summary { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; align-items: center; margin: 20px 0 8px; }
+    .sh-score-wrap { position: relative; display: grid; width: 140px; height: 140px; place-items: center; justify-self: center; }
     .sh-score { position: relative; width: 140px; height: 140px; }
     .sh-score svg { width: 100%; height: 100%; }
     .sh-track { fill: none; stroke: rgba(128, 128, 128, 0.22); stroke-width: 10; }
@@ -233,6 +271,9 @@ const TREND_PADDING = 12;
     .sh-score-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .sh-score-text strong { font-size: 2.1rem; line-height: 1; }
     .sh-score-text span { font-size: 0.8rem; opacity: 0.75; margin-top: 4px; }
+    .sh-score-text small { font-size: 0.65rem; opacity: 0.58; margin-top: 2px; }
+    .sh-score-wrap > app-section-help { position: absolute; top: 0; right: 0; }
+    .sh-facts { padding: 16px 18px; border: 1px solid rgba(128, 128, 128, 0.16); border-left: 3px solid #f08a4b; border-radius: 12px; background: rgba(248, 250, 253, 0.82); }
     .sh-counts { display: flex; gap: 20px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px; }
     .sh-counts li { display: flex; align-items: center; gap: 6px; }
     .sh-counts strong { font-size: 1.25rem; }
@@ -247,21 +288,20 @@ const TREND_PADDING = 12;
     .sh-chip.sev-high { background: #d64545; }
     .sh-chip.sev-medium { background: #c98a00; }
     .sh-chip.sev-low { background: #5f7d95; }
-    .sh-trend { margin-top: 20px; }
-    .sh-trend h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 1rem; }
-    .sh-trend-chart { width: 100%; max-width: 520px; height: auto; display: block; }
+    .sh-trend, .sh-status, .sh-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(128, 128, 128, 0.15); }
+    .sh-subhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .sh-subhead h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 1rem; }
+    .sh-trend-chart { width: 100%; max-width: 600px; height: auto; display: block; padding: 10px 12px; border: 1px solid rgba(128, 128, 128, 0.14); border-radius: 12px; background: rgba(248, 250, 253, 0.82); }
     .sh-trend-grid { stroke: rgba(128, 128, 128, 0.25); stroke-width: 1; stroke-dasharray: 3 3; }
     .sh-trend-line { stroke: #4f7cff; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
     .sh-trend-dot { fill: #4f7cff; }
     .sh-trend-note { font-size: 0.8rem; }
-    .sh-status { margin-top: 20px; }
-    .sh-status h3, .sh-section h3 { margin: 0 0 8px; font-size: 1rem; }
     .sh-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(128, 128, 128, 0.2); }
     .sh-seg { display: block; height: 100%; }
     .sh-legend { display: flex; gap: 16px; flex-wrap: wrap; list-style: none; padding: 0; margin: 8px 0 0; font-size: 0.9rem; }
     .sh-legend li { display: flex; align-items: center; gap: 6px; }
-    .sh-section { margin-top: 24px; }
-    .sh-issue { border: 1px solid rgba(128, 128, 128, 0.28); border-radius: 10px; margin-bottom: 8px; }
+    .sh-issue { border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 10px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.7); transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+    .sh-issue[open] { border-color: rgba(240, 138, 75, 0.5); box-shadow: 0 5px 16px rgba(27, 39, 61, 0.05); }
     .sh-issue summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; flex-wrap: wrap; }
     .sh-issue-title { font-weight: 600; }
     .sh-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -273,10 +313,16 @@ const TREND_PADDING = 12;
     .sh-queue-error { color: #d64545; }
     .sh-more { margin-top: 4px; }
     .sh-note { margin-top: 24px; font-size: 0.82rem; opacity: 0.7; }
+    :host-context(.dark-surface) .site-health > .panel { border-color: #29364d; background: linear-gradient(155deg, #182236 0%, #151f31 100%); color: #edf2fb; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.14); }
+    :host-context(.dark-surface) .sh-facts, :host-context(.dark-surface) .sh-trend-chart { border-color: #29364d; background: rgba(25, 37, 57, 0.78); }
+    :host-context(.dark-surface) .sh-issue { border-color: #29364d; background: rgba(25, 37, 57, 0.58); }
+    :host-context(.dark-surface) .sh-issue[open] { border-color: rgba(240, 138, 75, 0.55); }
     @media (max-width: 640px) {
       .sh-summary { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .sh-counts { justify-content: center; }
+      .sh-facts { width: 100%; box-sizing: border-box; }
     }
+    @media (prefers-reduced-motion: reduce) { .sh-issue { transition: none; } }
   `]
 })
 export class SiteHealthComponent implements OnInit {

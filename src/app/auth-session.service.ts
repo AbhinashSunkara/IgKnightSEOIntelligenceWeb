@@ -140,6 +140,14 @@ export class AuthSessionService {
     );
   }
 
+  checkEmailExists(email: string): Observable<{ exists: boolean }> {
+    const params = new HttpParams().set('email', email);
+    return this.http.get<{ exists: boolean }>(
+      this.apiUrl('auth/user/email-exists'),
+      { params }
+    );
+  }
+
   verifyEmailOtp(email: string, otpCode: string): Observable<OtpVerificationResponse> {
     const params = new HttpParams()
       .set('recipient', email)

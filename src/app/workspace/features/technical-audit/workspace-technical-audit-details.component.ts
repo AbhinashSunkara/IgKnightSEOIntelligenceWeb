@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import type { WorkspaceComponent } from '../../workspace.component';
+import { SectionHelpComponent } from '../dashboard/section-help.component';
 
 @Component({
   selector: 'app-workspace-technical-audit-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, SectionHelpComponent],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './workspace-technical-audit.component.html'
 })

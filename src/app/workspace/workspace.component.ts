@@ -195,6 +195,7 @@ export class WorkspaceComponent {
 
   readonly saving = signal(false);
   readonly saveMessage = signal('');
+  readonly websiteFaviconError = signal(false);
 
   readonly google = signal<GoogleStatus>({
     configured: false,
@@ -450,27 +451,6 @@ export class WorkspaceComponent {
         (first.pageMapping?.impressions ?? first.cluster.impressions)
       );
   });
-  readonly competitorHeadingDifferences = computed(() => {
-    const competitor = this.competitorPage();
-    const ownPage = this.competitorOwnPage();
-    if (!competitor || !ownPage) {
-      return { competitorOnly: [], ownOnly: [] as PageHeading[] };
-    }
-
-    const normalizeHeading = (text: string) =>
-      text.trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-    const ownHeadings = new Set(ownPage.headingOutline.map(heading => normalizeHeading(heading.text)));
-    const competitorHeadings = new Set(competitor.headingOutline.map(heading => normalizeHeading(heading.text)));
-    return {
-      competitorOnly: competitor.headingOutline.filter(heading =>
-        !ownHeadings.has(normalizeHeading(heading.text))
-      ),
-      ownOnly: ownPage.headingOutline.filter(heading =>
-        !competitorHeadings.has(normalizeHeading(heading.text))
-      )
-    };
-  });
-
   // =====================================================
   // BACKEND SEARCH CONSOLE DATA
   // =====================================================
@@ -502,6 +482,35 @@ export class WorkspaceComponent {
     sitemapUrl: '',
     tone: 'Technical Authoritative'
   };
+
+  get websiteFaviconUrl(): string | null {
+    return this.googleFaviconUrl(this.settings.websiteUrl);
+  }
+
+  googleFaviconUrl(siteUrl: string | null | undefined): string | null {
+    const value = siteUrl?.trim().replace(/^sc-domain:/i, '');
+    if (!value) {
+      return null;
+    }
+
+    try {
+      const url = new URL(
+        /^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`
+      );
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        return null;
+      }
+
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=64`;
+    } catch {
+      return null;
+    }
+  }
+
+  updateWebsiteUrl(value: string): void {
+    this.settings.websiteUrl = value;
+    this.websiteFaviconError.set(false);
+  }
 
   crawlUrl = '';
 
@@ -1077,14 +1086,23 @@ export class WorkspaceComponent {
       }
     });
 
-    this.api.opportunities().subscribe({
+    this.loadingOpportunities.set(true);
+    this.opportunityMessage.set('');
+    this.api.opportunities().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.loadingOpportunities.set(false))
+    ).subscribe({
       next: rows => {
         this.backendOpportunities.set(
           rows.map(row => this.mapOpportunity(row))
         );
+        this.opportunityMessage.set('');
       },
-      error: () => {
+      error: (error: unknown) => {
         this.backendOpportunities.set(null);
+        this.opportunityMessage.set(
+          this.billingErrorMessage(error, 'Could not load Search Console opportunities. Locally available results may be incomplete.')
+        );
       }
     });
     this.refreshSeoAnalysis();

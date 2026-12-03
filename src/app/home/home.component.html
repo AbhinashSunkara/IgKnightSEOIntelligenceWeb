@@ -23,8 +23,8 @@
           <p class="eyebrow"><span></span> SEO + GEO INTELLIGENCE FOR GROWING TEAMS</p>
           <h1>Turn search data into your <em>next best move.</em></h1>
           <p class="hero-description">
-            Find the technical issues, content opportunities, and search trends
-            worth your attention—then plan improvements with evidence, not guesswork.
+            Use Google Search Console analytics, keyword research, technical SEO audits,
+            and AI search visibility checks to find the next improvement worth reviewing.
           </p>
           <div class="hero-actions">
             <a class="button button-orange" routerLink="/register">Explore the platform <span>→</span></a>
@@ -171,6 +171,53 @@
         </div>
       </section>
 
+      <section class="seo-content-section" aria-labelledby="seo-content-title">
+        <div class="seo-content-intro">
+          <p class="eyebrow">SEO SOFTWARE · SEARCH CONSOLE · TECHNICAL AUDITS</p>
+          <h2 id="seo-content-title">Search performance and technical SEO in one review-first workspace.</h2>
+          <p>
+            IgKnight Search Intelligence helps website owners and SEO teams connect observed search
+            performance with practical site checks. Explore the data behind your next decision, see
+            where each signal comes from, and keep people in control of what gets changed.
+          </p>
+        </div>
+        <div class="seo-content-grid">
+          <article>
+            <span>01 / MEASURE</span>
+            <h3>Google Search Console analytics and keyword research</h3>
+            <p>
+              Review clicks, impressions, click-through rate, average position, queries, and pages
+              from an authorized Search Console property. Group reported queries and inspect the
+              pages already earning visibility; the figures are first-party observations, not
+              invented search-volume estimates.
+            </p>
+          </article>
+          <article>
+            <span>02 / DIAGNOSE</span>
+            <h3>Technical SEO checks for crawled pages</h3>
+            <p>
+              Run a bounded crawl to review discovered URLs for status codes, page metadata,
+              canonical signals, sitemap and robots signals, and internal links. Crawl findings
+              describe the pages reached in that run, so verify important issues on your live site.
+            </p>
+          </article>
+          <article>
+            <span>03 / REVIEW</span>
+            <h3>Practical SEO and AI search visibility workflows</h3>
+            <p>
+              Turn findings into recommendations and drafts your team can review. AI visibility
+              checks show sampled responses from configured providers at a point in time; they are
+              not rankings and cannot promise future mentions or citations.
+            </p>
+          </article>
+        </div>
+        <div class="seo-content-links">
+          <span>Want the detail behind each workspace?</span>
+          <a routerLink="/guide">Read the product guide <span aria-hidden="true">→</span></a>
+          <a routerLink="/about">About IgKnight Search Intelligence <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
       <section id="ai-visibility-check" class="public-ai-check" aria-labelledby="public-ai-check-title">
         <div class="public-ai-check-intro">
           <p class="eyebrow">FREE · POINT-IN-TIME CHECK</p>
@@ -261,6 +308,23 @@
           <small class="pricing-currency-note">The plan is charged in INR. For international payments, your bank or payment provider may convert the charge to your local currency and may add fees. International recurring-payment availability depends on Razorpay and your payment method.</small>
           <small class="pricing-currency-note">Your workspace unlocks after Razorpay confirms the subscription. Manage your plan and billing from Account settings.</small>
         </article>
+      </section>
+
+      <section id="seo-faq" class="seo-faq-section" aria-labelledby="seo-faq-title">
+        <div class="seo-faq-intro">
+          <p class="eyebrow">COMMON QUESTIONS</p>
+          <h2 id="seo-faq-title">What to know about IgKnight SEO tools.</h2>
+          <p>
+            Clear answers about Search Console data, technical audits, keyword research, and what
+            the platform can—and cannot—promise.
+          </p>
+        </div>
+        <div class="seo-faq-list">
+          <details *ngFor="let faq of homeFaqs">
+            <summary>{{ faq.question }}</summary>
+            <p>{{ faq.answer }}</p>
+          </details>
+        </div>
       </section>
 
       <section class="closing-cta">

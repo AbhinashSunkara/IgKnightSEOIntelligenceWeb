@@ -73,10 +73,11 @@ import {
 import { AppComponent } from './app/app-shell/app.component';
 import { routes } from './app/app.routes';
 import { authInterceptor } from './app/auth.interceptor';
+import { loadingInterceptor } from './app/app-shell/loading.interceptor';
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([loadingInterceptor, authInterceptor])),
     provideRouter(routes, withInMemoryScrolling({
       anchorScrolling: 'enabled',
       scrollPositionRestoration: 'top'

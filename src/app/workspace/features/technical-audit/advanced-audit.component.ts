@@ -10,6 +10,7 @@ import {
   AdvancedCheck
 } from '../../../advanced-audit.service';
 import { SiteHealthService } from '../../../site-health.service';
+import { SectionHelpComponent } from '../dashboard/section-help.component';
 
 interface QueueResult {
   ok: boolean;
@@ -28,7 +29,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 @Component({
   selector: 'app-advanced-audit',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, SectionHelpComponent],
   template: `
     <section class="page da">
       <article class="da-card">
@@ -40,9 +41,15 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
               {{ audit()?.checksAvailable ?? 22 }} extra checks that go beyond the basic crawl. Issues found here count toward your site health score.
             </p>
           </div>
-          <button type="button" class="button primary" (click)="run()" [disabled]="running() || loading()">
-            {{ running() ? 'Analyzing…' : evaluated() ? 'Re-run deep checks' : 'Run deep checks' }}
-          </button>
+          <div class="da-head-actions">
+            <app-section-help
+              label="Deep checks"
+              description="Runs additional technical, security, mobile and content checks on selected high-link pages. Results include affected-page counts and examples; they may take up to 90 seconds and can contribute findings to the site health report.">
+            </app-section-help>
+            <button type="button" class="button primary" (click)="run()" [disabled]="running() || loading()">
+              {{ running() ? 'Analyzing…' : evaluated() ? 'Re-run deep checks' : 'Run deep checks' }}
+            </button>
+          </div>
         </header>
 
         @if (running()) {
@@ -62,22 +69,22 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
         @if (audit(); as a) {
           <div class="da-tiles">
-            <div class="da-tile tone-good">
+            <div class="da-tile tone-good" title="Checks that currently have no affected pages in the latest deep-check run.">
               <span class="da-tile-label">Checks passing</span>
               <strong>{{ evaluated() ? (passedTotal() | number) : '—' }}</strong>
               <small>of {{ a.checksAvailable }} checks</small>
             </div>
-            <div class="da-tile tone-bad">
+            <div class="da-tile tone-bad" title="Checks with one or more affected pages in the latest deep-check run.">
               <span class="da-tile-label">Checks with issues</span>
               <strong>{{ evaluated() ? (failedTotal() | number) : '—' }}</strong>
               <small>{{ evaluated() ? ((a.totalIssues | number) + ' page-level issues') : 'Run to evaluate' }}</small>
             </div>
-            <div class="da-tile tone-info">
+            <div class="da-tile tone-info" title="Number of pages included in the latest deep-check run.">
               <span class="da-tile-label">Pages analyzed</span>
               <strong>{{ a.pagesAnalyzed > 0 ? (a.pagesAnalyzed | number) : '—' }}</strong>
               <small>{{ a.pagesAnalyzed > 0 ? 'in the latest run' : 'No run in this session' }}</small>
             </div>
-            <div class="da-tile tone-gold">
+            <div class="da-tile tone-gold" title="Date and time of the most recent deep-check run.">
               <span class="da-tile-label">Last checked</span>
               <strong class="da-date">{{ a.lastCheckedAt ? (a.lastCheckedAt | date: 'MMM d') : 'Not yet' }}</strong>
               <small>{{ a.lastCheckedAt ? (a.lastCheckedAt | date: 'shortTime') : 'Deep checks have not run' }}</small>
@@ -92,10 +99,27 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
             </p>
           }
 
-          <div class="da-matrix" role="img" [attr.aria-label]="matrixSummary()">
-            @for (cell of matrix(); track cell.code; let i = $index) {
-              <span [class]="'da-cell ' + cell.tone" [attr.title]="cell.title" [style.animation-delay.ms]="i * 18"></span>
-            }
+          <div class="da-matrix-panel">
+            <div class="da-matrix-head">
+              <div>
+                <strong>Check matrix</strong>
+                <span class="da-muted">{{ matrixSummary() }}</span>
+              </div>
+              <div class="da-matrix-legend">
+                <span><i class="da-legend-dot idle"></i>Not run</span>
+                <span><i class="da-legend-dot pass"></i>Pass</span>
+                <span><i class="da-legend-dot fail"></i>Issue</span>
+                <app-section-help
+                  label="Deep-check matrix"
+                  description="Each mark represents one check. Grey means not run, green means no affected pages were reported, and red means at least one affected page. Hover a mark to see its check name.">
+                </app-section-help>
+              </div>
+            </div>
+            <div class="da-matrix" role="img" [attr.aria-label]="matrixSummary()">
+              @for (cell of matrix(); track cell.code; let i = $index) {
+                <span [class]="'da-cell ' + cell.tone" [attr.title]="cell.title" [style.animation-delay.ms]="i * 18"></span>
+              }
+            </div>
           </div>
 
           <div class="da-grid">
@@ -113,11 +137,16 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
                       {{ evaluated() ? (cat.passed + ' of ' + cat.checks.length + ' passing') : (cat.checks.length + ' checks') }}
                     </span>
                   </div>
+                  <app-section-help
+                    [label]="cat.category + ' checks'"
+                    [description]="cat.checks.length + ' checks in this group. Expand a check with affected pages to review its example URLs and consider a review-only queue action.'">
+                  </app-section-help>
                 </header>
                 <ul class="da-checks">
                   @for (check of cat.checks; track check.code) {
                     <li>
                       <button type="button" class="da-check" [disabled]="!evaluated() || check.pagesAffected === 0"
+                        [attr.title]="!evaluated() ? 'Run deep checks to evaluate this item.' : check.pagesAffected > 0 ? 'Expand to review example affected URLs and a review-only queue action.' : 'No affected pages were reported for this check.'"
                         [attr.aria-expanded]="isOpen(check.code)" (click)="toggle(check.code)">
                         <span [class]="'da-dot ' + dotTone(check)"></span>
                         <span class="da-check-title">{{ check.title }}</span>
@@ -169,6 +198,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
     .da-card { position: relative; background: #fff; border: 1px solid #e6e9f0; border-radius: 16px; padding: 22px 24px 24px; overflow: hidden; color: #172033; box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04), 0 14px 34px rgba(23, 32, 51, 0.06); }
     .da-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #ff9a4d, #ff7927 45%, #4f6bed); }
     .da-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .da-head-actions { display: flex; align-items: center; gap: 10px; }
     .da-head h2 { font-size: 20px; letter-spacing: -0.4px; }
     .da-sub { margin-top: 6px; font-size: 12px; color: #748095; max-width: 560px; line-height: 1.55; }
     .da-alert { color: #d64545; margin: 14px 0; font-size: 12px; }
@@ -194,7 +224,17 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
     .da-chip.bad { color: #c23d2e; background: #fdecea; }
     .da-chip.good { color: #14946d; background: #e9f8f2; }
 
-    .da-matrix { display: flex; flex-wrap: wrap; gap: 5px; margin: 16px 0 4px; }
+    .da-matrix-panel { margin-top: 16px; padding: 14px 16px; border: 1px solid #e6e9f0; border-radius: 14px; background: linear-gradient(180deg, #fff, #fafbfe); }
+    .da-matrix-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .da-matrix-head>div:first-child { display: grid; gap: 3px; }
+    .da-matrix-head strong { font-size: 12px; }
+    .da-matrix-head .da-muted { font-size: 10.5px; }
+    .da-matrix-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .da-matrix-legend>span { display: inline-flex; align-items: center; gap: 5px; color: #748095; font-size: 10px; }
+    .da-legend-dot { width: 8px; height: 8px; border-radius: 50%; background: #c3cbd8; }
+    .da-legend-dot.pass { background: #14a77d; }
+    .da-legend-dot.fail { background: #e0483a; }
+    .da-matrix { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0 0; }
     .da-cell { width: 22px; height: 10px; border-radius: 999px; background: #dde1ec; animation: da-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
     .da-cell.pass { background: linear-gradient(90deg, #14a77d, #4fd1a8); }
     .da-cell.fail { background: linear-gradient(90deg, #e0483a, #ff8a7a); }
@@ -206,6 +246,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
     .da-cat.bad { --cat: #e0483a; }
     .da-cat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
     .da-cat-head h3 { font-size: 14px; letter-spacing: -0.2px; }
+    .da-cat-head>app-section-help { margin-left: auto; align-self: flex-start; }
     .da-ring { width: 44px; height: 44px; flex: none; }
     .da-ring circle { fill: none; stroke-width: 5; }
     .da-ring-track { stroke: #eef0f6; }
@@ -214,6 +255,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
     .da-checks li { border-top: 1px solid #f0f2f7; }
     .da-check { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 2px; border: 0; background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; }
     .da-check:disabled { cursor: default; }
+    .da-check:focus-visible { outline: 2px solid #e9671d; outline-offset: -2px; border-radius: 6px; }
     .da-check:not(:disabled):hover .da-check-title { color: #e9671d; }
     .da-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #c3cbd8; }
     .da-dot.pass { background: #14a77d; box-shadow: 0 0 0 3px rgba(20, 167, 125, 0.16); }
@@ -239,8 +281,9 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
     @keyframes da-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); } }
     @keyframes da-shimmer { to { background-position: -200% 0; } }
 
-    :host-context(.dark-surface) .da-card, :host-context(.dark-surface) .da-tile, :host-context(.dark-surface) .da-cat { background: #172033; border-color: #273248; color: #edf2fb; }
+    :host-context(.dark-surface) .da-card, :host-context(.dark-surface) .da-tile, :host-context(.dark-surface) .da-cat, :host-context(.dark-surface) .da-matrix-panel { background: #172033; border-color: #273248; color: #edf2fb; }
     :host-context(.dark-surface) .da-checks li { border-color: #273248; }
+    :host-context(.dark-surface) .da-matrix-head .da-muted, :host-context(.dark-surface) .da-matrix-legend>span { color: #aab8ca; }
 
     @media (max-width: 1000px) {
       .da-tiles, .da-skeleton { grid-template-columns: repeat(2, minmax(0, 1fr)); }
