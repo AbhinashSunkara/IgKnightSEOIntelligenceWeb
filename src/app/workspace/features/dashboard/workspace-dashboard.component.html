@@ -1,5 +1,26 @@
 <section *ngIf="vm.view() === 'dashboard'" class="page">
 
+      <nav class="dashboard-section-nav" aria-label="Dashboard sections">
+        <button id="dashboard-overview-tab" type="button"
+          [class.active]="dashboardSection() === 'overview'"
+          [attr.aria-pressed]="dashboardSection() === 'overview'"
+          aria-controls="dashboard-overview-panel"
+          (click)="dashboardSection.set('overview')">
+          <i-lucide name="chart-no-axes-combined" [size]="16" aria-hidden="true"></i-lucide>
+          <span>Performance overview</span>
+        </button>
+        <button id="dashboard-recommendations-tab" type="button"
+          [class.active]="dashboardSection() === 'recommendations'"
+          [attr.aria-pressed]="dashboardSection() === 'recommendations'"
+          aria-controls="dashboard-recommendations-panel"
+          (click)="dashboardSection.set('recommendations')">
+          <i-lucide name="list-checks" [size]="16" aria-hidden="true"></i-lucide>
+          <span>Recommendations &amp; inventory</span>
+        </button>
+      </nav>
+
+      <div id="dashboard-overview-panel" class="dashboard-section-panel" role="region"
+        aria-labelledby="dashboard-overview-tab" [hidden]="dashboardSection() !== 'overview'">
       <section class="dashboard-hero">
         <div class="dashboard-hero-copy">
           <div class="dashboard-hero-eyebrow">
@@ -421,6 +442,10 @@
 
       </article>
 
+      </div>
+
+      <div id="dashboard-recommendations-panel" class="dashboard-section-panel" role="region"
+        aria-labelledby="dashboard-recommendations-tab" [hidden]="dashboardSection() !== 'recommendations'">
       <section class="route-analysis-section">
         <div class="section-heading row">
           <div>
@@ -496,7 +521,7 @@
               <h3>Recommendations</h3>
               <p>Evidence-backed actions for your crawled pages.</p>
             </div>
-            <span>Scroll within the list to review each action</span>
+            <span>Review 10 recommendations per page</span>
             <app-section-help
               label="Route recommendations"
               description="Review each page URL, crawl findings, matched Search Console evidence, and suggested action before adding anything to the optimization queue.">
@@ -504,7 +529,7 @@
           </div>
           <div class="route-recommendations" role="region" aria-label="Route-level recommendations"
             tabindex="0" *ngIf="vm.seoAnalysis()?.recommendations?.length; else noRouteRecommendations">
-            <article class="panel recommendation-card" *ngFor="let recommendation of vm.seoAnalysis()?.recommendations">
+            <article class="panel recommendation-card" *ngFor="let recommendation of visibleRecommendations()">
               <div class="recommendation-heading">
                 <div>
                   <span class="priority-badge" [class.priority-high]="recommendation.priority === 'High'" [class.priority-medium]="recommendation.priority === 'Medium'" [class.priority-low]="recommendation.priority === 'Low'">
@@ -599,6 +624,20 @@
               <small *ngIf="vm.isRecommendationQueued(recommendation.id)">Already tracked in the persistent action queue.</small>
             </article>
           </div>
+          <div class="route-pagination" *ngIf="recommendationCount()">
+            <span>Showing {{ recommendationsRangeStart() | number }}–{{ recommendationsRangeEnd() | number }} of {{ recommendationCount() | number }}</span>
+            <nav class="route-pagination-controls" aria-label="Recommendation pages" *ngIf="recommendationCount() > recommendationsPageSize">
+              <button type="button" (click)="setRecommendationsPage(recommendationsPageIndex() - 1)"
+                [disabled]="recommendationsPageIndex() === 0" aria-label="Previous recommendations page">
+                Previous
+              </button>
+              <span class="route-pagination-current">Page {{ recommendationsPageIndex() + 1 }} of {{ recommendationsPageCount() }}</span>
+              <button type="button" (click)="setRecommendationsPage(recommendationsPageIndex() + 1)"
+                [disabled]="recommendationsPageIndex() + 1 >= recommendationsPageCount()" aria-label="Next recommendations page">
+                Next
+              </button>
+            </nav>
+          </div>
         <ng-template #noRouteRecommendations>
           <article class="panel history-empty">
             No recommendations meet the current evidence thresholds. Technical observations and low-volume queries remain available in the crawl and Search Console data.
@@ -612,7 +651,7 @@
               <h3>Route inventory</h3>
               <p>Observed crawl routes with their Search Console performance and top queries.</p>
             </div>
-            <span>Scroll inside the table to explore</span>
+            <span>Review 10 routes per page</span>
             <app-section-help
               label="Route inventory"
               description="Lists routes observed by the latest crawl and shows available HTTP and Search Console query metrics. Missing or unmatched evidence is not inferred.">
@@ -632,8 +671,8 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let route of vm.seoAnalysis()?.routes">
-                  <td>
+                <tr *ngFor="let route of visibleRoutes()">
+                  <td data-label="Observed route">
                     <a class="route-inventory-link" [href]="route.url" target="_blank" rel="noopener noreferrer" [title]="route.url">
                       <span>{{ route.url }}</span>
                     </a>
@@ -643,24 +682,41 @@
                       <span *ngIf="route.checkState === 'Checked'">{{ route.checkedAt | date:'short' }}</span>
                     </small>
                   </td>
-                  <td>{{ route.httpStatusCode ?? 'Unknown' }}</td>
-                  <td>{{ route.queryCount | number }}</td>
-                  <td>{{ route.clicks | number }}</td>
-                  <td>{{ route.impressions | number }}</td>
-                  <td>
-                    <span *ngFor="let query of route.topQueries.slice(0, 3)" class="route-query">
-                      <strong>{{ query.query }}</strong>
-                      <span class="route-query-metrics">
-                        <span>{{ query.impressions | number }} impressions</span>
-                        <span>{{ query.clicks | number }} clicks</span>
-                        <span>Pos. {{ query.position | number:'1.1-1' }}</span>
+                  <td data-label="HTTP">{{ route.httpStatusCode ?? 'Unknown' }}</td>
+                  <td data-label="Search queries">{{ route.queryCount | number }}</td>
+                  <td data-label="Clicks">{{ route.clicks | number }}</td>
+                  <td data-label="Impressions">{{ route.impressions | number }}</td>
+                  <td data-label="Top observed queries">
+                    <div class="route-query-list" *ngIf="route.topQueries.length">
+                      <span *ngFor="let query of route.topQueries.slice(0, 3)" class="route-query">
+                        <strong>{{ query.query }}</strong>
+                        <span class="route-query-metrics">
+                          <span>{{ query.impressions | number }} impressions</span>
+                          <span>{{ query.clicks | number }} clicks</span>
+                          <span>Pos. {{ query.position | number:'1.1-1' }}</span>
+                        </span>
                       </span>
-                    </span>
+                    </div>
+                    <span class="route-query-empty" *ngIf="!route.topQueries.length">No query data matched to this route.</span>
                   </td>
                 </tr>
               </tbody>
             </table>
           </article>
+          <div class="route-pagination" *ngIf="inventoryCount()">
+            <span>Showing {{ inventoryRangeStart() | number }}–{{ inventoryRangeEnd() | number }} of {{ inventoryCount() | number }}</span>
+            <nav class="route-pagination-controls" aria-label="Route inventory pages" *ngIf="inventoryCount() > inventoryPageSize">
+              <button type="button" (click)="setInventoryPage(inventoryPageIndex() - 1)"
+                [disabled]="inventoryPageIndex() === 0" aria-label="Previous inventory page">
+                Previous
+              </button>
+              <span class="route-pagination-current">Page {{ inventoryPageIndex() + 1 }} of {{ inventoryPageCount() }}</span>
+              <button type="button" (click)="setInventoryPage(inventoryPageIndex() + 1)"
+                [disabled]="inventoryPageIndex() + 1 >= inventoryPageCount()" aria-label="Next inventory page">
+                Next
+              </button>
+            </nav>
+          </div>
           <ng-template #noRouteInventory>
             <article class="panel history-empty">
               Run a technical crawl to build a route inventory for this site.
@@ -668,5 +724,6 @@
           </ng-template>
         </div>
       </section>
+      </div>
 
     </section>

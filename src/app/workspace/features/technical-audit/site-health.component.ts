@@ -67,7 +67,7 @@ const TREND_PADDING = 12;
           <div>
             <p class="eyebrow">SITE HEALTH</p>
             <h2>Site health report</h2>
-            <p class="sh-muted">A severity-weighted summary of findings from checked pages.</p>
+            <p class="sh-muted">Latest crawl health, priority issues, and recent changes.</p>
           </div>
           <div class="sh-head-actions">
             <app-section-help
@@ -81,7 +81,7 @@ const TREND_PADDING = 12;
         </header>
 
         @if (loading() && !report()) {
-          <p class="sh-muted" aria-live="polite">Loading the latest crawl results…</p>
+          <p class="sh-muted sh-loading" aria-live="polite">Loading the latest crawl results…</p>
         }
 
         @if (error()) {
@@ -95,6 +95,7 @@ const TREND_PADDING = 12;
             <div class="sh-summary">
               @if (r.healthScore !== null) {
                 <div class="sh-score-wrap">
+                  <span class="sh-score-label">OVERALL SITE HEALTH</span>
                   <div class="sh-score">
                     <svg viewBox="0 0 120 120" role="img"
                       [attr.aria-label]="'Site health score ' + r.healthScore + ' out of 100, ' + r.grade">
@@ -118,9 +119,18 @@ const TREND_PADDING = 12;
               <div class="sh-facts">
                 @if (r.issueCounts; as counts) {
                   <ul class="sh-counts" aria-label="Open issues by type">
-                    <li><span class="sh-dot tone-error"></span><strong>{{ counts.errors | number }}</strong> Errors</li>
-                    <li><span class="sh-dot tone-warning"></span><strong>{{ counts.warnings | number }}</strong> Warnings</li>
-                    <li><span class="sh-dot tone-notice"></span><strong>{{ counts.notices | number }}</strong> Notices</li>
+                    <li>
+                      <span class="sh-count-label"><span class="sh-dot tone-error"></span>Errors</span>
+                      <strong>{{ counts.errors | number }}</strong>
+                    </li>
+                    <li>
+                      <span class="sh-count-label"><span class="sh-dot tone-warning"></span>Warnings</span>
+                      <strong>{{ counts.warnings | number }}</strong>
+                    </li>
+                    <li>
+                      <span class="sh-count-label"><span class="sh-dot tone-notice"></span>Notices</span>
+                      <strong>{{ counts.notices | number }}</strong>
+                    </li>
                   </ul>
                 }
                 <p class="sh-muted">
@@ -253,74 +263,125 @@ const TREND_PADDING = 12;
     </section>
   `,
   styles: [`
-    :host { display: block; }
-    .site-health > .panel { position: relative; overflow: hidden; border: 1px solid #e4e9f2; border-radius: 18px; padding: 24px; background: linear-gradient(155deg, #fff 0%, #fbfcff 70%, #f6f8fc 100%); box-shadow: 0 2px 6px rgba(27, 39, 61, 0.04), 0 18px 42px rgba(27, 39, 61, 0.06); }
-    .site-health > .panel::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #ff9a4d, #ff7927 42%, #4f6bed); }
-    .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid rgba(128, 128, 128, 0.16); }
-    .sh-head h2 { margin: 0; letter-spacing: -0.5px; }
-    .sh-head .eyebrow { margin-bottom: 6px; }
+    :host { display: block; min-width: 0; }
+    .site-health { box-sizing: border-box; width: 100%; min-width: 0; }
+    .site-health > .panel { position: relative; box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; border: 1px solid #dfe6f2; border-radius: 20px; padding: 26px; background: radial-gradient(ellipse at 100% 0%, rgba(91, 105, 220, 0.07), transparent 38%), linear-gradient(155deg, #fff 0%, #fbfcff 72%, #f5f7fc 100%); box-shadow: 0 3px 8px rgba(27, 39, 61, 0.035), 0 20px 46px rgba(27, 39, 61, 0.065); color: #172033; }
+    .site-health > .panel::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #5968dc, #6482ef 55%, #55b5c8); }
+    .sh-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid #e9edf4; }
+    .site-health .sh-head { box-sizing: border-box; display: grid; width: 100%; height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; margin: 0; padding: 0 0 20px; border-bottom: 1px solid #e9edf4; background: transparent; }
+    .sh-head>div:first-child { min-width: 0; }
+    .sh-head h2 { margin: 0; color: #202c42; font-size: 24px; letter-spacing: -0.65px; }
+    .sh-head .eyebrow { margin-bottom: 6px; color: #6674d7; }
+    .sh-head .sh-muted { max-width: 680px; line-height: 1.55; overflow-wrap: anywhere; }
     .sh-head-actions { display: flex; align-items: center; gap: 10px; }
+    .sh-head-actions .button.ghost { border-color: #dce3f0; border-radius: 9px; background: #fff; color: #52617a; }
+    .sh-head-actions .button.ghost:hover { border-color: #aeb9ee; background: #f5f7ff; color: #4858c5; }
     .sh-muted { opacity: 0.72; margin: 4px 0; }
-    .sh-alert { color: #d64545; margin: 12px 0; }
-    .sh-summary { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; align-items: center; margin: 20px 0 8px; }
-    .sh-score-wrap { position: relative; display: grid; width: 140px; height: 140px; place-items: center; justify-self: center; }
-    .sh-score { position: relative; width: 140px; height: 140px; }
+    .sh-alert { margin: 14px 0; padding: 11px 13px; border: 1px solid #f1d2d0; border-radius: 10px; background: #fff5f4; color: #b43e39; }
+    .site-health .sh-loading { margin: 16px 0 4px; padding: 12px 14px; border: 1px solid #e1e8f2; border-radius: 11px; background: #f7f9fd; color: #687891; line-height: 1.5; }
+    .sh-summary { display: grid; grid-template-columns: minmax(210px, 260px) minmax(0, 1fr); gap: 18px; align-items: stretch; margin: 22px 0 8px; }
+    .sh-score-wrap { position: relative; box-sizing: border-box; display: grid; min-width: 0; min-height: 204px; grid-template-rows: auto 1fr; justify-items: center; align-items: center; padding: 16px; border: 1px solid #e2e8f2; border-radius: 16px; background: linear-gradient(150deg, #f8faff, #f0f4fb); }
+    .sh-score-label { justify-self: start; color: #7685a0; font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+    .sh-score { position: relative; width: 132px; height: 132px; filter: drop-shadow(0 5px 12px rgba(44, 58, 94, 0.08)); }
     .sh-score svg { width: 100%; height: 100%; }
-    .sh-track { fill: none; stroke: rgba(128, 128, 128, 0.22); stroke-width: 10; }
+    .sh-track { fill: none; stroke: #e8edf5; stroke-width: 9; }
     .sh-arc { fill: none; stroke-width: 10; stroke-linecap: round; }
     .sh-score-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .sh-score-text strong { font-size: 2.1rem; line-height: 1; }
-    .sh-score-text span { font-size: 0.8rem; opacity: 0.75; margin-top: 4px; }
-    .sh-score-text small { font-size: 0.65rem; opacity: 0.58; margin-top: 2px; }
-    .sh-score-wrap > app-section-help { position: absolute; top: 0; right: 0; }
-    .sh-facts { padding: 16px 18px; border: 1px solid rgba(128, 128, 128, 0.16); border-left: 3px solid #f08a4b; border-radius: 12px; background: rgba(248, 250, 253, 0.82); }
-    .sh-counts { display: flex; gap: 20px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px; }
-    .sh-counts li { display: flex; align-items: center; gap: 6px; }
-    .sh-counts strong { font-size: 1.25rem; }
-    .sh-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8a8f98; }
+    .sh-score-text strong { color: #202c42; font-size: 2.15rem; line-height: 1; letter-spacing: -1px; }
+    .sh-score-text span { margin-top: 5px; color: #52617a; font-size: 0.8rem; font-weight: 700; }
+    .sh-score-text small { margin-top: 2px; color: #8490a4; font-size: 0.65rem; }
+    .sh-score-wrap > app-section-help { position: absolute; top: 1px; right: 1px; }
+    .sh-facts { box-sizing: border-box; display: grid; min-width: 0; align-content: center; gap: 13px; padding: 17px; border: 1px solid #e2e8f2; border-radius: 16px; background: linear-gradient(145deg, #f8faff, #f4f7fc); }
+    .sh-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
+    .sh-counts li { box-sizing: border-box; display: grid; min-width: 0; min-height: 84px; align-content: space-between; gap: 10px; padding: 12px; border: 1px solid #e3e9f2; border-radius: 12px; background: #fff; color: #59677e; font-size: 0.78rem; box-shadow: 0 3px 9px rgba(34, 49, 85, 0.025); }
+    .sh-count-label { display: inline-flex; align-items: center; gap: 8px; color: #718098; font-size: 0.74rem; font-weight: 650; }
+    .sh-counts strong { color: #26354d; font-size: 1.65rem; line-height: 1; letter-spacing: -0.8px; }
+    .sh-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #8a8f98; box-shadow: 0 0 0 3px rgba(138, 143, 152, 0.12); }
     .tone-error, .tone-broken, .tone-server { background: #d64545; }
-    .tone-warning, .tone-redirect { background: #e0a100; }
+    .tone-warning, .tone-redirect { background: #c69239; }
     .tone-notice, .tone-unreachable { background: #8a8f98; }
     .tone-ok { background: #1a9f6b; }
-    .sh-changes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 0; }
-    .sh-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; background: #8a8f98; }
-    .sh-chip.sev-critical { background: #b3261e; }
-    .sh-chip.sev-high { background: #d64545; }
-    .sh-chip.sev-medium { background: #c98a00; }
-    .sh-chip.sev-low { background: #5f7d95; }
-    .sh-trend, .sh-status, .sh-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(128, 128, 128, 0.15); }
-    .sh-subhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-    .sh-subhead h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 1rem; }
-    .sh-trend-chart { width: 100%; max-width: 600px; height: auto; display: block; padding: 10px 12px; border: 1px solid rgba(128, 128, 128, 0.14); border-radius: 12px; background: rgba(248, 250, 253, 0.82); }
-    .sh-trend-grid { stroke: rgba(128, 128, 128, 0.25); stroke-width: 1; stroke-dasharray: 3 3; }
-    .sh-trend-line { stroke: #4f7cff; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-    .sh-trend-dot { fill: #4f7cff; }
+    .sh-changes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; padding-top: 12px; border-top: 1px solid #e5eaf2; }
+    .sh-chip { display: inline-flex; align-items: center; padding: 4px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #56657e; background: #edf1f8; }
+    .sh-chip.tone-error { color: #a83b37; background: #fff0ef; border-color: #f6d8d6; }
+    .sh-chip.tone-ok { color: #177859; background: #eaf7f1; border-color: #d4eee2; }
+    .sh-chip.sev-critical, .sh-chip.sev-high { color: #a83b37; background: #fff0ef; border-color: #f6d8d6; }
+    .sh-chip.sev-medium { color: #8e6519; background: #fff7e7; border-color: #f2e4bf; }
+    .sh-chip.sev-low { color: #466896; background: #eef4ff; border-color: #dce7fa; }
+    .sh-trend, .sh-status, .sh-section { margin-top: 18px; padding: 17px; border: 1px solid #e3e9f2; border-radius: 16px; background: linear-gradient(145deg, #fff, #f8faff); }
+    .sh-subhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .sh-subhead h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; color: #2b3a52; font-size: 0.92rem; letter-spacing: -0.2px; }
+    .sh-trend-chart { width: 100%; max-width: 640px; height: auto; display: block; padding: 12px 14px; border: 1px solid #e3e9f3; border-radius: 14px; background: linear-gradient(145deg, #f8faff, #f3f6fc); }
+    .sh-trend-grid { stroke: #dfe5ef; stroke-width: 1; stroke-dasharray: 3 4; }
+    .sh-trend-line { stroke: #596fe2; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+    .sh-trend-dot { fill: #596fe2; stroke: #fff; stroke-width: 1.5; }
     .sh-trend-note { font-size: 0.8rem; }
-    .sh-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(128, 128, 128, 0.2); }
+    .sh-bar { display: flex; height: 13px; border-radius: 999px; overflow: hidden; background: #e8edf5; box-shadow: inset 0 1px 2px rgba(30, 43, 66, 0.08); }
     .sh-seg { display: block; height: 100%; }
-    .sh-legend { display: flex; gap: 16px; flex-wrap: wrap; list-style: none; padding: 0; margin: 8px 0 0; font-size: 0.9rem; }
-    .sh-legend li { display: flex; align-items: center; gap: 6px; }
-    .sh-issue { border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 10px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.7); transition: border-color 0.16s ease, box-shadow 0.16s ease; }
-    .sh-issue[open] { border-color: rgba(240, 138, 75, 0.5); box-shadow: 0 5px 16px rgba(27, 39, 61, 0.05); }
-    .sh-issue summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; flex-wrap: wrap; }
-    .sh-issue-title { font-weight: 600; }
+    .sh-legend { display: flex; gap: 10px; flex-wrap: wrap; list-style: none; padding: 0; margin: 10px 0 0; font-size: 0.82rem; }
+    .sh-legend li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #e8edf4; border-radius: 9px; background: #fbfcfe; color: #5d6b82; }
+    .sh-issue { border: 1px solid #e5eaf2; border-radius: 12px; margin-bottom: 9px; background: rgba(255, 255, 255, 0.88); transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease; }
+    .sh-issue[open] { border-color: #bcc7f1; box-shadow: 0 8px 20px rgba(34, 49, 85, 0.07); }
+    .sh-issue summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 13px; cursor: pointer; flex-wrap: wrap; font-size: 0.85rem; }
+    .sh-issue summary:focus-visible { outline: 2px solid #6475de; outline-offset: 2px; border-radius: 10px; }
+    .sh-issue-title { color: #33425a; font-size: 0.88rem; font-weight: 650; }
     .sh-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .sh-pages { font-size: 0.85rem; opacity: 0.75; }
-    .sh-issue-body { padding: 0 14px 12px; }
-    .sh-urls { margin: 4px 0 0; padding-left: 18px; font-size: 0.85rem; word-break: break-all; }
+    .sh-pages { color: #718098; font-size: 0.73rem; }
+    .sh-issue-body { padding: 2px 14px 14px; color: #56657b; font-size: 0.82rem; line-height: 1.55; }
+    .sh-issue-body > p:first-child { margin-top: 0; }
+    .sh-urls { margin: 4px 0 0; padding-left: 18px; color: #596981; font-size: 0.78rem; word-break: break-all; }
     .sh-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .sh-actions .button.primary { border-radius: 9px; background: linear-gradient(135deg, #5968d9, #4f73d2); color: #fff; box-shadow: 0 5px 12px rgba(79, 103, 207, 0.2); }
+    .sh-actions .button.primary:hover { background: linear-gradient(135deg, #4d5dc9, #4165c4); }
+    .sh-actions a { color: #5368c9; font-size: 0.82rem; font-weight: 650; text-decoration: none; }
+    .sh-actions a:hover { text-decoration: underline; }
     .sh-queue-result { font-size: 0.85rem; }
-    .sh-queue-error { color: #d64545; }
+    .sh-queue-error { color: #b43e39; }
     .sh-more { margin-top: 4px; }
-    .sh-note { margin-top: 24px; font-size: 0.82rem; opacity: 0.7; }
-    :host-context(.dark-surface) .site-health > .panel { border-color: #29364d; background: linear-gradient(155deg, #182236 0%, #151f31 100%); color: #edf2fb; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.14); }
-    :host-context(.dark-surface) .sh-facts, :host-context(.dark-surface) .sh-trend-chart { border-color: #29364d; background: rgba(25, 37, 57, 0.78); }
-    :host-context(.dark-surface) .sh-issue { border-color: #29364d; background: rgba(25, 37, 57, 0.58); }
-    :host-context(.dark-surface) .sh-issue[open] { border-color: rgba(240, 138, 75, 0.55); }
-    @media (max-width: 640px) {
+    .sh-note { margin-top: 24px; color: #748198; font-size: 0.82rem; line-height: 1.65; }
+    :host-context(.dark-surface) .site-health > .panel { border-color: #2b3a54; background: radial-gradient(ellipse at 100% 0%, rgba(91, 105, 220, 0.12), transparent 38%), linear-gradient(155deg, #182236 0%, #151f31 100%); color: #edf2fb; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18); }
+    :host-context(.dark-surface) .sh-head { border-color: #2a374d; }
+    :host-context(.dark-surface) .sh-head h2, :host-context(.dark-surface) .sh-score-text strong, :host-context(.dark-surface) .sh-counts strong, :host-context(.dark-surface) .sh-subhead h3, :host-context(.dark-surface) .sh-issue-title { color: #e7edf7; }
+    :host-context(.dark-surface) .sh-head-actions .button.ghost, :host-context(.dark-surface) .sh-counts li, :host-context(.dark-surface) .sh-legend li { border-color: #34425a; background: #1b2940; color: #c5d0e0; }
+    :host-context(.dark-surface) .sh-muted, :host-context(.dark-surface) .sh-pages, :host-context(.dark-surface) .sh-issue-body, :host-context(.dark-surface) .sh-urls { color: #b7c3d5; opacity: 1; }
+    :host-context(.dark-surface) .sh-note { color: #aab8ca; }
+    :host-context(.dark-surface) .site-health .sh-loading { border-color: #34425a; background: #1a2840; color: #b7c3d5; }
+    :host-context(.dark-surface) .sh-facts, :host-context(.dark-surface) .sh-score-wrap, :host-context(.dark-surface) .sh-trend-chart { border-color: #2b3a54; background: linear-gradient(145deg, #1a2840, #172338); }
+    :host-context(.dark-surface) .sh-counts li { border-color: #34425a; background: #1b2940; }
+    :host-context(.dark-surface) .sh-count-label { color: #b7c3d5; }
+    :host-context(.dark-surface) .sh-counts strong { color: #e7edf7; }
+    :host-context(.dark-surface) .sh-score-label { color: #aab8ca; }
+    :host-context(.dark-surface) .sh-changes { border-color: #2a374d; }
+    :host-context(.dark-surface) .sh-track { stroke: #34425a; }
+    :host-context(.dark-surface) .sh-bar { background-color: #28364d; }
+    :host-context(.dark-surface) .sh-trend-grid { stroke: #34425a; }
+    :host-context(.dark-surface) .sh-trend-dot { stroke: #172338; }
+    :host-context(.dark-surface) .sh-trend, :host-context(.dark-surface) .sh-status, :host-context(.dark-surface) .sh-section { border-color: #2a374d; background: linear-gradient(145deg, #18263c, #151f31); }
+    :host-context(.dark-surface) .sh-issue { border-color: #2b3a54; background: rgba(25, 37, 57, 0.72); }
+    :host-context(.dark-surface) .sh-issue[open] { border-color: #5968a9; }
+    @media (max-width: 900px) {
+      .site-health .sh-head { grid-template-columns: minmax(0, 1fr); }
+      .sh-head-actions { justify-content: flex-end; }
+      .sh-summary { grid-template-columns: minmax(160px, 0.65fr) minmax(0, 1.6fr); gap: 12px; }
+      .sh-counts { gap: 7px; }
+      .sh-counts li { padding: 10px; }
+    }
+    @media (max-width: 700px) {
+      .site-health > .panel { padding: 21px 17px; }
+      .site-health .sh-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .sh-head-actions { width: 100%; justify-content: space-between; }
+      .sh-summary { grid-template-columns: 1fr; }
+      .sh-score-wrap { min-height: 190px; }
+      .sh-facts { padding: 13px; }
+    }
+    @media (max-width: 520px) {
+      .sh-head h2 { font-size: 21px; }
+      .sh-counts { grid-template-columns: 1fr; }
+      .sh-counts li { min-height: 68px; }
       .sh-summary { grid-template-columns: 1fr; justify-items: center; text-align: center; }
       .sh-counts { justify-content: center; }
       .sh-facts { width: 100%; box-sizing: border-box; }
+      .sh-issue summary { align-items: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) { .sh-issue { transition: none; } }
   `]
@@ -339,7 +400,7 @@ export class SiteHealthComponent implements OnInit {
 
   readonly scoreColor = computed(() => {
     const score = this.report()?.healthScore ?? 0;
-    return score >= 90 ? '#1a9f6b' : score >= 75 ? '#6aa84f' : score >= 50 ? '#e0a100' : '#d64545';
+    return score >= 90 ? '#1a9f6b' : score >= 75 ? '#6aa84f' : score >= 50 ? '#c69239' : '#d64545';
   });
 
   readonly scoreDash = computed(() => {

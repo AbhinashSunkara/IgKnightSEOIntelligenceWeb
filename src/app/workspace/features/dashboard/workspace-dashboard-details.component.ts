@@ -19,7 +19,48 @@ export class WorkspaceDashboardDetailsComponent implements OnInit {
 
   readonly goalTargetInput = signal('10000');
   readonly goalTargetMessage = signal('');
+  readonly dashboardSection = signal<'overview' | 'recommendations'>('overview');
   readonly routeAnalysisTab = signal<'recommendations' | 'inventory'>('recommendations');
+  readonly recommendationsPageSize = 5;
+  readonly inventoryPageSize = 10;
+  readonly recommendationsPage = signal(0);
+  readonly inventoryPage = signal(0);
+  readonly recommendationCount = computed(() => this.vm.seoAnalysis()?.recommendations.length ?? 0);
+  readonly inventoryCount = computed(() => this.vm.seoAnalysis()?.routes.length ?? 0);
+  readonly recommendationsPageCount = computed(() =>
+    Math.ceil(this.recommendationCount() / this.recommendationsPageSize)
+  );
+  readonly inventoryPageCount = computed(() =>
+    Math.ceil(this.inventoryCount() / this.inventoryPageSize)
+  );
+  readonly recommendationsPageIndex = computed(() =>
+    Math.min(this.recommendationsPage(), Math.max(0, this.recommendationsPageCount() - 1))
+  );
+  readonly inventoryPageIndex = computed(() =>
+    Math.min(this.inventoryPage(), Math.max(0, this.inventoryPageCount() - 1))
+  );
+  readonly visibleRecommendations = computed(() => {
+    const recommendations = this.vm.seoAnalysis()?.recommendations ?? [];
+    const start = this.recommendationsPageIndex() * this.recommendationsPageSize;
+    return recommendations.slice(start, start + this.recommendationsPageSize);
+  });
+  readonly visibleRoutes = computed(() => {
+    const routes = this.vm.seoAnalysis()?.routes ?? [];
+    const start = this.inventoryPageIndex() * this.inventoryPageSize;
+    return routes.slice(start, start + this.inventoryPageSize);
+  });
+  readonly recommendationsRangeStart = computed(() =>
+    this.recommendationCount() === 0 ? 0 : this.recommendationsPageIndex() * this.recommendationsPageSize + 1
+  );
+  readonly recommendationsRangeEnd = computed(() =>
+    Math.min(this.recommendationCount(), (this.recommendationsPageIndex() + 1) * this.recommendationsPageSize)
+  );
+  readonly inventoryRangeStart = computed(() =>
+    this.inventoryCount() === 0 ? 0 : this.inventoryPageIndex() * this.inventoryPageSize + 1
+  );
+  readonly inventoryRangeEnd = computed(() =>
+    Math.min(this.inventoryCount(), (this.inventoryPageIndex() + 1) * this.inventoryPageSize)
+  );
   readonly selectedTrendDate = signal<string | null>(null);
   readonly selectedTrendDay = computed(() => {
     const days = this.vm.dashboardTrend();
@@ -29,6 +70,18 @@ export class WorkspaceDashboardDetailsComponent implements OnInit {
 
   selectTrendDay(date: string): void {
     this.selectedTrendDate.set(date);
+  }
+
+  setRecommendationsPage(page: number): void {
+    this.recommendationsPage.set(
+      Math.max(0, Math.min(page, Math.max(0, this.recommendationsPageCount() - 1)))
+    );
+  }
+
+  setInventoryPage(page: number): void {
+    this.inventoryPage.set(
+      Math.max(0, Math.min(page, Math.max(0, this.inventoryPageCount() - 1)))
+    );
   }
 
   dailyCtr(clicks: number, impressions: number): number | null {

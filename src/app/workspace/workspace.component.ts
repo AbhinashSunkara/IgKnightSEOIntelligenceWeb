@@ -9,7 +9,7 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { finalize, switchMap, takeWhile, timer } from 'rxjs';
@@ -135,6 +135,7 @@ function keywordTopicTokens(value: string): Set<string> {
     CommonModule,
     FormsModule,
     RouterLink,
+    RouterLinkActive,
     LucideAngularModule,
     WorkspaceAccountSettingsComponent,
     WorkspaceBillingComponent,
@@ -279,6 +280,7 @@ export class WorkspaceComponent {
   readonly indexCoverageSearch = signal('');
   readonly indexCoverageFilter = signal('all');
   readonly indexCoveragePage = signal(0);
+  readonly indexCoveragePageSize = 10;
   readonly filteredIndexCoverageRoutes = computed(() => {
     const coverage = this.indexCoverage();
     const search = this.indexCoverageSearch().trim().toLowerCase();
@@ -301,11 +303,25 @@ export class WorkspaceComponent {
     });
   });
   readonly visibleIndexCoverageRoutes = computed(() => {
-    const start = this.indexCoveragePage() * 25;
-    return this.filteredIndexCoverageRoutes().slice(start, start + 25);
+    const start = this.activeIndexCoveragePage() * this.indexCoveragePageSize;
+    return this.filteredIndexCoverageRoutes().slice(start, start + this.indexCoveragePageSize);
   });
   readonly indexCoveragePageCount = computed(() =>
-    Math.max(1, Math.ceil(this.filteredIndexCoverageRoutes().length / 25))
+    Math.max(1, Math.ceil(this.filteredIndexCoverageRoutes().length / this.indexCoveragePageSize))
+  );
+  readonly activeIndexCoveragePage = computed(() =>
+    Math.min(this.indexCoveragePage(), this.indexCoveragePageCount() - 1)
+  );
+  readonly indexCoverageRangeStart = computed(() =>
+    this.filteredIndexCoverageRoutes().length
+      ? this.activeIndexCoveragePage() * this.indexCoveragePageSize + 1
+      : 0
+  );
+  readonly indexCoverageRangeEnd = computed(() =>
+    Math.min(
+      (this.activeIndexCoveragePage() + 1) * this.indexCoveragePageSize,
+      this.filteredIndexCoverageRoutes().length
+    )
   );
   readonly googleInspectionCount = computed(() =>
     (this.indexCoverage()?.routes ?? []).filter(route =>
@@ -2835,6 +2851,10 @@ export class WorkspaceComponent {
       error: () => this.crawlSnapshot.set(null)
     });
     this.refreshCrawlHistory();
+  }
+
+  setIndexCoveragePage(page: number): void {
+    this.indexCoveragePage.set(Math.max(0, Math.min(page, this.indexCoveragePageCount() - 1)));
   }
 
   refreshIndexCoverage(): void {

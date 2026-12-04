@@ -1,4 +1,11 @@
 .shell .dashboard-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:28px;align-items:center;overflow:hidden;padding:27px 30px;margin-bottom:18px;border:1px solid #263751;border-radius:15px;background:radial-gradient(ellipse at 75% 0%,#26456a 0,transparent 39%),linear-gradient(115deg,#121f33 0%,#1a2d47 58%,#223b5a 100%);color:#fff;box-shadow:0 12px 28px #1720331a}
+.shell .dashboard-section-nav{position:sticky;top:10px;z-index:20;display:flex;width:fit-content;max-width:100%;gap:4px;margin:0 0 17px;padding:5px;overflow-x:auto;border:1px solid #e1e7f1;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 7px 20px rgba(27,39,61,.09);backdrop-filter:blur(14px);scrollbar-width:thin}
+.shell .dashboard-section-nav button{display:inline-flex;min-height:36px;align-items:center;justify-content:center;gap:8px;padding:7px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65738a;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.shell .dashboard-section-nav button:hover{border-color:#e1e6f3;background:#f6f8fd;color:#4658c4}
+.shell .dashboard-section-nav button.active{border-color:#dbe1fa;background:linear-gradient(135deg,#eef1ff,#f4f6ff);color:#4b5fc8}
+.shell .dashboard-section-nav button.active i-lucide{color:#596bd2}
+.shell .dashboard-section-nav button:focus-visible{outline:2px solid #6475de;outline-offset:2px}
+.shell .dashboard-section-panel[hidden]{display:none!important}
 .shell .dashboard-hero:after{position:absolute;right:240px;bottom:-90px;width:240px;height:240px;border:1px solid #ffffff0d;border-radius:50%;content:"";pointer-events:none}
 .shell .dashboard-hero-copy{position:relative;z-index:1;max-width:720px}
 .shell .dashboard-hero-copy .eyebrow{color:#b9c8dc;letter-spacing:1.4px}
@@ -134,6 +141,11 @@
 .shell .dashboard-hero-eyebrow .eyebrow{margin:0}
 .shell .dashboard-hero .section-help-button{border-color:#ffffff30;background:#ffffff12;color:#d9e2ec}
 .shell .dashboard-hero .section-help-button:hover,.shell .dashboard-hero .section-help-button:focus-visible{border-color:#ffb078;background:#ffffff20;color:#ffbd8b}
+.shell.dark-surface .dashboard-section-nav{border-color:#2b3a52;background:rgba(23,32,51,.94);box-shadow:0 8px 22px rgba(0,0,0,.24)}
+.shell.dark-surface .dashboard-section-nav button{color:#aab8ca}
+.shell.dark-surface .dashboard-section-nav button:hover{border-color:#34425a;background:#202d43;color:#dce5f2}
+.shell.dark-surface .dashboard-section-nav button.active{border-color:#3a4777;background:#28365a;color:#c5d0ff}
+.shell.dark-surface .dashboard-section-nav button.active i-lucide{color:#c5d0ff}
 .shell .dashboard-kpi:before{position:absolute;inset:0 0 auto;height:3px;border-radius:11px 11px 0 0;content:""}
 .shell .kpi-impressions:before{background:linear-gradient(90deg,#ff9a4d,#ff7927)}
 .shell .kpi-clicks:before{background:linear-gradient(90deg,#7394ff,#4f6bed)}
@@ -153,8 +165,14 @@
 .shell .route-scroll-heading .section-help-button{vertical-align:middle}
 
 @media(max-width:650px){
+  .shell .dashboard-section-nav{top:6px;width:100%;max-width:100%;padding:5px;border-radius:12px}
+  .shell .dashboard-section-nav button{min-height:34px;flex:1;padding:6px 9px;font-size:10px}
   .shell .dashboard-context-actions{grid-column:2;grid-row:1 / span 2;gap:6px}
   .shell .dashboard-context-actions>a{font-size:8px}
   .shell .dashboard-heading-actions{gap:7px}
   .shell .dashboard-hero-eyebrow{align-items:flex-start}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .shell .dashboard-section-nav button{transition:none}
 }
